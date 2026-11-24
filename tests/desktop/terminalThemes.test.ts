@@ -364,7 +364,7 @@ test('Fastfetch configs use their variant colors and render the passed logo with
   });
   expect(fastfetchConfig.logo.cache).toBe(true);
   expect(fastfetchConfig.logo.printRemaining).toBe(true);
-  expect(fastfetchConfig.display.key).toEqual({ type: 'icon', width: 2 });
+  expect(fastfetchConfig.display.key).toEqual({ type: 'icon', width: 4 });
   expect(
     fastfetchConfig.modules.map((module: string | { type: string }) =>
       typeof module === 'string' ? module : module.type

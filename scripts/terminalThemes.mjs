@@ -307,7 +307,7 @@ function buildFastfetchConfig(theme) {
       brightColor: true,
       key: {
         type: 'icon',
-        width: 2,
+        width: 4,
       },
       bar: {
         char: {
