@@ -8,6 +8,7 @@ import {
   gamutRelativeRichness,
   hexToOklch,
   hueDistance,
+  maximumSrgbChroma,
 } from './colorScience.mjs';
 import {
   CANVAS_ROLE,
@@ -20,7 +21,11 @@ import {
 import { auditThemePigmentPolicy, readThemePigmentPolicy } from './themePigmentPolicy.mjs';
 import { auditThemeSafety, readThemeSafetyContract } from './themeSafety.mjs';
 import { loadSourceModule } from './sourceModule.mjs';
-import { SATURATION_MEASURES, syntaxChromaCeilings } from './syntaxSolver.mjs';
+import {
+  effectiveGamutMargin,
+  SATURATION_MEASURES,
+  syntaxChromaCeilings,
+} from './syntaxSolver.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 
@@ -326,9 +331,12 @@ function validateThemeFamilyRelationships(sources, themes, definition) {
       }
     }
     const band = themeFamilyClassification(definition, slug).syntaxSaturation;
+    const gamutMargin = effectiveGamutMargin(band.maximumRichness);
     for (const pigment of family.syntaxSaturation.pigments) {
-      const value = SATURATION_MEASURES[band.measure].of(themeColor(theme, pigment));
-      const pigmentChroma = chroma(pigment);
+      const rendered = themeColor(theme, pigment);
+      const value = SATURATION_MEASURES[band.measure].of(rendered);
+      const oklch = hexToOklch(rendered);
+      const pigmentChroma = oklch.C;
       const ceiling = chromaCeilings.get(pigment) ?? Number.POSITIVE_INFINITY;
       // Richness scales with chroma at fixed lightness and hue, so value / chroma converts.
       const ceilingInMeasure =
@@ -337,10 +345,17 @@ function validateThemeFamilyRelationships(sources, themes, definition) {
           : pigmentChroma > 0
             ? (ceiling * value) / pigmentChroma
             : band.maximum;
-      const effectiveMaximum = Math.min(band.maximum, ceilingInMeasure);
+      const gamutBoundInMeasure =
+        band.measure === 'chroma' && Number.isFinite(oklch.h)
+          ? gamutMargin * maximumSrgbChroma(oklch.L, oklch.h)
+          : Number.POSITIVE_INFINITY;
+      const effectiveMaximum = Math.min(band.maximum, ceilingInMeasure, gamutBoundInMeasure);
       requireMetricRange(
         value,
-        { minimum: (effectiveMaximum * band.minimum) / band.maximum, maximum: effectiveMaximum },
+        {
+          minimum: (effectiveMaximum * band.minimum) / band.maximum,
+          maximum: effectiveMaximum,
+        },
         `Theme '${slug}' syntax pigment '${pigment}' ${band.measure}`
       );
     }

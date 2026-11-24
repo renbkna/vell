@@ -3,7 +3,12 @@
 import path from 'node:path';
 import { ACHROMATIC_CHROMA, oklchToHex, SRGB_MAXIMUM_CHROMA } from './colorScience.mjs';
 import { loadSourceModule } from './sourceModule.mjs';
-import { PLAIN_TARGET, SATURATION_MEASURES, solveSyntaxPigments } from './syntaxSolver.mjs';
+import {
+  GAMUT_MARGIN,
+  PLAIN_TARGET,
+  SATURATION_MEASURES,
+  solveSyntaxPigments,
+} from './syntaxSolver.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 
@@ -46,8 +51,9 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
  * A theme's syntax saturation band. `richness` is the share of the sRGB chroma
  * available at each pigment's own lightness and hue, so every hue is equally
  * vivid for what it can reach; `chroma` is absolute OKLCH chroma, so every hue
- * is equally colorful (soft tints, where gamut room differs widely by hue).
- * @typedef {NumericRange & { measure: import('./syntaxSolver.mjs').SaturationMeasure }} SaturationBand
+ * is equally colorful (with an optional `maximumRichness` matte gamut ceiling
+ * so narrow-gamut hues stop before neon clipping).
+ * @typedef {NumericRange & { measure: import('./syntaxSolver.mjs').SaturationMeasure; maximumRichness?: number }} SaturationBand
  */
 /** @typedef {{ syntaxSaturation: SaturationBand }} EnergyVariantContract */
 /**
@@ -297,6 +303,7 @@ export function resolveThemeRecipe(recipe, sourceName, context) {
     coloredPigments: new Set(family.syntaxSaturation.pigments),
     hierarchy: family.syntaxHierarchy,
     hue,
+    maximumRichness: classification.syntaxSaturation.maximumRichness,
     measure: classification.syntaxSaturation.measure,
     owner: `Theme recipe '${sourceName}'`,
     plainPigment: family.plainSyntaxPigment,
@@ -734,6 +741,22 @@ function requireSaturationBand(band, owner) {
     throw new Error(`${owner} syntax saturation measure '${band.measure}' is unsupported.`);
   }
   requireRange(band, `${owner} syntax saturation band`, SATURATION_MEASURES[band.measure].ceiling);
+  if (band.maximumRichness !== undefined) {
+    if (band.measure !== 'chroma') {
+      throw new Error(
+        `${owner} syntax saturation maximumRichness is only supported with the 'chroma' measure.`
+      );
+    }
+    if (
+      !Number.isFinite(band.maximumRichness) ||
+      band.maximumRichness <= 0 ||
+      band.maximumRichness > GAMUT_MARGIN
+    ) {
+      throw new Error(
+        `${owner} syntax saturation maximumRichness must be within 0 (exclusive) and ${GAMUT_MARGIN}.`
+      );
+    }
+  }
 }
 
 /** @param {readonly string[]} values @param {string} owner */

@@ -29,7 +29,7 @@ Six expressions of one semantic system, not near-duplicate palettes:
 | **Nocturne** | The tempered middle step: 80% of Abyss's saturation on plum-black |
 | **Pastel** | The pastel model: equally soft light tints on a dusk-plum editor |
 | **Abyss** | Default and reference: the deepest editor and the richest matte jewel tones |
-| **Indigo** | Cool-shift prototype: flat deep-ink black with velvet violet, cobalt, frost-blue strings and strictly cool syntax |
+| **Indigo** | Cool-shift prototype: lifted deep-ink indigo with calm indigo UI, matte jewel-chroma syntax (cobalt, seafoam, glacier cyan, indigo, violet) |
 | **Dawn** | Daylight: the same grammar, deep and vivid on lavender-tinted paper |
 
 ### Color roles
@@ -45,7 +45,7 @@ Six expressions of one semantic system, not near-duplicate palettes:
 - **Steps.** Abyss is the semantic base. Night, Nocturne and Abyss share one hue profile: Nocturne takes about 80% and Night about 60% of Abyss's saturation per syntax role, with editor depth and plain-text contrast stepping down alongside. Pastel and Dawn use related branch hue profiles.
 - **Solved, not authored.** A recipe sets APCA targets per syntax tier and for plain text, a saturation level and the chroma of its near-neutral pigments; `scripts/syntaxSolver.mjs` derives every syntax and bracket color against the canvas.
 - **Matte lightness.** In the three near-black variants (Night, Nocturne, Abyss) colored code sits at jewel-tone brightness (APCA Lc about 55 for leads, 49 for supports) while plain text stays bright: bright saturated color on near-black reads as neon.
-- **Saturation bands** (`syntaxSaturation`), as a share of the sRGB chroma available at each role's lightness and hue: Abyss 85–90%, Nocturne 66–74%, Night 48–56%, Dawn 75–80%. Pastel caps absolute chroma at 0.10 instead, because sRGB leaves green far more room than blue at pastel lightness.
+- **Saturation bands** (`syntaxSaturation`), as a share of the sRGB chroma available at each role's lightness and hue: Abyss 85–90%, Nocturne 66–74%, Night 48–56%, Dawn 75–80%. Pastel caps absolute chroma at 0.10 instead, because sRGB leaves green far more room than blue at pastel lightness; Indigo also targets balanced chroma (`0.148–0.168`) with a matte richness ceiling (`maximumRichness: 0.84`) so narrow-gamut cool hues stop before neon clipping.
 - **Syntax ladder** (`syntaxHierarchy`, APCA against the canvas): control flow and functions lead; types, data, strings, literals and Markdown emphasis and links support; declaration and import keywords sit below; comments, documentation, punctuation and bracket pairs recede furthest. Symbolic operators belong to punctuation; word operators (`typeof`, `new`, Python's `and`) to declarations.
 - **Weight.** Function and type definitions are bold where defined; calls and references keep normal weight in VS Code and Zed.
 - **Colorfulness ceilings.** A vivid color reads louder than its contrast suggests, so no support color exceeds 80% of the most colorful lead's chroma, and declarations 75%; the ceiling wins over the saturation band.

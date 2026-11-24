@@ -33,8 +33,8 @@ ForegroundPositive=147,194,155
 ForegroundVisited=196,161,227
 
 [Colors:Complementary]
-BackgroundAlternate=67,54,78
-BackgroundNormal=86,69,101
+BackgroundAlternate=61,56,82
+BackgroundNormal=72,65,95
 DecorationFocus=196,161,227
 DecorationHover=100,80,115
 ForegroundActive=196,161,227

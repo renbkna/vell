@@ -32,7 +32,8 @@ function solve(
   canvas: string,
   appearance: 'dark' | 'light',
   measure: 'chroma' | 'richness',
-  saturation: number
+  saturation: number,
+  maximumRichness?: number
 ) {
   const solved = solveSyntaxPigments({
     appearance,
@@ -40,6 +41,7 @@ function solve(
     coloredPigments: new Set(['syntax:control', 'syntax:function', 'syntax:data', 'syntax:string']),
     hierarchy,
     hue: (pigment) => hues[pigment] ?? null,
+    maximumRichness,
     measure,
     owner: 'Fixture',
     plainPigment: 'syntax:variable',
@@ -92,6 +94,14 @@ test('the chroma measure never pushes a pigment outside sRGB', () => {
   // Blue at pastel lightness cannot hold 0.2 chroma; the solver keeps it inside the gamut.
   const colors = solve('#1E1C29', 'dark', 'chroma', 0.2);
   expect(hexToOklch(colors['syntax:function']!).C).toBeLessThan(0.2);
+});
+
+test('maximumRichness caps narrow-gamut chroma hues at a matte ceiling instead of neon gamut edge', () => {
+  const uncapped = solve('#07070B', 'dark', 'chroma', 0.17);
+  const matte = solve('#07070B', 'dark', 'chroma', 0.17, 0.84);
+  expect(gamutRelativeRichness(uncapped['syntax:function']!)).toBeGreaterThan(0.9);
+  expect(gamutRelativeRichness(matte['syntax:function']!)).toBeLessThanOrEqual(0.84);
+  expect(gamutRelativeRichness(matte['syntax:function']!)).toBeGreaterThan(0.8);
 });
 
 test('an unreachable contrast target fails with the pigment named', () => {

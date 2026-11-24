@@ -17,10 +17,10 @@
   "display": {
     "separator": "  ",
     "color": {
-      "keys": "#9365D3",
-      "title": "#C8C8CF",
-      "output": "#C8C8CF",
-      "separator": "#7D7C86"
+      "keys": "#9A76D5",
+      "title": "#CBCBD3",
+      "output": "#CBCBD3",
+      "separator": "#80808B"
     },
     "brightColor": true,
     "key": {
@@ -37,8 +37,8 @@
         "right": ""
       },
       "color": {
-        "elapsed": "#9365D3",
-        "total": "#1C1A24"
+        "elapsed": "#9A76D5",
+        "total": "#22222E"
       },
       "width": 12
     },
@@ -48,9 +48,9 @@
         "num"
       ],
       "color": {
-        "green": "#6CA46B",
-        "yellow": "#D49859",
-        "red": "#D96B75"
+        "green": "#52AA8B",
+        "yellow": "#D69A5A",
+        "red": "#DB6D76"
       }
     }
   },
@@ -61,7 +61,7 @@
     {
       "type": "separator",
       "string": "─",
-      "outputColor": "#1C1A24"
+      "outputColor": "#22222E"
     },
     {
       "type": "os",

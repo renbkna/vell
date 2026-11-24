@@ -91,6 +91,10 @@ test('KDE color schemes consume neutral surface, accent, and text roles', () => 
         ForegroundNormal: kdeRgb(sourceColor(theme, 'ui:text.primary')),
       });
     }
+    expect(kdeSection(colorScheme, 'Colors:Complementary')).toMatchObject({
+      BackgroundAlternate: kdeRgb(sourceColor(theme, 'ui:surface.raised')),
+      BackgroundNormal: kdeRgb(sourceColor(theme, 'ui:surface.hover')),
+    });
     // The schemes once derived from Breeze's Monochrome; nothing of it may return.
     expect(colorScheme).not.toContain('Monochrome');
   }
@@ -434,6 +438,15 @@ test('Caelestia schemes consume neutral Material and terminal roles', () => {
     expect(state.mode).toBe(mode);
     expect(state.colours.background).toBe(background);
     expect(state.colours.primary).toBe(primary);
+    expect(state.colours.surfaceContainer).toBe(
+      opaqueHexDigits(sourceColor(theme, 'ui:surface.raised')).toLowerCase()
+    );
+    expect(state.colours.surfaceContainerHigh).toBe(
+      opaqueHexDigits(sourceColor(theme, 'ui:surface.hover')).toLowerCase()
+    );
+    expect(state.colours.surfaceContainerHighest).toBe(
+      opaqueHexDigits(sourceColor(theme, 'ui:border.default')).toLowerCase()
+    );
 
     for (const [backgroundRole, foregroundRole] of [
       ['primary', 'onPrimary'],

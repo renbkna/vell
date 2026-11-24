@@ -52,13 +52,22 @@ export const SATURATION_MEASURES = Object.freeze({
 });
 
 /** Colored pigments stay this far inside sRGB so encoding never clips them. */
-const GAMUT_MARGIN = 0.97;
+export const GAMUT_MARGIN = 0.97;
 const LIGHTNESS_ITERATIONS = 40;
 /** Each retry lowers a capped pigment's chroma by 0.5% until it renders under its ceiling. */
 const CEILING_RETRY_FACTOR = 0.995;
 const CEILING_RETRIES = 200;
 /** The contrast target key for plain text, beside the hierarchy tier names. */
 export const PLAIN_TARGET = 'plain';
+
+/**
+ * Effective sRGB gamut share for colored syntax pigments: a band's optional
+ * matte richness ceiling, always kept within `GAMUT_MARGIN`.
+ * @param {number | undefined} maximumRichness
+ */
+export function effectiveGamutMargin(maximumRichness) {
+  return maximumRichness === undefined ? GAMUT_MARGIN : Math.min(GAMUT_MARGIN, maximumRichness);
+}
 
 /**
  * @param {{
@@ -70,6 +79,7 @@ export const PLAIN_TARGET = 'plain';
  *   plainPigment: string;
  *   coloredPigments: ReadonlySet<string>;
  *   measure: SaturationMeasure;
+ *   maximumRichness?: number;
  *   owner: string;
  * }} input
  * @returns {Record<string, [number, number]>}
@@ -77,6 +87,8 @@ export const PLAIN_TARGET = 'plain';
 export function solveSyntaxPigments(input) {
   const { canvas, appearance, targets, hierarchy, plainPigment, coloredPigments, owner } = input;
   const canvasLightness = hexToOklch(canvas).L;
+
+  const margin = effectiveGamutMargin(input.maximumRichness);
 
   /**
    * @param {string} pigment
@@ -87,6 +99,7 @@ export function solveSyntaxPigments(input) {
   const solve = (pigment, target, ceiling) => {
     const hue = input.hue(pigment);
     const model = chromaModel(pigment, input);
+    const checkRichness = input.maximumRichness !== undefined && coloredPigments.has(pigment);
     let cap = ceiling;
     for (let retry = 0; retry <= CEILING_RETRIES; retry += 1) {
       /** @param {number} lightness */
@@ -102,8 +115,10 @@ export function solveSyntaxPigments(input) {
         target,
       });
       const chroma = chromaAt(lightness);
-      const rendered = hexToOklch(oklchToHex({ C: chroma, L: lightness, h: hue ?? 0 })).C;
-      if (rendered <= ceiling) return [lightness, chroma];
+      const renderedHex = oklchToHex({ C: chroma, L: lightness, h: hue ?? 0 });
+      const rendered = hexToOklch(renderedHex);
+      const richnessOk = !checkRichness || gamutRelativeRichness(renderedHex) <= margin;
+      if (rendered.C <= ceiling && richnessOk) return [lightness, chroma];
       cap = Math.min(cap, chroma) * CEILING_RETRY_FACTOR;
     }
     throw new Error(`${owner} syntax pigment '${pigment}' cannot render under its chroma ceiling.`);
@@ -155,16 +170,19 @@ export function syntaxChromaCeilings(hierarchy, leadChromaOf) {
 /**
  * Chroma as a function of lightness: the saturation model for colored
  * pigments, the authored chroma for neutral ones, both kept inside sRGB.
+ * When a `chroma` band declares `maximumRichness`, narrow-gamut hues stop at
+ * that matte ceiling instead of clipping toward neon at `GAMUT_MARGIN`.
  * @param {string} pigment
  * @param {{
  *   hue: (pigment: string) => number | null;
  *   targets: SyntaxTargets;
  *   coloredPigments: ReadonlySet<string>;
  *   measure: SaturationMeasure;
+ *   maximumRichness?: number;
  * }} input
  * @returns {(lightness: number) => number}
  */
-function chromaModel(pigment, { hue: hueOf, targets, coloredPigments, measure }) {
+function chromaModel(pigment, { hue: hueOf, targets, coloredPigments, measure, maximumRichness }) {
   const hue = hueOf(pigment);
   if (hue === null) return () => 0;
   /** @param {number} lightness */
@@ -174,7 +192,12 @@ function chromaModel(pigment, { hue: hueOf, targets, coloredPigments, measure })
     return (lightness) => Math.min(chroma, gamut(lightness));
   }
   const { chromaAt } = SATURATION_MEASURES[measure];
-  return (lightness) => Math.min(chromaAt(targets.saturation, lightness, hue), gamut(lightness));
+  const margin = effectiveGamutMargin(maximumRichness);
+  return (lightness) =>
+    Math.min(
+      chromaAt(targets.saturation, lightness, hue),
+      margin * maximumSrgbChroma(lightness, hue)
+    );
 }
 
 /**

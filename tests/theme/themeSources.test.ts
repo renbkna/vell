@@ -604,6 +604,18 @@ test('family relationship validation rejects syntax saturation drift', () => {
       },
       "Theme family branch 'tyrian-dawn' must define a syntax saturation band.",
     ],
+    [
+      (family) => {
+        family.branches['tyrian-dawn'].syntaxSaturation.maximumRichness = 0.84;
+      },
+      "Theme family branch 'tyrian-dawn' syntax saturation maximumRichness is only supported with the 'chroma' measure.",
+    ],
+    [
+      (family) => {
+        family.branches['tyrian-indigo'].syntaxSaturation.maximumRichness = 0.99;
+      },
+      "Theme family branch 'tyrian-indigo' syntax saturation maximumRichness must be within 0 (exclusive) and 0.97.",
+    ],
   ];
 
   for (const [mutate, message] of cases) {

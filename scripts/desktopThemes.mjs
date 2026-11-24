@@ -49,6 +49,7 @@ const UNION_TOKENS_PLACEHOLDER = '  /* TYRIAN_GENERATED_TOKENS */';
  *   background: string;
  *   foreground: string;
  *   surfaceLow: string;
+ *   surfaceRaised: string;
  *   surface: string;
  *   surfaceHigh: string;
  *   surfaceHighest: string;
@@ -229,9 +230,10 @@ function buildDesktopPalette(theme) {
     background,
     foreground: desktopColor(theme, 'ui:text.primary'),
     surfaceLow: desktopColor(theme, 'ui:surface.sidebar'),
+    surfaceRaised: desktopColor(theme, 'ui:surface.raised'),
     surface: desktopColor(theme, 'ui:surface.hover'),
-    surfaceHigh: desktopColor(theme, 'ui:selection.inactive'),
-    surfaceHighest: desktopColor(theme, 'ui:selection.active'),
+    surfaceHigh: desktopColor(theme, 'ui:surface.hover'),
+    surfaceHighest: desktopColor(theme, 'ui:border.default'),
     border: desktopColor(theme, 'ui:border.default'),
     borderHover: desktopColor(theme, 'ui:border.hover'),
     muted: desktopColor(theme, 'ui:editor.lineNumber.normal'),
@@ -313,8 +315,8 @@ function buildKdeColorScheme(schemeId, schemeName, palette, options) {
       ...foregrounds,
     }),
     section('Colors:Complementary', {
-      BackgroundAlternate: palette.surfaceHigh,
-      BackgroundNormal: palette.surfaceHighest,
+      BackgroundAlternate: palette.surfaceRaised,
+      BackgroundNormal: palette.surface,
       ...foregrounds,
     }),
     section('Colors:Selection', {
@@ -670,7 +672,7 @@ function buildViewItemSvg(palette) {
 ${frameRects('normal', 20, 20, 50, 50, 4, '#000000', '#000000', '0', '0')}
 ${frameRects('hover', 20, 85, 50, 50, 4, palette.surface, palette.border, '.72', '.40')}
 ${frameRects('selected', 85, 20, 50, 50, 4, palette.selection, palette.accent, '.88', '.72')}
-${frameRects('selected+hover', 85, 85, 50, 50, 4, palette.surfaceHighest, palette.accentHover, '.92', '.82')}
+${frameRects('selected+hover', 85, 85, 50, 50, 4, palette.selectionAlt, palette.accentHover, '.92', '.82')}
  </g>
  <g fill="#ff00ff">
   <rect id="hint-tile-center" width="10" height="10"/>
@@ -979,7 +981,7 @@ function buildCaelestiaColours(theme, palette) {
     surfaceBright: palette.surfaceHighest,
     surfaceContainerLowest: crust,
     surfaceContainerLow: palette.surfaceLow,
-    surfaceContainer: palette.surface,
+    surfaceContainer: palette.surfaceRaised,
     surfaceContainerHigh: palette.surfaceHigh,
     surfaceContainerHighest: palette.surfaceHighest,
     onSurface: palette.foreground,
@@ -1084,7 +1086,7 @@ function buildCaelestiaColours(theme, palette) {
     overlay0: palette.border,
     surface2: palette.surfaceHighest,
     surface1: palette.surfaceHigh,
-    surface0: palette.surface,
+    surface0: palette.surfaceRaised,
     base: palette.background,
     mantle: palette.surfaceLow,
     crust,

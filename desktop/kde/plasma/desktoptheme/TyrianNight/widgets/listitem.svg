@@ -20,7 +20,7 @@
   <rect id="hover-topright" x="39" y="8" width="2" height="2" fill="#3B3243" opacity=".38"/>
   <rect id="hover-bottomright" x="39" y="19" width="2" height="2" fill="#3B3243" opacity=".38"/>
   <rect id="hover-bottomleft" x="28" y="19" width="2" height="2" fill="#3B3243" opacity=".38"/>
-  <rect id="pressed-center" x="10" y="30" width="9" height="9" fill="#28212F" opacity=".74"/>
+  <rect id="pressed-center" x="10" y="30" width="9" height="9" fill="#2B2838" opacity=".74"/>
   <rect id="pressed-top" x="10" y="28" width="9" height="2" fill="#916DA5" opacity=".50"/>
   <rect id="pressed-right" x="19" y="30" width="2" height="9" fill="#916DA5" opacity=".50"/>
   <rect id="pressed-bottom" x="10" y="39" width="9" height="2" fill="#916DA5" opacity=".50"/>
