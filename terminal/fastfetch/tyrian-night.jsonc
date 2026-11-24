@@ -1,23 +1,18 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
   "logo": {
-    "type": "chafa",
-    "width": 36,
-    "height": 18,
+    "type": "kitty",
+    "width": 24,
+    "height": 12,
     "preserveAspectRatio": true,
     "padding": {
-      "top": 1,
-      "left": 0,
-      "right": 4
+      "top": 0,
+      "left": 1,
+      "right": 3
     },
     "printRemaining": true,
     "cache": true,
-    "position": "left",
-    "chafa": {
-      "fgOnly": false,
-      "symbols": "braille",
-      "canvasMode": "truecolor"
-    }
+    "position": "left"
   },
   "display": {
     "separator": "  ",
@@ -30,7 +25,7 @@
     "brightColor": true,
     "key": {
       "type": "icon",
-      "width": 12
+      "width": 2
     },
     "bar": {
       "char": {
@@ -61,13 +56,12 @@
   },
   "modules": [
     {
-      "type": "title",
-      "key": " "
+      "type": "title"
     },
     {
       "type": "separator",
       "string": "─",
-      "outputColor": "#916DA5"
+      "outputColor": "#3B3243"
     },
     {
       "type": "os",
@@ -78,22 +72,6 @@
       "keyIcon": ""
     },
     {
-      "type": "uptime",
-      "keyIcon": ""
-    },
-    {
-      "type": "packages",
-      "keyIcon": "󰏖"
-    },
-    {
-      "type": "shell",
-      "keyIcon": ""
-    },
-    {
-      "type": "de",
-      "keyIcon": ""
-    },
-    {
       "type": "wm",
       "keyIcon": ""
     },
@@ -102,12 +80,16 @@
       "keyIcon": ""
     },
     {
-      "type": "cpu",
-      "keyIcon": ""
+      "type": "shell",
+      "keyIcon": ""
     },
     {
-      "type": "gpu",
-      "keyIcon": "󰢮"
+      "type": "packages",
+      "keyIcon": "󰏖"
+    },
+    {
+      "type": "uptime",
+      "keyIcon": ""
     },
     {
       "type": "memory",
@@ -121,13 +103,12 @@
     },
     {
       "type": "colors",
-      "key": " ",
-      "symbol": "block",
+      "paddingLeft": 0,
+      "symbol": "circle",
       "block": {
-        "width": 3,
         "range": [
           0,
-          15
+          7
         ]
       }
     }

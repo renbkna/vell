@@ -344,7 +344,7 @@ test('Starship prompts select their own variant palette backed by neutral roles'
   }
 });
 
-test('Fastfetch configs use their variant colors and render the passed logo with Chafa', () => {
+test('Fastfetch configs use their variant colors and render the passed logo with Kitty graphics', () => {
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);
     const variantConfig = JSON.parse(requiredAsset(`terminal/fastfetch/${source.slug}.jsonc`));
@@ -357,14 +357,14 @@ test('Fastfetch configs use their variant colors and render the passed logo with
   const fastfetchConfig = JSON.parse(requiredAsset('terminal/fastfetch/tyrian-night.jsonc'));
   expect(fastfetchConfig.logo.source).toBeUndefined();
   expect(fastfetchConfig.logo).toMatchObject({
-    type: 'chafa',
-    width: 36,
-    height: 18,
+    type: 'kitty',
+    width: 24,
+    height: 12,
     preserveAspectRatio: true,
   });
   expect(fastfetchConfig.logo.cache).toBe(true);
   expect(fastfetchConfig.logo.printRemaining).toBe(true);
-  expect(fastfetchConfig.logo.chafa.symbols).toBe('braille');
+  expect(fastfetchConfig.display.key).toEqual({ type: 'icon', width: 2 });
   expect(
     fastfetchConfig.modules.map((module: string | { type: string }) =>
       typeof module === 'string' ? module : module.type
@@ -374,14 +374,11 @@ test('Fastfetch configs use their variant colors and render the passed logo with
     'separator',
     'os',
     'kernel',
-    'uptime',
-    'packages',
-    'shell',
-    'de',
     'wm',
     'terminal',
-    'cpu',
-    'gpu',
+    'shell',
+    'packages',
+    'uptime',
     'memory',
     'disk',
     'colors',

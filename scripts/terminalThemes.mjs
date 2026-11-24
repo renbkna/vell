@@ -283,23 +283,18 @@ function buildFastfetchConfig(theme) {
   const config = {
     $schema: 'https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json',
     logo: {
-      type: 'chafa',
-      width: 36,
-      height: 18,
+      type: 'kitty',
+      width: 24,
+      height: 12,
       preserveAspectRatio: true,
       padding: {
-        top: 1,
-        left: 0,
-        right: 4,
+        top: 0,
+        left: 1,
+        right: 3,
       },
       printRemaining: true,
       cache: true,
       position: 'left',
-      chafa: {
-        fgOnly: false,
-        symbols: 'braille',
-        canvasMode: 'truecolor',
-      },
     },
     display: {
       separator: '  ',
@@ -312,7 +307,7 @@ function buildFastfetchConfig(theme) {
       brightColor: true,
       key: {
         type: 'icon',
-        width: 12,
+        width: 2,
       },
       bar: {
         char: {
@@ -341,12 +336,11 @@ function buildFastfetchConfig(theme) {
     modules: [
       {
         type: 'title',
-        key: ' ',
       },
       {
         type: 'separator',
         string: '─',
-        outputColor: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
+        outputColor: opaqueRoleColor(theme, 'ui:border.default'),
       },
       {
         type: 'os',
@@ -357,22 +351,6 @@ function buildFastfetchConfig(theme) {
         keyIcon: '',
       },
       {
-        type: 'uptime',
-        keyIcon: '',
-      },
-      {
-        type: 'packages',
-        keyIcon: '󰏖',
-      },
-      {
-        type: 'shell',
-        keyIcon: '',
-      },
-      {
-        type: 'de',
-        keyIcon: '',
-      },
-      {
         type: 'wm',
         keyIcon: '',
       },
@@ -381,12 +359,16 @@ function buildFastfetchConfig(theme) {
         keyIcon: '',
       },
       {
-        type: 'cpu',
-        keyIcon: '',
+        type: 'shell',
+        keyIcon: '',
       },
       {
-        type: 'gpu',
-        keyIcon: '󰢮',
+        type: 'packages',
+        keyIcon: '󰏖',
+      },
+      {
+        type: 'uptime',
+        keyIcon: '',
       },
       {
         type: 'memory',
@@ -400,11 +382,10 @@ function buildFastfetchConfig(theme) {
       },
       {
         type: 'colors',
-        key: ' ',
-        symbol: 'block',
+        paddingLeft: 0,
+        symbol: 'circle',
         block: {
-          width: 3,
-          range: [0, 15],
+          range: [0, 7],
         },
       },
     ],
