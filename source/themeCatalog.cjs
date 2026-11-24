@@ -18,6 +18,10 @@ const themeCatalog = [
     islandEffects: 'abyss',
   },
   {
+    slug: 'tyrian-indigo',
+    islandEffects: 'neutral-dark',
+  },
+  {
     slug: 'tyrian-dawn',
     terminalDefault: true,
     islandEffects: 'dawn',

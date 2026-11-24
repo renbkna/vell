@@ -296,6 +296,7 @@ test('Zed theme asset matches the generated projection of the neutral themes', (
     ['Tyrian Nocturne', 'dark'],
     ['Tyrian Pastel', 'dark'],
     ['Tyrian Abyss', 'dark'],
+    ['Tyrian Indigo', 'dark'],
     ['Tyrian Dawn', 'light'],
   ]);
 });

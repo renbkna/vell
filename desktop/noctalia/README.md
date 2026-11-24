@@ -12,6 +12,7 @@ ln -s "$PWD/desktop/noctalia/palettes/Tyrian Abyss.json" ~/.config/noctalia/pale
 ln -s "$PWD/desktop/noctalia/palettes/Tyrian Nocturne.json" ~/.config/noctalia/palettes/
 ln -s "$PWD/desktop/noctalia/palettes/Tyrian Night.json" ~/.config/noctalia/palettes/
 ln -s "$PWD/desktop/noctalia/palettes/Tyrian Pastel.json" ~/.config/noctalia/palettes/
+ln -s "$PWD/desktop/noctalia/palettes/Tyrian Indigo.json" ~/.config/noctalia/palettes/
 ```
 
 Activate a palette from **Settings → Theme → Custom**, via IPC:

@@ -1,0 +1,25 @@
+{
+  "dark": {
+    "name": "Tyrian Indigo",
+    "primary": "#827dd9",
+    "primaryText": "#000000",
+    "primaryContainer": "#272947",
+    "secondary": "#679ade",
+    "surface": "#0a0c13",
+    "surfaceText": "#d9dce6",
+    "surfaceVariant": "#2b2e3f",
+    "surfaceVariantText": "#b5b8c6",
+    "surfaceTint": "#827dd9",
+    "background": "#0a0c13",
+    "backgroundText": "#d9dce6",
+    "outline": "#747889",
+    "surfaceContainer": "#20222f",
+    "surfaceContainerHigh": "#1b1d30",
+    "surfaceContainerHighest": "#272947",
+    "error": "#fb8b93",
+    "warning": "#eda329",
+    "info": "#679ade",
+    "success": "#66ab84",
+    "matugen_type": "scheme-fidelity"
+  }
+}

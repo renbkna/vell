@@ -12,12 +12,13 @@ import { themeColor } from '../../scripts/themeDefinition.mjs';
 import { buildVscodeTheme } from '../../scripts/vscodeThemes.mjs';
 import { buildZedThemeFamily } from '../../scripts/zedTheme.mjs';
 
-test('the family has five palettes with distinct canvases', () => {
+test('the family has six palettes with distinct canvases', () => {
   expect(SOURCE_THEMES.map(({ slug }) => slug)).toEqual([
     'tyrian-night',
     'tyrian-nocturne',
     'tyrian-pastel',
     'tyrian-abyss',
+    'tyrian-indigo',
     'tyrian-dawn',
   ]);
 

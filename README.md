@@ -21,7 +21,7 @@ The root `package.json` owns the Bun version (`packageManager`) and the Node.js 
 
 ## Family
 
-Five expressions of one semantic system, not near-duplicate palettes:
+Six expressions of one semantic system, not near-duplicate palettes:
 
 | Theme | Character |
 |---|---|
@@ -29,6 +29,7 @@ Five expressions of one semantic system, not near-duplicate palettes:
 | **Nocturne** | The tempered middle step: 80% of Abyss's saturation on plum-black |
 | **Pastel** | The pastel model: equally soft light tints on a dusk-plum editor |
 | **Abyss** | Default and reference: the deepest editor and the richest matte jewel tones |
+| **Indigo** | Cool-shift prototype: ink-indigo dark canvas with matte iris-violet, cobalt and frost blue |
 | **Dawn** | Daylight: the same grammar, deep and vivid on lavender-tinted paper |
 
 ### Color roles

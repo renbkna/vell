@@ -16,11 +16,13 @@
     "island/tyrian-nocturne.css",
     "island/tyrian-pastel.css",
     "island/tyrian-abyss.css",
+    "island/tyrian-indigo.css",
     "island/tyrian-dawn.css",
     "themes/tyrian-night.json",
     "themes/tyrian-nocturne.json",
     "themes/tyrian-pastel.json",
     "themes/tyrian-abyss.json",
+    "themes/tyrian-indigo.json",
     "themes/tyrian-dawn.json"
   ],
   "engines": {
@@ -62,6 +64,11 @@
         "label": "Tyrian Abyss",
         "uiTheme": "vs-dark",
         "path": "./themes/tyrian-abyss.json"
+      },
+      {
+        "label": "Tyrian Indigo",
+        "uiTheme": "vs-dark",
+        "path": "./themes/tyrian-indigo.json"
       },
       {
         "label": "Tyrian Dawn",

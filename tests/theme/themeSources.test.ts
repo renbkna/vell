@@ -216,7 +216,7 @@ test('injected repository role membership is validated by that repository contex
 
     const repository = loadThemeRepository(root);
     expect(repository.definition.requiredThemeRoles.ui).toContain('injected.owner.role');
-    expect(repository.sources).toHaveLength(5);
+    expect(repository.sources).toHaveLength(6);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1048,8 +1048,11 @@ function copyThemeContracts(root: string) {
     },
   };
   family.hueProfiles = ['core', 'dawn'];
+  const keptProfiles = new Set(family.hueProfiles);
   for (const hues of Object.values(family.pigmentHues) as Array<Record<string, number | null>>) {
-    delete hues.pastel;
+    for (const profile of Object.keys(hues)) {
+      if (!keptProfiles.has(profile)) delete hues[profile];
+    }
   }
   writeSourceData(familyPath, family);
 }

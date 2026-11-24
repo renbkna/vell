@@ -1,0 +1,20 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "renbkna"
+      }
+    ],
+    "Category": "",
+    "Description": "Tyrian Indigo Plasma desktop theme with generated Tyrian colors, launcher surfaces, taskbar states, and edge glow.",
+    "EnabledByDefault": true,
+    "Id": "TyrianIndigo",
+    "License": "Apache-2.0",
+    "Name": "Tyrian Indigo",
+    "ServiceTypes": [
+      "Plasma/Theme"
+    ],
+    "Website": "https://github.com/renbkna/tyrian-night"
+  },
+  "X-Plasma-API": "5.0"
+}

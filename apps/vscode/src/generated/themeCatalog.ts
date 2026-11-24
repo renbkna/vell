@@ -24,6 +24,12 @@ export const TYRIAN_THEME_CATALOG = [
     islandCssFile: 'tyrian-abyss.css',
   },
   {
+    label: 'Tyrian Indigo',
+    slug: 'tyrian-indigo',
+    isDefault: false,
+    islandCssFile: 'tyrian-indigo.css',
+  },
+  {
     label: 'Tyrian Dawn',
     slug: 'tyrian-dawn',
     isDefault: false,

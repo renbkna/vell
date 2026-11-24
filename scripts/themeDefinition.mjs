@@ -87,7 +87,7 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
 /**
  * @typedef {{
  *   hueProfile: string;
- *   kind: 'light-counterpart' | 'soft-focus';
+ *   kind: 'light-counterpart' | 'soft-focus' | 'cool-shift';
  *   maximumSemanticHueDistance: number;
  *   syntaxSaturation: SaturationBand;
  * }} ThemeBranchContract
