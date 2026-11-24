@@ -1,9 +1,11 @@
 # Tyrian Night for Starship
 
-`<variant>.toml` is the Tyrian prompt in that variant's palette (Nerd Font symbols). The
-[fish startup files](../fish/README.md) select it; without them:
+`<variant>.toml` is the Tyrian flat prompt in that variant's palette (Nerd Font symbols).
 
-```fish
-set -gx STARSHIP_CONFIG /path/to/tyrian-night/terminal/starship/tyrian-nocturne.toml
-starship init fish | source
+Link the chosen variant as `~/.config/starship.toml` so every shell picks it up:
+
+```sh
+ln -sfn /path/to/tyrian-night/terminal/starship/tyrian-nocturne.toml ~/.config/starship.toml
 ```
+
+The [fish startup files](../fish/README.md) also set `STARSHIP_CONFIG` to the linked variant.

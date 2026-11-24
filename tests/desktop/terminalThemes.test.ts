@@ -185,6 +185,9 @@ test('Ghostty themes derive their palette from neutral terminal roles', () => {
       `selection-background = ${opaqueHex(themeColor(theme, 'terminal:selection'), background)}`
     );
     expect(ghosttyTheme).toContain(
+      `split-divider-color = ${opaqueHex(themeColor(theme, 'ui:border.default'), background)}`
+    );
+    expect(ghosttyTheme).toContain(
       `window-titlebar-background = ${themeColor(theme, 'terminal:background')}`
     );
     expect(ghosttyTheme).toContain(
@@ -285,10 +288,18 @@ test('fish themes derive shell syntax colors as session-scoped variables', () =>
 test('Starship prompts select their own variant palette backed by neutral roles', () => {
   const starshipConfig = requiredAsset('terminal/starship/tyrian-night.toml');
 
-  expect(starshipConfig).toContain('CachyOS = "󰣇"');
-  expect(starshipConfig).toContain('style = "bg:surface fg:command"');
-  expect(starshipConfig).toContain('style = "bg:surface fg:language"');
+  expect(starshipConfig).toContain('add_newline = true');
+  expect(starshipConfig).toContain('right_format = "$status$cmd_duration$direnv$jobs"');
+  expect(starshipConfig).toContain('show_always = false');
+  expect(starshipConfig).toContain('style = "fg:command"');
+  expect(starshipConfig).toContain('style = "fg:language"');
   expect(starshipConfig).toContain('success_symbol = "[❯](fg:success)"');
+  expect(starshipConfig).toContain('vimcmd_symbol = "[❮](fg:accent)"');
+  expect(starshipConfig).toContain('[time]\ndisabled = true');
+  expect(starshipConfig).toContain('[direnv]\ndisabled = false');
+  expect(starshipConfig).not.toContain('bg:surface');
+  expect(starshipConfig).not.toContain('');
+  expect(starshipConfig).not.toContain('');
   expect(starshipConfig).not.toContain('success_symbol = "[]');
   expect(starshipConfig).not.toContain('🎗');
   expect(starshipConfig).not.toContain('fg:container bg:accent');

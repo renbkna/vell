@@ -20,5 +20,6 @@ cursor-color = #B873DF
 cursor-text = #03020A
 selection-background = #3C1E4F
 selection-foreground = #D0C8DA
+split-divider-color = #372248
 window-titlebar-background = #03020A
 window-titlebar-foreground = #D0C8DA
