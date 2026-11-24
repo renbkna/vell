@@ -6,24 +6,24 @@
  */
 
 :root {
-  --tyrian-background: #0d0b18;
-  --tyrian-foreground: #dcdbe8;
-  --tyrian-surface-low: #080712;
-  --tyrian-surface: #241f37;
-  --tyrian-surface-high: #211c35;
-  --tyrian-border: #302a46;
-  --tyrian-muted: #7a778e;
+  --tyrian-background: #0c0c0e;
+  --tyrian-foreground: #dcdbe1;
+  --tyrian-surface-low: #070709;
+  --tyrian-surface: #222126;
+  --tyrian-surface-high: #201d2c;
+  --tyrian-border: #2d2c33;
+  --tyrian-muted: #7a7981;
   --tyrian-accent: #9b6bdd;
-  --tyrian-selection: #33264f;
-  --tyrian-selection-text: #dcdbe8;
+  --tyrian-selection: #30244a;
+  --tyrian-selection-text: #dcdbe1;
   --tyrian-positive: #6ca86b;
   --tyrian-neutral: #eda329;
   --tyrian-negative: #fb8b93;
   --tyrian-positive-bg: #6ca86b1c;
   --tyrian-neutral-bg: #eda32924;
   --tyrian-negative-bg: #fb8b9324;
-  --tyrian-disabled-fg: #7a778e;
-  --tyrian-disabled-bg: #080712;
+  --tyrian-disabled-fg: #7a7981;
+  --tyrian-disabled-bg: #070709;
   --tyrian-window-bg: var(--tyrian-background);
   --tyrian-panel-bg: var(--tyrian-surface-low);
   --tyrian-panel-raised-bg: var(--tyrian-surface);
@@ -39,7 +39,7 @@
   --tyrian-track-bg: var(--tyrian-surface-low);
   --tyrian-fill-bg: var(--tyrian-accent);
   --tyrian-border-color: var(--tyrian-border);
-  --tyrian-border-hover: #52466f;
+  --tyrian-border-hover: #4f495f;
   --tyrian-focus-ring: var(--tyrian-accent);
   --tyrian-overlay-modal-bg: rgba(0, 0, 0, 0.35);
   --tyrian-overlay-modeless-bg: rgba(0, 0, 0, 0.18);

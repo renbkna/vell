@@ -6,7 +6,7 @@
    <stop stop-color="#000000" stop-opacity="0" offset="1"/>
   </linearGradient>
  </defs>
- <g fill="#0D0B18">
+ <g fill="#0C0C0E">
   <rect id="center" x="18" y="18" width="50" height="50" opacity=".94"/>
   <rect id="top" x="18" y="10" width="50" height="8" opacity=".94"/>
   <rect id="right" x="68" y="18" width="8" height="50" opacity=".94"/>
