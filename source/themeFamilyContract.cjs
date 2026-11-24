@@ -14,7 +14,7 @@ const themeFamilyContract = {
     {
       tier: 'lead',
       pigments: ['syntax:control', 'syntax:function'],
-      minimumStepOverNext: 4,
+      minimumStepOverNext: 3,
     },
     {
       tier: 'support',
@@ -26,7 +26,7 @@ const themeFamilyContract = {
         'syntax:emphasis',
         'syntax:file',
       ],
-      minimumStepOverNext: 6,
+      minimumStepOverNext: 4.5,
       maximumChromaShareOfLead: 0.8,
     },
     {
@@ -130,8 +130,8 @@ const themeFamilyContract = {
       maximumSemanticHueDistance: 100,
       syntaxSaturation: {
         measure: 'chroma',
-        minimum: 0.148,
-        maximum: 0.168,
+        minimum: 0.155,
+        maximum: 0.18,
         maximumRichness: 0.84,
       },
     },

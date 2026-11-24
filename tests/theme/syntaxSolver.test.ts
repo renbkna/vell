@@ -104,6 +104,41 @@ test('maximumRichness caps narrow-gamut chroma hues at a matte ceiling instead o
   expect(gamutRelativeRichness(matte['syntax:function']!)).toBeGreaterThan(0.8);
 });
 
+test('chroma bands derive lower-tier ceilings from the saturation target, not a gamut-capped lead', () => {
+  // Even when every lead hue is narrow-gamut blue (h=254, matte-capped ~0.13),
+  // support hues still reach 80% of the 0.18 saturation target (0.144).
+  const narrowLeadHues: Record<string, number> = { ...hues, 'syntax:control': 254 };
+  const solved = solveSyntaxPigments({
+    appearance: 'dark',
+    canvas: '#07070B',
+    coloredPigments: new Set(['syntax:control', 'syntax:function', 'syntax:data', 'syntax:string']),
+    hierarchy,
+    hue: (pigment) => narrowLeadHues[pigment] ?? null,
+    maximumRichness: 0.84,
+    measure: 'chroma',
+    owner: 'Fixture',
+    plainPigment: 'syntax:variable',
+    targets: {
+      saturation: 0.18,
+      contrast: { lead: 48.8, support: 45.4, quiet: 32, plain: 73 },
+      chroma: { 'syntax:comment': 0.05, 'syntax:variable': 0.02 },
+    },
+  });
+  const leadHex = oklchToHex({
+    L: solved['syntax:control']![0],
+    C: solved['syntax:control']![1],
+    h: 254,
+  });
+  const dataHex = oklchToHex({
+    L: solved['syntax:data']![0],
+    C: solved['syntax:data']![1],
+    h: 342,
+  });
+  expect(hexToOklch(leadHex).C).toBeLessThan(0.145);
+  expect(hexToOklch(dataHex).C).toBeGreaterThan(0.14);
+  expect(hexToOklch(dataHex).C).toBeLessThanOrEqual(0.8 * 0.18);
+});
+
 test('an unreachable contrast target fails with the pigment named', () => {
   expect(() => solve('#AAAAAA', 'dark', 'richness', 0.5)).toThrow(
     "Fixture syntax pigment 'syntax:control' cannot reach APCA Lc 55.5 against its canvas."

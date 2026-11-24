@@ -1,7 +1,7 @@
 set -g fish_color_normal DDD6E5
 set -g fish_color_command A8C7FD
 set -g fish_color_keyword DEB7F7
-set -g fish_color_quote 9AC99F
+set -g fish_color_quote 9AC99E
 set -g fish_color_redirection 93AFE2
 set -g fish_color_end C4A1E3
 set -g fish_color_error FC94A6 --bold

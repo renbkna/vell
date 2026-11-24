@@ -301,9 +301,14 @@ function validateThemeFamilyRelationships(sources, themes, definition) {
       pigments.map((pigment) => apcaContrast(themeColor(theme, pigment), canvas));
     /** @param {string} pigment */
     const chroma = (pigment) => hexToOklch(themeColor(theme, pigment)).C;
+    const band = themeFamilyClassification(definition, slug).syntaxSaturation;
     // The syntax solver keeps every capped pigment under its ceiling; the band
     // floor below is measured relative to that ceiling.
-    const chromaCeilings = syntaxChromaCeilings(hierarchy, chroma);
+    const chromaCeilings = syntaxChromaCeilings(
+      hierarchy,
+      chroma,
+      band.measure === 'chroma' ? band.maximum : undefined
+    );
     for (const [index, upper] of hierarchy.slice(0, -1).entries()) {
       const lower = hierarchy[index + 1];
       requireMetricRange(
@@ -330,7 +335,6 @@ function validateThemeFamilyRelationships(sources, themes, definition) {
         );
       }
     }
-    const band = themeFamilyClassification(definition, slug).syntaxSaturation;
     const gamutMargin = effectiveGamutMargin(band.maximumRichness);
     for (const pigment of family.syntaxSaturation.pigments) {
       const rendered = themeColor(theme, pigment);

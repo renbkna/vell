@@ -131,8 +131,10 @@ export function solveSyntaxPigments(input) {
   for (const pigment of lead.pigments) {
     solved[pigment] = solve(pigment, tierTarget(targets, lead.tier, owner), Infinity);
   }
-  const ceilings = syntaxChromaCeilings(hierarchy, (pigment) =>
-    renderedChroma(pigment, solved, input)
+  const ceilings = syntaxChromaCeilings(
+    hierarchy,
+    (pigment) => renderedChroma(pigment, solved, input),
+    input.measure === 'chroma' ? targets.saturation : undefined
   );
   for (const { tier, pigments } of lowerTiers) {
     for (const pigment of pigments) {
@@ -149,20 +151,23 @@ export function solveSyntaxPigments(input) {
 
 /**
  * The colorfulness ceiling of each pigment in a capped tier: its tier's share
- * of the most colorful lead pigment's rendered OKLCH chroma.
+ * of the reference chroma — the most colorful lead pigment's rendered OKLCH
+ * chroma for `richness` bands, or the explicit chroma reference for `chroma`
+ * bands so narrow-gamut lead hues do not throttle lower tiers.
  * @param {readonly import('./themeDefinition.mjs').SyntaxHierarchyTier[]} hierarchy
  * @param {(pigment: string) => number} leadChromaOf rendered chroma of a lead pigment
+ * @param {number} [referenceChroma] explicit chroma reference for `chroma`-measured bands
  * @returns {Map<string, number>}
  */
-export function syntaxChromaCeilings(hierarchy, leadChromaOf) {
+export function syntaxChromaCeilings(hierarchy, leadChromaOf, referenceChroma) {
   const [lead, ...lowerTiers] = hierarchy;
   if (!lead) return new Map();
-  const leadChroma = Math.max(...lead.pigments.map(leadChromaOf));
+  const baseChroma = referenceChroma ?? Math.max(...lead.pigments.map(leadChromaOf));
   return new Map(
     lowerTiers.flatMap(({ pigments, maximumChromaShareOfLead }) =>
       maximumChromaShareOfLead === undefined
         ? []
-        : pigments.map((pigment) => [pigment, maximumChromaShareOfLead * leadChroma])
+        : pigments.map((pigment) => [pigment, maximumChromaShareOfLead * baseChroma])
     )
   );
 }
