@@ -118,9 +118,9 @@ style = "bg:surface fg:warning"
 format = "[  took $duration]($style)"
 
 [palettes.tyrian_indigo]
-surface = "#222126"
-text = "#DCDBE1"
-muted = "#86858E"
+surface = "#1A191E"
+text = "#D5D5DB"
+muted = "#84838D"
 accent = "#9B6BDD"
 command = "#8696E1"
 language = "#649CE6"

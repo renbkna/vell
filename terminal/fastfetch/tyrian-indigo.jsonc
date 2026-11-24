@@ -23,9 +23,9 @@
     "separator": "  ",
     "color": {
       "keys": "#9B6BDD",
-      "title": "#DCDBE1",
-      "output": "#DCDBE1",
-      "separator": "#86858E"
+      "title": "#D5D5DB",
+      "output": "#D5D5DB",
+      "separator": "#84838D"
     },
     "brightColor": true,
     "key": {
@@ -43,7 +43,7 @@
       },
       "color": {
         "elapsed": "#9B6BDD",
-        "total": "#2D2C33"
+        "total": "#242328"
       },
       "width": 12
     },
