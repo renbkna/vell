@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { contrastRatio } from '../../scripts/colorScience.mjs';
+import { apcaContrast, contrastRatio } from '../../scripts/colorScience.mjs';
 import { opaqueHex, opaqueHexDigits, parseHexColor } from '../../scripts/colorUtils.mjs';
 import {
   buildDesktopThemeAssets,
@@ -393,6 +393,12 @@ test('Noctalia palettes pair each dark variant with Dawn in Format 2 and satisfy
         ['secondary', 'on_secondary'],
         ['tertiary', 'on_tertiary'],
         ['error', 'on_error'],
+      ]) {
+        expect(
+          apcaContrast(variant[foregroundRole], variant[backgroundRole])
+        ).toBeGreaterThanOrEqual(55);
+      }
+      for (const [backgroundRole, foregroundRole] of [
         ['surface', 'on_surface'],
         ['surface_container', 'on_surface'],
         ['surface', 'on_surface_variant'],
@@ -467,8 +473,8 @@ test('Caelestia schemes consume neutral Material and terminal roles', () => {
       ['successContainer', 'onSuccessContainer'],
     ]) {
       expect(
-        contrastRatio(`#${state.colours[foregroundRole]}`, `#${state.colours[backgroundRole]}`)
-      ).toBeGreaterThanOrEqual(4.5);
+        apcaContrast(`#${state.colours[foregroundRole]}`, `#${state.colours[backgroundRole]}`)
+      ).toBeGreaterThanOrEqual(55);
     }
   }
 });

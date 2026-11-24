@@ -31,7 +31,7 @@ const recipe = {
     'ui:text.chrome': [0.66090681, 0.0232907],
     'ui:text.muted': [0.59876367, 0.02174765],
     'ui:surface.canvas': [0.13434133, 0.01215426],
-    'ui:text.onAccent': [0.12843393, 0.01297592],
+    'ui:text.onAccent': [1, 0],
     'ui:text.primary': [0.77420174, 0.01636494],
     'ui:surface.raised': [0.24897376, 0.02611575],
     'ui:buttons.background': [0.30785593, 0.03441788],

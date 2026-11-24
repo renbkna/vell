@@ -48,7 +48,7 @@ window.TYRIAN_PRODUCTION_FAMILY = Object.freeze([
       "secondary": "#ABA3B8",
       "muted": "#887F98",
       "accent": "#AE55D9",
-      "glow": "#CC88E9",
+      "glow": "#C67DE5",
       "control": "#DB8BE8",
       "declaration": "#B57DBE",
       "function": "#89AAE6",
@@ -95,7 +95,7 @@ window.TYRIAN_PRODUCTION_FAMILY = Object.freeze([
       "error": "#FC94A6",
       "warning": "#EFA823",
       "info": "#91AFDF",
-      "success": "#93C29B"
+      "success": "#74AF7F"
     }
   },
   {
@@ -114,7 +114,7 @@ window.TYRIAN_PRODUCTION_FAMILY = Object.freeze([
       "secondary": "#B0A3C3",
       "muted": "#84779B",
       "accent": "#C13CFB",
-      "glow": "#D67DFB",
+      "glow": "#D170F8",
       "control": "#E681F6",
       "declaration": "#BE76C9",
       "function": "#80A9F5",
@@ -161,7 +161,7 @@ window.TYRIAN_PRODUCTION_FAMILY = Object.freeze([
       "error": "#FB8B93",
       "warning": "#EDA329",
       "info": "#56A3E8",
-      "success": "#52AA8B"
+      "success": "#3C9D6C"
     }
   },
   {

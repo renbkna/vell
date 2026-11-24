@@ -92,5 +92,8 @@ function blendChannel(foreground, background, alpha) {
 
 /** @param {number} value @returns {string} */
 export function toHexByte(value) {
-  return Math.round(value).toString(16).toUpperCase().padStart(2, '0');
+  return Math.min(255, Math.max(0, Math.round(value)))
+    .toString(16)
+    .toUpperCase()
+    .padStart(2, '0');
 }

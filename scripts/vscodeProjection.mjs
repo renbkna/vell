@@ -15,7 +15,7 @@ const repoRoot = path.resolve(import.meta.dirname, '..');
 
 /**
  * @typedef {{
- *   contrastPairs: Array<{ background: string; backdrop?: string; foreground: string; minimum: number }>;
+ *   contrastPairs: Array<{ background: string; backdrop?: string; foreground: string; metric?: 'apca' | 'wcag'; minimum: number }>;
  *   brackets: Record<string, string[]>;
  *   ui: Record<string, string[]>;
  *   syntax: Record<string, string[]>;
@@ -83,7 +83,12 @@ export function loadVscodeProjection(definition = loadThemeDefinitionContext(rep
         throw new Error(`VS Code contrast pair ${index} references unowned color '${key}'.`);
       }
     }
-    if (pair.minimum < 1 || pair.minimum > 21) {
+    const metric = pair.metric ?? 'wcag';
+    if (metric !== 'wcag' && metric !== 'apca') {
+      throw new Error(`VS Code contrast pair ${index} has unsupported metric '${metric}'.`);
+    }
+    const [low, high] = metric === 'apca' ? [15, 106] : [1, 21];
+    if (pair.minimum < low || pair.minimum > high) {
       throw new Error(`VS Code contrast pair ${index} has an invalid minimum.`);
     }
     const pairKey = `${pair.foreground}\u0000${pair.background}\u0000${pair.backdrop ?? ''}`;

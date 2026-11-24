@@ -42,22 +42,26 @@ const vscodeColors = {
     {
       foreground: 'activityBarBadge.foreground',
       background: 'activityBarBadge.background',
-      minimum: 4.5,
+      metric: 'apca',
+      minimum: 60,
     },
     {
       foreground: 'extensionBadge.remoteForeground',
       background: 'extensionBadge.remoteBackground',
-      minimum: 4.5,
+      metric: 'apca',
+      minimum: 60,
     },
     {
       foreground: 'statusBarItem.errorForeground',
       background: 'statusBarItem.errorBackground',
-      minimum: 4.5,
+      metric: 'apca',
+      minimum: 55,
     },
     {
       foreground: 'statusBarItem.warningForeground',
       background: 'statusBarItem.warningBackground',
-      minimum: 4.5,
+      metric: 'apca',
+      minimum: 55,
     },
     {
       foreground: 'statusBarItem.offlineForeground',
@@ -73,17 +77,20 @@ const vscodeColors = {
     {
       foreground: 'statusBarItem.prominentHoverForeground',
       background: 'statusBarItem.prominentHoverBackground',
-      minimum: 4.5,
+      metric: 'apca',
+      minimum: 55,
     },
     {
       foreground: 'statusBarItem.remoteForeground',
       background: 'statusBarItem.remoteBackground',
-      minimum: 4.5,
+      metric: 'apca',
+      minimum: 60,
     },
     {
       foreground: 'statusBarItem.remoteHoverForeground',
       background: 'statusBarItem.remoteHoverBackground',
-      minimum: 4.5,
+      metric: 'apca',
+      minimum: 55,
     },
   ],
   brackets: {
@@ -171,6 +178,10 @@ const vscodeColors = {
       'notebook.editorBackground',
       'multiDiffEditor.background',
       'outputView.background',
+      'statusBarItem.errorForeground',
+      'statusBarItem.warningForeground',
+      'activityWarningBadge.foreground',
+      'activityErrorBadge.foreground',
     ],
     'badges.background': [
       'badge.background',
@@ -633,13 +644,9 @@ const vscodeColors = {
     'border.tab': ['tab.border'],
     'surface.tab.inactive': ['tab.inactiveBackground', 'tab.unfocusedInactiveBackground'],
     'text.onAccent': [
-      'statusBarItem.errorForeground',
       'statusBarItem.remoteForeground',
       'statusBarItem.remoteHoverForeground',
-      'statusBarItem.warningForeground',
       'statusBarItem.prominentHoverForeground',
-      'activityWarningBadge.foreground',
-      'activityErrorBadge.foreground',
     ],
     'accent.cursorText': [
       'editorCursor.background',

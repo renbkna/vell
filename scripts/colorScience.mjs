@@ -109,11 +109,12 @@ export function hexToOklab(color) {
 export function hexToOklch(color) {
   const lab = hexToOklab(color);
   const chroma = Math.hypot(lab.a, lab.b);
+  const achromatic = chroma <= ACHROMATIC_CHROMA;
   const hue = radiansToDegrees(Math.atan2(lab.b, lab.a));
   return {
-    C: chroma,
+    C: achromatic ? 0 : chroma,
     L: lab.L,
-    h: chroma <= ACHROMATIC_CHROMA ? Number.NaN : hue < 0 ? hue + 360 : hue,
+    h: achromatic ? Number.NaN : hue < 0 ? hue + 360 : hue,
   };
 }
 
@@ -200,6 +201,10 @@ function oklchToLinearRgb(color) {
   requireUnit(color.L, 'OKLCH lightness');
   requireFiniteRange(color.C, 0, 0.5, 'OKLCH chroma');
   requireFiniteRange(color.h, 0, 360, 'OKLCH hue', true);
+  if (color.C === 0) {
+    const gray = color.L ** 3;
+    return [gray, gray, gray];
+  }
   const radians = degreesToRadians(color.h);
   const a = color.C * Math.cos(radians);
   const b = color.C * Math.sin(radians);

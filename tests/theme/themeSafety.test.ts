@@ -70,6 +70,13 @@ describe('theme safety authority', () => {
       mutate(changed.contrast[0]);
       expect(() => validateThemeSafetyContract(changed, definition)).toThrow(message);
     }
+    // Pair constraints validate metric bounds too (e.g. APCA badge-label rejects WCAG-scale minima).
+    const badPair = structuredClone(contract);
+    badPair.contrastPairs[0]!.metric = 'apca';
+    badPair.contrastPairs[0]!.minimum = 4.5;
+    expect(() => validateThemeSafetyContract(badPair, definition)).toThrow(
+      'apca minimum must be within 15..106'
+    );
   });
 
   test('supporting UI text below its WCAG floor fails', () => {

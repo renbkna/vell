@@ -145,7 +145,7 @@
   <rect id="east-minimized-topright" x="189" y="96" width="3" height="3" fill="#928999" opacity="0"/>
   <rect id="east-minimized-bottomright" x="189" y="113" width="3" height="3" fill="#928999" opacity="0"/>
   <rect id="east-minimized-bottomleft" x="156" y="113" width="3" height="3" fill="#928999" opacity=".34"/>
-  <rect id="progress-center" x="15" y="127" width="30" height="14" fill="#93C29B" opacity=".12"/>
+  <rect id="progress-center" x="15" y="127" width="30" height="14" fill="#74AF7F" opacity=".12"/>
   <rect id="progress-top" x="15" y="124" width="30" height="3" fill="#AED3B2" opacity=".76"/>
   <rect id="progress-right" x="45" y="127" width="3" height="14" fill="#AED3B2" opacity="0"/>
   <rect id="progress-bottom" x="15" y="141" width="30" height="3" fill="#AED3B2" opacity="0"/>
@@ -154,7 +154,7 @@
   <rect id="progress-topright" x="45" y="124" width="3" height="3" fill="#AED3B2" opacity=".76"/>
   <rect id="progress-bottomright" x="45" y="141" width="3" height="3" fill="#AED3B2" opacity="0"/>
   <rect id="progress-bottomleft" x="12" y="141" width="3" height="3" fill="#AED3B2" opacity="0"/>
-  <rect id="north-progress-center" x="63" y="127" width="30" height="14" fill="#93C29B" opacity=".12"/>
+  <rect id="north-progress-center" x="63" y="127" width="30" height="14" fill="#74AF7F" opacity=".12"/>
   <rect id="north-progress-top" x="63" y="124" width="30" height="3" fill="#AED3B2" opacity="0"/>
   <rect id="north-progress-right" x="93" y="127" width="3" height="14" fill="#AED3B2" opacity="0"/>
   <rect id="north-progress-bottom" x="63" y="141" width="30" height="3" fill="#AED3B2" opacity=".76"/>
@@ -163,7 +163,7 @@
   <rect id="north-progress-topright" x="93" y="124" width="3" height="3" fill="#AED3B2" opacity="0"/>
   <rect id="north-progress-bottomright" x="93" y="141" width="3" height="3" fill="#AED3B2" opacity=".76"/>
   <rect id="north-progress-bottomleft" x="60" y="141" width="3" height="3" fill="#AED3B2" opacity=".76"/>
-  <rect id="west-progress-center" x="111" y="127" width="30" height="14" fill="#93C29B" opacity=".12"/>
+  <rect id="west-progress-center" x="111" y="127" width="30" height="14" fill="#74AF7F" opacity=".12"/>
   <rect id="west-progress-top" x="111" y="124" width="30" height="3" fill="#AED3B2" opacity="0"/>
   <rect id="west-progress-right" x="141" y="127" width="3" height="14" fill="#AED3B2" opacity=".76"/>
   <rect id="west-progress-bottom" x="111" y="141" width="30" height="3" fill="#AED3B2" opacity="0"/>
@@ -172,7 +172,7 @@
   <rect id="west-progress-topright" x="141" y="124" width="3" height="3" fill="#AED3B2" opacity=".76"/>
   <rect id="west-progress-bottomright" x="141" y="141" width="3" height="3" fill="#AED3B2" opacity=".76"/>
   <rect id="west-progress-bottomleft" x="108" y="141" width="3" height="3" fill="#AED3B2" opacity="0"/>
-  <rect id="east-progress-center" x="159" y="127" width="30" height="14" fill="#93C29B" opacity=".12"/>
+  <rect id="east-progress-center" x="159" y="127" width="30" height="14" fill="#74AF7F" opacity=".12"/>
   <rect id="east-progress-top" x="159" y="124" width="30" height="3" fill="#AED3B2" opacity="0"/>
   <rect id="east-progress-right" x="189" y="127" width="3" height="14" fill="#AED3B2" opacity="0"/>
   <rect id="east-progress-bottom" x="159" y="141" width="30" height="3" fill="#AED3B2" opacity="0"/>

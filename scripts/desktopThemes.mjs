@@ -2,7 +2,7 @@
 
 import path from 'node:path';
 
-import { contrastRatio } from './colorScience.mjs';
+import { apcaContrast } from './colorScience.mjs';
 import { opaqueHex, opaqueHexDigits, parseHexColor } from './colorUtils.mjs';
 import { syncGeneratedAssets } from './generatedAssets.mjs';
 import {
@@ -1003,7 +1003,7 @@ function buildCaelestiaColours(theme, palette) {
     primaryFixed: palette.brightAccent,
     primaryFixedDim: palette.accent,
     onPrimaryFixed: contrastText(palette.brightAccent),
-    onPrimaryFixedVariant: palette.background,
+    onPrimaryFixedVariant: onAccent,
     secondary: palette.info,
     secondaryDim: desktopColor(theme, 'terminal:ansi.blue'),
     onSecondary,
@@ -1012,7 +1012,7 @@ function buildCaelestiaColours(theme, palette) {
     secondaryFixed: palette.brightBlue,
     secondaryFixedDim: palette.info,
     onSecondaryFixed: contrastText(palette.brightBlue),
-    onSecondaryFixedVariant: palette.background,
+    onSecondaryFixedVariant: onSecondary,
     tertiary: palette.parameter,
     tertiaryDim: desktopColor(theme, 'terminal:ansi.magenta'),
     onTertiary,
@@ -1021,7 +1021,7 @@ function buildCaelestiaColours(theme, palette) {
     tertiaryFixed: palette.brightAccent,
     tertiaryFixedDim: palette.parameter,
     onTertiaryFixed: contrastText(palette.brightAccent),
-    onTertiaryFixedVariant: palette.background,
+    onTertiaryFixedVariant: onTertiary,
     error: palette.negative,
     errorDim: desktopColor(theme, 'terminal:ansi.red'),
     onError,
@@ -1179,11 +1179,11 @@ function buildNoctaliaVariant(theme, palette) {
     primary: hex(palette.accent),
     on_primary: onAccent,
     secondary: hex(palette.info),
-    on_secondary: onAccent,
+    on_secondary: hex(contrastText(palette.info)),
     tertiary: hex(palette.parameter),
-    on_tertiary: onAccent,
+    on_tertiary: hex(contrastText(palette.parameter)),
     error: hex(palette.negative),
-    on_error: onAccent,
+    on_error: hex(contrastText(palette.negative)),
     surface: hex(palette.background),
     on_surface: hex(palette.foreground),
     surface_container: hex(desktopColor(theme, 'ui:surface.raised')),
@@ -1299,14 +1299,16 @@ function rgbTriplet(color) {
 }
 
 /**
+ * Picks black or white text for an opaque accent/status surface using APCA
+ * perceptual contrast rather than WCAG 2's biased midpoint (which chooses
+ * low-legibility black text on medium-dark purples and blues).
  * @param {string} color
  * @returns {string}
  */
 function contrastText(color) {
   const dark = '#000000';
   const light = '#FFFFFF';
-  // The better of black and white always reaches at least sqrt(21) (about 4.58) against an opaque color.
-  return contrastRatio(dark, color) >= contrastRatio(light, color) ? dark : light;
+  return apcaContrast(dark, color) >= apcaContrast(light, color) ? dark : light;
 }
 
 /**

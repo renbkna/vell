@@ -27,7 +27,7 @@ inversePrimary 645073
 primaryFixed dbbbef
 primaryFixedDim c4a1e3
 onPrimaryFixed 000000
-onPrimaryFixedVariant 1e1c29
+onPrimaryFixedVariant 000000
 secondary 91afdf
 secondaryDim 93afe2
 onSecondary 000000
@@ -36,7 +36,7 @@ onSecondaryContainer ddd6e5
 secondaryFixed b3c8ee
 secondaryFixedDim 91afdf
 onSecondaryFixed 000000
-onSecondaryFixedVariant 1e1c29
+onSecondaryFixedVariant 000000
 tertiary e4adce
 tertiaryDim c4a1e3
 onTertiary 000000
@@ -45,7 +45,7 @@ onTertiaryContainer ddd6e5
 tertiaryFixed dbbbef
 tertiaryFixedDim e4adce
 onTertiaryFixed 000000
-onTertiaryFixedVariant 1e1c29
+onTertiaryFixedVariant 000000
 error fc94a6
 errorDim eb97a5
 onError 000000
@@ -64,7 +64,7 @@ neutral_paletteKeyColor 928999
 neutral_variant_paletteKeyColor 635172
 term0 635172
 term1 eb97a5
-term2 93c29b
+term2 74af7f
 term3 ddb780
 term4 93afe2
 term5 c4a1e3
@@ -86,7 +86,7 @@ red fc94a6
 maroon efaab5
 peach efa823
 yellow e6c996
-green 93c29b
+green 74af7f
 teal a1a4dc
 sky b9bae8
 sapphire 91afdf
@@ -100,7 +100,7 @@ knegative fc94a6
 knegativeSelection efaab5
 kneutral efa823
 kneutralSelection e6c996
-kpositive 93c29b
+kpositive 74af7f
 kpositiveSelection aed3b2
 text ddd6e5
 subtext1 cac1d1
@@ -114,7 +114,7 @@ surface0 3d3852
 base 1e1c29
 mantle 181623
 crust 191822
-success 93c29b
-onSuccess 000000
-successContainer 2b2e36
+success 74af7f
+onSuccess ffffff
+successContainer 272c32
 onSuccessContainer ddd6e5

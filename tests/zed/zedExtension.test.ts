@@ -5,8 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { expect, test } from 'bun:test';
-import { contrastRatio, oklchToHex } from '../../scripts/colorScience.mjs';
-import { opaqueHex, parseHexColor, withHexAlpha } from '../../scripts/colorUtils.mjs';
+import { apcaContrast, hexToOklch, hueDistance, oklchToHex } from '../../scripts/colorScience.mjs';
+import { parseHexColor, withHexAlpha } from '../../scripts/colorUtils.mjs';
 import { buildZedThemeFamily, syncZedThemeFamily } from '../../scripts/zedTheme.mjs';
 import { loadThemeDefinitionContext, themeColor } from '../../scripts/themeDefinition.mjs';
 import {
@@ -455,7 +455,7 @@ test('Zed theme maps UI, syntax, and terminal colors from their neutral owners',
   }
 });
 
-test('Zed bracket accents are exact source projections and dim ANSI colors use the muted contrast envelope', () => {
+test('Zed bracket accents are exact source projections and dim ANSI colors preserve OKLCH hue under APCA', () => {
   const generated = buildZedThemeFamily() as ZedThemeFamily;
   const ansiNames = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'];
 
@@ -463,7 +463,7 @@ test('Zed bracket accents are exact source projections and dim ANSI colors use t
     const source = themeNamed(theme.name);
     const style = theme.style as unknown as Record<string, any>;
     const background = source.terminal.background!;
-    const mutedContrast = contrastRatio(source.ui['text.muted']!, background);
+    const mutedApca = apcaContrast(source.ui['text.muted']!, background);
     const sourceAccents = THEME_REPOSITORY.definition.requiredThemeRoles.brackets.map((role) =>
       themeColor(source, `brackets:${role}`)
     );
@@ -475,24 +475,21 @@ test('Zed bracket accents are exact source projections and dim ANSI colors use t
     for (const name of ansiNames) {
       const normal = style[`terminal.ansi.${name}`] as string;
       const dim = style[`terminal.ansi.dim_${name}`] as string;
-      const normalContrast = contrastRatio(normal, background);
-      const dimContrast = contrastRatio(dim, background);
+      const normalApca = apcaContrast(normal, background);
+      const dimApca = apcaContrast(dim, background);
 
-      expect(dimContrast).toBeLessThanOrEqual(normalContrast);
-      if (normalContrast <= mutedContrast) {
+      expect(dimApca).toBeLessThanOrEqual(normalApca);
+      if (normalApca < 20) {
         expect(dim).toBe(normal);
       } else {
         expect(dim).not.toBe(normal);
-        const closestRepresentableDistance = Math.min(
-          ...Array.from({ length: 254 }, (_, index) => {
-            const alpha = (index + 1).toString(16).padStart(2, '0');
-            const candidate = opaqueHex(withHexAlpha(normal, alpha), background);
-            return candidate === normal
-              ? Number.POSITIVE_INFINITY
-              : Math.abs(contrastRatio(candidate, background) - mutedContrast);
-          })
-        );
-        expect(Math.abs(dimContrast - mutedContrast)).toBeCloseTo(closestRepresentableDistance, 12);
+        const targetApca = Math.min(mutedApca, normalApca * 0.78);
+        expect(Math.abs(dimApca - targetApca)).toBeLessThan(2);
+        const normalOklch = hexToOklch(normal);
+        const dimOklch = hexToOklch(dim);
+        if (normalOklch.C > 0.04 && dimOklch.C > 0.04) {
+          expect(hueDistance(normalOklch.h, dimOklch.h)).toBeLessThan(2);
+        }
       }
     }
   }

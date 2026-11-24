@@ -280,7 +280,7 @@ const themeFamilyContract = {
       core: 145.623667,
       pastel: 147.988837,
       dawn: 146.434939,
-      indigo: 168,
+      indigo: 158,
     },
     'terminal:ansi.brightMagenta': {
       core: 315.236962,
@@ -316,7 +316,7 @@ const themeFamilyContract = {
       core: 146.062253,
       pastel: 149.512795,
       dawn: 145.001739,
-      indigo: 168,
+      indigo: 158,
     },
     'terminal:ansi.magenta': {
       core: 313.083904,
@@ -472,7 +472,7 @@ const themeFamilyContract = {
       core: 146.062253,
       pastel: 149.512795,
       dawn: 145.001739,
-      indigo: 168,
+      indigo: 158,
     },
     'ui:status.warning': {
       core: 75.321556,

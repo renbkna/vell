@@ -6,7 +6,7 @@ set -g fish_color_redirection 93AFE2
 set -g fish_color_end C4A1E3
 set -g fish_color_error FC94A6 --bold
 set -g fish_color_param E4ADCE
-set -g fish_color_valid_path 93C29B --underline
+set -g fish_color_valid_path 74AF7F --underline
 set -g fish_color_option DDB780
 set -g fish_color_comment 9B91A2
 set -g fish_color_selection DDD6E5 --background=564565

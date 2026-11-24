@@ -23,12 +23,12 @@ import { loadSourceModule } from './sourceModule.mjs';
 
 /** @typedef {'apca' | 'wcag'} SafetyContrastMetric */
 /** @typedef {{ id: string; metric: SafetyContrastMetric; minimum: number; roles: string[] }} SafetyContrast */
-/** @typedef {{ background: string; foreground: string; id: string; minimum: number }} SafetyContrastPair */
+/** @typedef {{ background: string; foreground: string; id: string; metric: SafetyContrastMetric; minimum: number }} SafetyContrastPair */
 /** @typedef {{ id: string; pairing: 'adjacent' | 'all'; roles: string[] }} SafetyStateComparison */
 /** @typedef {{ contrast: SafetyContrast[]; contrastPairs: SafetyContrastPair[]; stateComparisons: SafetyStateComparison[] }} ThemeSafetyContract */
 /**
  * @typedef {{ kind: `${SafetyContrastMetric}-minimum-contrast`; constraint: string; role: string; actual: number; minimum: number }
- *   | { kind: 'wcag-minimum-pair-contrast'; constraint: string; roles: [string, string]; actual: number; minimum: number }
+ *   | { kind: `${SafetyContrastMetric}-minimum-pair-contrast`; constraint: string; roles: [string, string]; actual: number; minimum: number }
  *   | { kind: 'identical-independent-state-color'; constraint: string; roles: [string, string] }} ThemeSafetyViolation
  */
 
@@ -81,10 +81,11 @@ export function validateThemeSafetyContract(contract, definition) {
   }
   for (const entry of contract.contrastPairs) {
     requireId(entry.id, ids);
-    const [low, high] = CONTRAST_METRIC_RANGES.wcag;
+    const [low, high] = CONTRAST_METRIC_RANGES[entry.metric] ?? [];
+    invariant(low !== undefined, `${entry.id} metric must be 'apca' or 'wcag'`);
     invariant(
       entry.minimum >= low && entry.minimum <= high,
-      `${entry.id} minimum must be within ${low}..${high}`
+      `${entry.id} ${entry.metric} minimum must be within ${low}..${high}`
     );
   }
   for (const entry of contract.contrast) {
@@ -133,7 +134,7 @@ export function auditThemeSafety(theme, contract) {
       violations.push({
         actual,
         constraint: constraint.id,
-        kind: 'wcag-minimum-pair-contrast',
+        kind: /** @type {const} */ (`${constraint.metric}-minimum-pair-contrast`),
         minimum: constraint.minimum,
         roles: [constraint.foreground, constraint.background],
       });
@@ -226,14 +227,19 @@ export function reportThemeColorDiagnostics(theme, themeSlug, contract) {
 }
 
 /**
- * WCAG contrast of a pair's foreground on its background, which sits on the canvas.
+ * Contrast of a pair's foreground on its background, which sits on the canvas,
+ * in the pair's declared metric (`apca` for text/badge legibility, `wcag` for
+ * non-text UI indicators and ratios).
  * @param {import('./themeDefinition.mjs').ThemeDefinition} theme
  * @param {SafetyContrastPair} pair
  * @param {string} canvas
  */
 function pairContrast(theme, pair, canvas) {
   const background = opaqueHex(themeColor(theme, pair.background), canvas);
-  return contrastRatio(opaqueHex(themeColor(theme, pair.foreground), background), background);
+  const foreground = opaqueHex(themeColor(theme, pair.foreground), background);
+  return pair.metric === 'apca'
+    ? apcaContrast(foreground, background)
+    : contrastRatio(foreground, background);
 }
 
 /** @param {string[]} roles @param {SafetyStateComparison['pairing']} pairing @returns {Array<[string, string]>} */

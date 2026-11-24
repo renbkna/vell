@@ -3,9 +3,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { contrastRatio } from './colorScience.mjs';
+import { apcaContrast, hexToOklch, maximumSrgbChroma, oklchToHex } from './colorScience.mjs';
 import { opaqueHex, withHexAlpha } from './colorUtils.mjs';
 import { syncGeneratedAssets } from './generatedAssets.mjs';
+import { GAMUT_MARGIN } from './syntaxSolver.mjs';
 import { themeColor } from './themeDefinition.mjs';
 import { loadThemeRepository, readSourceTheme } from './themeSources.mjs';
 
@@ -362,10 +363,10 @@ function highlight(settings) {
  */
 function buildDimAnsi(theme) {
   const background = themeColor(theme, 'terminal:background');
-  const targetContrast = contrastRatio(themeColor(theme, 'ui:text.muted'), background);
+  const mutedApca = apcaContrast(themeColor(theme, 'ui:text.muted'), background);
   /** @param {string} role */
   const dim = (role) =>
-    dimTerminalColor(themeColor(theme, `terminal:ansi.${role}`), background, targetContrast);
+    dimTerminalColor(themeColor(theme, `terminal:ansi.${role}`), background, mutedApca);
 
   return {
     black: dim('black'),
@@ -379,34 +380,48 @@ function buildDimAnsi(theme) {
   };
 }
 
+const DIM_READABLE_APCA_FLOOR = 20;
+const DIM_RELATIVE_APCA_FACTOR = 0.78;
+const DIM_BISECTION_ITERATIONS = 32;
+
 /**
- * Preserve the ANSI hue while reducing it to the authored muted-text contrast envelope.
- * Colors already below that envelope, notably ANSI black, remain unchanged.
+ * Dims an ANSI color in OKLCH so hue stays fixed (avoiding sRGB alpha-blend
+ * hue drift) while reducing APCA contrast into the muted envelope — and still
+ * visibly dimming chromatic roles that already sit near muted contrast. Colors
+ * already near the backdrop (such as ANSI black) remain unchanged.
  * @param {string} color
  * @param {string} background
- * @param {number} targetContrast
+ * @param {number} mutedApca
  * @returns {string}
  */
-function dimTerminalColor(color, background, targetContrast) {
+function dimTerminalColor(color, background, mutedApca) {
   const opaqueColor = opaqueHex(color, background);
+  const normalApca = apcaContrast(opaqueColor, background);
 
-  if (contrastRatio(opaqueColor, background) <= targetContrast) {
+  if (normalApca < DIM_READABLE_APCA_FLOOR) {
     return opaqueColor;
   }
 
-  let closestDimmed = opaqueColor;
-  let closestDistance = Number.POSITIVE_INFINITY;
-  for (let alpha = 1; alpha < 255; alpha += 1) {
-    const alphaHex = alpha.toString(16).padStart(2, '0');
-    const candidate = opaqueHex(withHexAlpha(opaqueColor, alphaHex), background);
-    if (candidate === opaqueColor) continue;
+  const targetApca = Math.min(mutedApca, normalApca * DIM_RELATIVE_APCA_FACTOR);
+  const source = hexToOklch(opaqueColor);
+  const backdropL = hexToOklch(background).L;
+  const hasHue = Number.isFinite(source.h);
+  const hue = hasHue ? source.h : 0;
 
-    const distance = Math.abs(contrastRatio(candidate, background) - targetContrast);
-    if (distance < closestDistance) {
-      closestDimmed = candidate;
-      closestDistance = distance;
-    }
+  /** @param {number} factor */
+  const atFactor = (factor) => {
+    const L = backdropL + (source.L - backdropL) * factor;
+    const C = hasHue ? Math.min(source.C * factor, GAMUT_MARGIN * maximumSrgbChroma(L, hue)) : 0;
+    return oklchToHex({ C, L, h: hue });
+  };
+
+  let low = 0;
+  let high = 1;
+  for (let iteration = 0; iteration < DIM_BISECTION_ITERATIONS; iteration += 1) {
+    const mid = (low + high) / 2;
+    if (apcaContrast(atFactor(mid), background) >= targetApca) high = mid;
+    else low = mid;
   }
 
-  return closestDimmed;
+  return atFactor(high);
 }
