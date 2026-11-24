@@ -1,25 +1,25 @@
 {
   "dark": {
     "name": "Tyrian Indigo",
-    "primary": "#9e69dc",
+    "primary": "#946cd7",
     "primaryText": "#000000",
-    "primaryContainer": "#302548",
-    "secondary": "#6699e5",
+    "primaryContainer": "#2e2647",
+    "secondary": "#589edd",
     "surface": "#0a0c13",
     "surfaceText": "#d9dce6",
     "surfaceVariant": "#2b2e3f",
     "surfaceVariantText": "#b5b8c6",
-    "surfaceTint": "#9e69dc",
+    "surfaceTint": "#946cd7",
     "background": "#0a0c13",
     "backgroundText": "#d9dce6",
     "outline": "#747889",
     "surfaceContainer": "#20222f",
-    "surfaceContainerHigh": "#1e1c30",
-    "surfaceContainerHighest": "#302548",
+    "surfaceContainerHigh": "#1e1d30",
+    "surfaceContainerHighest": "#2e2647",
     "error": "#fb8b93",
     "warning": "#eda329",
-    "info": "#6699e5",
-    "success": "#5bac7c",
+    "info": "#589edd",
+    "success": "#58aa81",
     "matugen_type": "scheme-fidelity"
   }
 }
