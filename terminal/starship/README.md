@@ -1,6 +1,6 @@
 # Tyrian Night for Starship
 
-`<variant>.toml` is the Tyrian flat prompt in that variant's palette (Nerd Font symbols).
+`<variant>.toml` is the Tyrian prompt (identity badge + hairline rail) in that variant's palette (Nerd Font symbols).
 
 Link the chosen variant as `~/.config/starship.toml` so every shell picks it up:
 

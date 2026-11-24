@@ -2,11 +2,14 @@
 
 palette = "tyrian_night"
 add_newline = true
-right_format = "$status$cmd_duration$direnv$jobs"
 
 format = """
+[╭─ ](fg:border)\
+[](fg:surface)\
+$os\
 $username\
 $hostname\
+[](fg:surface)\
 $directory\
 $git_branch\
 $git_status\
@@ -18,25 +21,41 @@ $bun\
 $python\
 $java\
 $docker_context\
-$line_break$character"""
+[ ](fg:border)\
+$fill\
+$status\
+$cmd_duration\
+$direnv\
+$jobs\
+$line_break\
+[╰─](fg:border)$character"""
+
+[os]
+disabled = false
+style = "bg:surface fg:accent"
+format = "[$symbol]($style)"
+
+[os.symbols]
+Arch = "󰣇"
+CachyOS = "󰣇"
+Linux = "󰌽"
 
 [username]
-show_always = false
-style_user = "fg:muted"
-style_root = "bold fg:danger"
-format = "[$user]($style) "
+show_always = true
+style_user = "bg:surface fg:muted"
+style_root = "bold bg:surface fg:danger"
+format = "[ $user]($style)"
 
 [hostname]
 ssh_only = true
-ssh_symbol = "󰣀 "
-style = "fg:muted"
-format = "[$ssh_symbol$hostname]($style) "
+style = "bg:surface fg:muted"
+format = "[@$hostname]($style)"
 
 [directory]
 style = "bold fg:text"
 read_only = " 󰌾"
 read_only_style = "fg:danger"
-format = "[$path]($style)[$read_only]($read_only_style)"
+format = "  [$path]($style)[$read_only]($read_only_style)"
 truncation_length = 3
 truncation_symbol = "…/"
 
@@ -48,36 +67,43 @@ Pictures = " "
 
 [c]
 symbol = ""
+version_format = "${raw}"
 style = "fg:language"
 format = "  [$symbol $version]($style)"
 
 [rust]
 symbol = ""
+version_format = "${raw}"
 style = "fg:language"
 format = "  [$symbol $version]($style)"
 
 [golang]
 symbol = ""
+version_format = "${raw}"
 style = "fg:language"
 format = "  [$symbol $version]($style)"
 
 [nodejs]
 symbol = ""
+version_format = "${raw}"
 style = "fg:language"
 format = "  [$symbol $version]($style)"
 
 [bun]
 symbol = ""
+version_format = "${raw}"
 style = "fg:language"
 format = "  [$symbol $version]($style)"
 
 [python]
 symbol = ""
+version_format = "${raw}"
 style = "fg:language"
 format = "  [$symbol $version]($style)"
 
 [java]
 symbol = ""
+version_format = "${raw}"
 style = "fg:language"
 format = "  [$symbol $version]($style)"
 
@@ -89,33 +115,37 @@ format = "  [$symbol $context]($style)"
 [git_branch]
 symbol = ""
 style = "fg:command"
-format = "  [$symbol $branch]($style)"
+format = "[ · ](fg:border)[$symbol $branch]($style)"
 
 [git_status]
 style = "fg:warning"
 format = "[ $all_status$ahead_behind]($style)"
 
+[fill]
+symbol = "─"
+style = "fg:border"
+
 [status]
 disabled = false
 symbol = "󰅖 "
 style = "fg:danger"
-format = "  [$symbol$status]($style)"
+format = " [$symbol$status]($style)"
 
 [cmd_duration]
 min_time = 2000
 style = "fg:warning"
-format = "  [󱦟 $duration]($style)"
+format = " [󱦟 $duration]($style)"
 
 [direnv]
 disabled = false
 symbol = "󰌪 "
 style = "fg:accent"
-format = "  [$symbol$loaded]($style)"
+format = " [$symbol$loaded]($style)"
 
 [jobs]
 symbol = "✦ "
 style = "fg:accent"
-format = "  [$symbol$number]($style)"
+format = " [$symbol$number]($style)"
 
 [time]
 disabled = true
@@ -130,6 +160,7 @@ disabled = false
 
 [palettes.tyrian_night]
 surface = "#2B2838"
+border = "#3B3243"
 text = "#B8B3BE"
 muted = "#827D8B"
 accent = "#916DA5"
