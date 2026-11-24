@@ -68,6 +68,7 @@ test('desktop generation resolves catalog identity from the injected repository 
     expect(generated.get('desktop/kde/color-schemes/TyrianNight.colors')).toContain(
       'Name=Injected Desktop Night'
     );
+    expect(generated.has('desktop/noctalia/palettes/Injected Desktop Night.json')).toBe(true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -283,6 +284,123 @@ test('DMS themes project the Caelestia Material roles for the source appearance'
       if (role !== 'name' && role !== 'matugen_type') expect(value).toMatch(/^#[0-9a-f]{6}$/);
     }
     expect(theme.matugen_type).toBe('scheme-fidelity');
+  }
+});
+
+test('Noctalia palettes pair each dark variant with Dawn in Format 2 and satisfy contrast', () => {
+  const lightSource = SOURCE_THEMES.find((source) => source.appearance === 'light');
+  if (!lightSource) throw new Error('Expected a light source theme');
+  const dawn = sourceTheme(lightSource);
+  const darkSources = SOURCE_THEMES.filter((source) => source.appearance === 'dark');
+  const noctaliaPaths = [...assets.keys()].filter((assetPath) =>
+    assetPath.startsWith('desktop/noctalia/palettes/')
+  );
+
+  expect(noctaliaPaths.toSorted()).toEqual(
+    darkSources
+      .map((source) => `desktop/noctalia/palettes/${sourceTheme(source).name}.json`)
+      .toSorted()
+  );
+
+  const coreRoles = [
+    'primary',
+    'on_primary',
+    'secondary',
+    'on_secondary',
+    'tertiary',
+    'on_tertiary',
+    'error',
+    'on_error',
+    'surface',
+    'on_surface',
+    'surface_container',
+    'on_surface_variant',
+    'outline_variant',
+    'shadow',
+    'hover',
+    'on_hover',
+  ];
+  const ansiNames = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'];
+
+  for (const source of darkSources) {
+    const dark = sourceTheme(source);
+    const palette = JSON.parse(requiredAsset(`desktop/noctalia/palettes/${dark.name}.json`));
+
+    expect(palette.version).toBe(2);
+    expect(palette.base).toBe('Tyrian');
+    expect(Object.keys(palette)).toEqual(['version', 'base', 'dark', 'light']);
+
+    for (const [variant, theme] of [
+      [palette.dark, dark],
+      [palette.light, dawn],
+    ] as const) {
+      expect(Object.keys(variant)).toEqual([...coreRoles, 'terminal']);
+      for (const role of coreRoles) {
+        expect(variant[role]).toMatch(/^#[0-9a-f]{6}$/u);
+      }
+
+      expect(variant.primary).toBe(sourceColor(theme, 'ui:accent.primary').toLowerCase());
+      expect(variant.on_primary).toBe(sourceColor(theme, 'ui:text.onAccent').toLowerCase());
+      expect(variant.surface).toBe(sourceColor(theme, 'ui:surface.canvas').toLowerCase());
+      expect(variant.on_surface).toBe(sourceColor(theme, 'ui:text.primary').toLowerCase());
+      expect(variant.surface_container).toBe(sourceColor(theme, 'ui:surface.raised').toLowerCase());
+      expect(variant.on_surface_variant).toBe(sourceColor(theme, 'ui:text.sidebar').toLowerCase());
+      expect(variant.outline_variant).toBe(sourceColor(theme, 'ui:border.default').toLowerCase());
+      expect(variant.hover).toBe(sourceColor(theme, 'ui:surface.hover').toLowerCase());
+      expect(variant.on_hover).toBe(sourceColor(theme, 'ui:text.primary').toLowerCase());
+      expect(variant.surface).not.toBe(variant.surface_container);
+      expect(variant.surface_container).not.toBe(variant.hover);
+
+      const { terminal } = variant;
+      expect(terminal.background).toBe(sourceColor(theme, 'terminal:background').toLowerCase());
+      expect(terminal.foreground).toBe(sourceColor(theme, 'terminal:foreground').toLowerCase());
+      expect(terminal.cursor).toBe(sourceColor(theme, 'terminal:cursor').toLowerCase());
+      expect(terminal.cursor_text).toBe(sourceColor(theme, 'ui:accent.cursorText').toLowerCase());
+      expect(terminal.selection_fg).toBe(sourceColor(theme, 'terminal:foreground').toLowerCase());
+      expect(terminal.selection_bg).toBe(
+        opaqueHex(
+          themeColor(theme, 'terminal:selection'),
+          themeColor(theme, 'terminal:background')
+        ).toLowerCase()
+      );
+      expect(Object.keys(terminal.normal)).toEqual(ansiNames);
+      expect(Object.keys(terminal.bright)).toEqual(ansiNames);
+      expect(terminal.normal.magenta).toBe(
+        sourceColor(theme, 'terminal:ansi.magenta').toLowerCase()
+      );
+      expect(terminal.bright.magenta).toBe(
+        sourceColor(theme, 'terminal:ansi.brightMagenta').toLowerCase()
+      );
+      for (const value of [
+        terminal.background,
+        terminal.foreground,
+        terminal.cursor,
+        terminal.cursor_text,
+        terminal.selection_bg,
+        terminal.selection_fg,
+        ...Object.values(terminal.normal),
+        ...Object.values(terminal.bright),
+      ]) {
+        expect(value).toMatch(/^#[0-9a-f]{6}$/u);
+      }
+
+      for (const [backgroundRole, foregroundRole] of [
+        ['primary', 'on_primary'],
+        ['secondary', 'on_secondary'],
+        ['tertiary', 'on_tertiary'],
+        ['error', 'on_error'],
+        ['surface', 'on_surface'],
+        ['surface_container', 'on_surface'],
+        ['surface', 'on_surface_variant'],
+        ['surface_container', 'on_surface_variant'],
+        ['hover', 'on_hover'],
+      ]) {
+        expect(
+          contrastRatio(variant[foregroundRole], variant[backgroundRole])
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(contrastRatio(terminal.foreground, terminal.background)).toBeGreaterThanOrEqual(4.5);
+    }
   }
 });
 

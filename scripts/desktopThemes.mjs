@@ -25,6 +25,19 @@ const KDE_PACKAGE = Object.freeze({
 const UNION_STYLES_DIRECTORY = 'desktop/kde/union/styles';
 /** The scheme family name Caelestia registers Tyrian under. */
 const CAELESTIA_SCHEME_NAME = 'tyrian';
+/** Noctalia custom palettes directory and picker family grouping name. */
+const NOCTALIA_PALETTES_DIRECTORY = 'desktop/noctalia/palettes';
+const NOCTALIA_BASE_NAME = 'Tyrian';
+const NOCTALIA_ANSI_NAMES = Object.freeze([
+  'black',
+  'red',
+  'green',
+  'yellow',
+  'blue',
+  'magenta',
+  'cyan',
+  'white',
+]);
 const UNION_SCHEME_NAME_PLACEHOLDER = '{{schemeName}}';
 // The source keeps the marker indented inside :root; the tokens replace the whole line.
 const UNION_TOKENS_PLACEHOLDER = '  /* TYRIAN_GENERATED_TOKENS */';
@@ -75,6 +88,7 @@ const DESKTOP_GENERATED_OWNERSHIP = [
   { directory: 'desktop/caelestia/hypr' },
   { directory: 'desktop/caelestia/state' },
   { directory: 'desktop/dms/themes' },
+  { directory: NOCTALIA_PALETTES_DIRECTORY },
 ];
 
 /**
@@ -108,10 +122,19 @@ export function caelestiaFlavour(slug) {
 export function buildDesktopThemeAssets(repoRoot = defaultRepoRoot) {
   const repository = loadThemeRepository(repoRoot);
   const unionCssTemplate = readLintedUnionSourceCss(repoRoot);
-
-  return repository.sources.flatMap((source) => {
+  const resolved = repository.sources.map((source) => {
     const theme = readSourceTheme(source, repository);
-    const palette = buildDesktopPalette(theme);
+    return { source, theme, palette: buildDesktopPalette(theme) };
+  });
+  const lightEntries = resolved.filter(({ source }) => source.appearance === 'light');
+  if (lightEntries.length !== 1) {
+    throw new Error(
+      `Noctalia palettes require exactly one light theme counterpart; found ${lightEntries.length}.`
+    );
+  }
+  const lightNoctaliaVariant = buildNoctaliaVariant(lightEntries[0].theme, lightEntries[0].palette);
+
+  return resolved.flatMap(({ source, theme, palette }) => {
     const kdeFileName = kdeThemeId(source.slug);
     const plasmaDesktopTheme = `desktop/kde/plasma/desktoptheme/${kdeFileName}`;
     const flavour = caelestiaFlavour(source.slug);
@@ -171,6 +194,14 @@ export function buildDesktopThemeAssets(repoRoot = defaultRepoRoot) {
         path: `desktop/dms/themes/${source.slug}.json`,
         content: buildDmsTheme(theme.name, mode, caelestiaColours, palette),
       },
+      ...(mode === 'dark'
+        ? [
+            {
+              path: `${NOCTALIA_PALETTES_DIRECTORY}/${theme.name}.json`,
+              content: buildNoctaliaPalette(theme, palette, lightNoctaliaVariant),
+            },
+          ]
+        : []),
     ];
   });
 }
@@ -1105,6 +1136,75 @@ function buildDmsTheme(name, mode, colours, palette) {
     matugen_type: 'scheme-fidelity',
   };
   return `${JSON.stringify({ [mode]: theme }, null, 2)}\n`;
+}
+
+/**
+ * Noctalia v5 custom palette (Format 2): each dark Tyrian variant pairs with the
+ * family's light counterpart so dark/light switching stays inside Tyrian.
+ * Noctalia derives extended container shades from these 16 core roles and feeds
+ * the terminal block directly into its app templates.
+ *
+ * @param {ThemeDefinition} darkTheme
+ * @param {DesktopPalette} darkPalette
+ * @param {ReturnType<typeof buildNoctaliaVariant>} lightVariant
+ * @returns {string}
+ */
+function buildNoctaliaPalette(darkTheme, darkPalette, lightVariant) {
+  return `${formatJson({
+    version: 2,
+    base: NOCTALIA_BASE_NAME,
+    dark: buildNoctaliaVariant(darkTheme, darkPalette),
+    light: lightVariant,
+  })}\n`;
+}
+
+/**
+ * @param {ThemeDefinition} theme
+ * @param {DesktopPalette} palette
+ */
+function buildNoctaliaVariant(theme, palette) {
+  /** @param {string} hex */
+  const hex = (hex) => opaqueHex(hex).toLowerCase();
+  const onAccent = hex(desktopColor(theme, 'ui:text.onAccent'));
+  const terminalBackground = hex(desktopColor(theme, 'terminal:background'));
+  const terminalForeground = hex(desktopColor(theme, 'terminal:foreground'));
+  const terminalSelection = opaqueHex(
+    readThemeColor(theme, 'terminal:selection'),
+    readThemeColor(theme, 'terminal:background')
+  ).toLowerCase();
+
+  return {
+    primary: hex(palette.accent),
+    on_primary: onAccent,
+    secondary: hex(palette.info),
+    on_secondary: onAccent,
+    tertiary: hex(palette.parameter),
+    on_tertiary: onAccent,
+    error: hex(palette.negative),
+    on_error: onAccent,
+    surface: hex(palette.background),
+    on_surface: hex(palette.foreground),
+    surface_container: hex(desktopColor(theme, 'ui:surface.raised')),
+    on_surface_variant: hex(desktopColor(theme, 'ui:text.sidebar')),
+    outline_variant: hex(palette.border),
+    shadow: '#000000',
+    hover: hex(palette.surface),
+    on_hover: hex(palette.foreground),
+    terminal: {
+      background: terminalBackground,
+      foreground: terminalForeground,
+      cursor: hex(desktopColor(theme, 'terminal:cursor')),
+      cursor_text: hex(desktopColor(theme, 'ui:accent.cursorText')),
+      selection_bg: terminalSelection,
+      selection_fg: terminalForeground,
+      normal: Object.fromEntries(
+        NOCTALIA_ANSI_NAMES.map((name, index) => [name, hex(palette.ansi[index])])
+      ),
+      bright: Object.fromEntries(
+        NOCTALIA_ANSI_NAMES.map((name, index) => [name, hex(palette.ansi[index + 8])])
+      ),
+    },
+  };
 }
 
 /**
