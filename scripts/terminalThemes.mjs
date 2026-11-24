@@ -283,8 +283,8 @@ function buildFastfetchConfig(theme) {
     $schema: 'https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json',
     logo: {
       type: 'chafa',
-      width: 50,
-      height: 26,
+      width: 36,
+      height: 18,
       preserveAspectRatio: true,
       padding: {
         top: 1,

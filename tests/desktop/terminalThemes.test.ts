@@ -342,8 +342,8 @@ test('Fastfetch configs use their variant colors and render the passed logo with
   expect(fastfetchConfig.logo.source).toBeUndefined();
   expect(fastfetchConfig.logo).toMatchObject({
     type: 'chafa',
-    width: 50,
-    height: 26,
+    width: 36,
+    height: 18,
     preserveAspectRatio: true,
   });
   expect(fastfetchConfig.logo.cache).toBe(true);
