@@ -142,7 +142,7 @@ switchdelegate:checked > indicator {
 
 switch:checked > indicator > handle,
 switchdelegate:checked > indicator > handle {
-  background-color: var(--tyrian-selection-text);
+  background-color: var(--tyrian-on-accent);
   border-color: var(--tyrian-focus-ring);
 }
 
@@ -177,14 +177,14 @@ checkbox:checked > indicator,
 checkdelegate:checked > indicator,
 menuitem:checked > indicator {
   icon-name: "checkmark-symbolic";
-  icon-color: var(--tyrian-selection-text);
+  icon-color: var(--tyrian-on-accent);
 }
 
 radiobutton:checked > indicator,
 radiodelegate:checked > indicator,
 menuitem.exclusive:checked > indicator {
   icon-name: "radio-symbolic";
-  icon-color: var(--tyrian-selection-text);
+  icon-color: var(--tyrian-on-accent);
 }
 
 switch > indicator > handle,

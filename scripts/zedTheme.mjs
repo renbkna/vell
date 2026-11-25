@@ -126,7 +126,7 @@ function buildZedTheme(theme, bracketRoles) {
       'error.border': ui('status.error'),
       'ghost_element.active': ui('selection.active'),
       'ghost_element.background': ui('surface.canvas'),
-      'ghost_element.disabled': ui('editor.lineNumber.normal'),
+      'ghost_element.disabled': ui('surface.chrome'),
       'ghost_element.hover': ui('surface.hover'),
       'ghost_element.selected': ui('selection.inactive'),
       hidden: ui('editor.lineNumber.normal'),

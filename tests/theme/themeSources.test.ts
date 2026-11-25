@@ -805,9 +805,12 @@ test('opacity policy owns every derived alpha once and exposes only appearance o
   const definition = loadThemeDefinitionContext();
   expect(definition.opacityPolicy.dark['ui:border.tab']).toBe('FF');
   expect(definition.opacityPolicy.light['ui:border.tab']).toBe('00');
-  expect(definition.opacityPolicy.light['ui:selection.primary']).toBe(
-    definition.opacityPolicy.dark['ui:selection.primary']
+  expect(definition.opacityPolicy.light['ui:editor.activeLine']).toBe(
+    definition.opacityPolicy.dark['ui:editor.activeLine']
   );
+  expect(
+    Number.parseInt(definition.opacityPolicy.light['ui:search.match.active']!, 16)
+  ).toBeLessThan(Number.parseInt(definition.opacityPolicy.dark['ui:search.match.active']!, 16));
 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-opacity-contract-'));
   try {

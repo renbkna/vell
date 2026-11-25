@@ -53,12 +53,12 @@ DecorationFocus=196,161,227
 DecorationHover=100,80,115
 ForegroundActive=221,214,229
 ForegroundInactive=221,214,229
-ForegroundLink=179,200,238
+ForegroundLink=170,190,228
 ForegroundNegative=252,148,166
 ForegroundNeutral=239,168,35
 ForegroundNormal=221,214,229
 ForegroundPositive=116,175,127
-ForegroundVisited=219,187,239
+ForegroundVisited=227,195,247
 
 [Colors:Tooltip]
 BackgroundAlternate=72,65,95

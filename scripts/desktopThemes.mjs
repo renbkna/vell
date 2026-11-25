@@ -58,6 +58,7 @@ const UNION_TOKENS_PLACEHOLDER = '  /* TYRIAN_GENERATED_TOKENS */';
  *   muted: string;
  *   accent: string;
  *   accentHover: string;
+ *   onAccent: string;
  *   selection: string;
  *   selectionAlt: string;
  *   link: string;
@@ -239,6 +240,7 @@ function buildDesktopPalette(theme) {
     muted: desktopColor(theme, 'ui:editor.lineNumber.normal'),
     accent: desktopColor(theme, 'ui:accent.primary'),
     accentHover: desktopColor(theme, 'ui:buttons.hover.background'),
+    onAccent: desktopColor(theme, 'ui:text.onAccent'),
     selection: desktopColor(theme, 'ui:selection.active'),
     selectionAlt: desktopColor(theme, 'ui:selection.primary'),
     link: desktopColor(theme, 'ui:link.primary'),
@@ -502,8 +504,8 @@ function buildUnionCssTokens(palette) {
     ['--tyrian-border', palette.border],
     ['--tyrian-muted', palette.muted],
     ['--tyrian-accent', palette.accent],
+    ['--tyrian-on-accent', palette.onAccent],
     ['--tyrian-selection', palette.selection],
-    ['--tyrian-selection-text', palette.foreground],
     ['--tyrian-positive', palette.positive],
     ['--tyrian-neutral', palette.neutral],
     ['--tyrian-negative', palette.negative],
@@ -966,21 +968,23 @@ function svgHeader(width, height) {
  * @returns {Record<string, string>}
  */
 function buildCaelestiaColours(theme, palette) {
-  const onAccent = contrastText(palette.accent);
+  const onAccent = palette.onAccent;
   const onSecondary = contrastText(palette.info);
   const onTertiary = contrastText(palette.parameter);
   const onError = contrastText(palette.negative);
   const onSuccess = contrastText(palette.positive);
   const crust = desktopColor(theme, 'ui:editor.gutter.background');
+  const field = desktopColor(theme, 'ui:surface.field');
+  const isLight = theme.appearance === 'light';
   /** @type {Record<string, string>} */
   const colours = {
     background: palette.background,
     onBackground: palette.foreground,
     surface: palette.background,
-    surfaceDim: palette.background,
-    surfaceBright: palette.surfaceHighest,
-    surfaceContainerLowest: crust,
-    surfaceContainerLow: palette.surfaceLow,
+    surfaceDim: isLight ? palette.surfaceHighest : palette.background,
+    surfaceBright: isLight ? field : palette.surfaceHighest,
+    surfaceContainerLowest: isLight ? field : crust,
+    surfaceContainerLow: isLight ? crust : palette.surfaceLow,
     surfaceContainer: palette.surfaceRaised,
     surfaceContainerHigh: palette.surfaceHigh,
     surfaceContainerHighest: palette.surfaceHighest,
@@ -1167,7 +1171,7 @@ function buildNoctaliaPalette(darkTheme, darkPalette, lightVariant) {
 function buildNoctaliaVariant(theme, palette) {
   /** @param {string} hex */
   const hex = (hex) => opaqueHex(hex).toLowerCase();
-  const onAccent = hex(desktopColor(theme, 'ui:text.onAccent'));
+  const onAccent = hex(palette.onAccent);
   const terminalBackground = hex(desktopColor(theme, 'terminal:background'));
   const terminalForeground = hex(desktopColor(theme, 'terminal:foreground'));
   const terminalSelection = opaqueHex(

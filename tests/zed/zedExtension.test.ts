@@ -417,6 +417,15 @@ test('Zed theme maps UI, syntax, and terminal colors from their neutral owners',
     expect(theme.style.accents[0]).toBe(themeColor(source, 'brackets:depth1'));
     expect(theme.style['pane.focused_border']).toBe(source.ui['accent.primary']);
     expect(theme.style['panel.focused_border']).toBe(source.ui['accent.primary']);
+    expect(
+      apcaContrast(theme.style['text.disabled'], theme.style['element.disabled'])
+    ).toBeGreaterThanOrEqual(25);
+    expect(
+      apcaContrast(theme.style['text.disabled'], theme.style['ghost_element.disabled'])
+    ).toBeGreaterThanOrEqual(25);
+    expect(
+      apcaContrast(theme.style['icon.disabled'], theme.style['ghost_element.disabled'])
+    ).toBeGreaterThanOrEqual(25);
     expect(theme.style.predictive).toBe(source.ui['text.hint']);
     expect(theme.style['predictive.background']).toBe(source.ui['editor.predictive.background']);
     expect(theme.style['predictive.border']).toBe(source.ui['editor.predictive.border']);

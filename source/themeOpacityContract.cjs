@@ -52,8 +52,12 @@ const themeOpacityContract = {
   },
   overrides: {
     light: {
+      'terminal:selection': '45',
       'ui:border.tab': '00',
       'ui:editor.hintBackground': '18',
+      'ui:search.match.active': '4F',
+      'ui:search.match.passive': '34',
+      'ui:selection.primary': '45',
       'ui:status.removedBackground': '18',
     },
   },

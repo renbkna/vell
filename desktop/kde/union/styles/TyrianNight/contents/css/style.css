@@ -14,8 +14,8 @@
   --tyrian-border: #3b3243;
   --tyrian-muted: #787380;
   --tyrian-accent: #916da5;
+  --tyrian-on-accent: #ffffff;
   --tyrian-selection: #362a3e;
-  --tyrian-selection-text: #b8b3be;
   --tyrian-positive: #5f8c62;
   --tyrian-neutral: #e8a121;
   --tyrian-negative: #fc898f;
@@ -552,7 +552,7 @@ switchdelegate:checked > indicator {
 
 switch:checked > indicator > handle,
 switchdelegate:checked > indicator > handle {
-  background-color: var(--tyrian-selection-text);
+  background-color: var(--tyrian-on-accent);
   border-color: var(--tyrian-focus-ring);
 }
 
@@ -587,14 +587,14 @@ checkbox:checked > indicator,
 checkdelegate:checked > indicator,
 menuitem:checked > indicator {
   icon-name: "checkmark-symbolic";
-  icon-color: var(--tyrian-selection-text);
+  icon-color: var(--tyrian-on-accent);
 }
 
 radiobutton:checked > indicator,
 radiodelegate:checked > indicator,
 menuitem.exclusive:checked > indicator {
   icon-name: "radio-symbolic";
-  icon-color: var(--tyrian-selection-text);
+  icon-color: var(--tyrian-on-accent);
 }
 
 switch > indicator > handle,
@@ -1394,7 +1394,7 @@ monthgrid label.current-month {
 
 monthgrid label.today {
   background-color: var(--tyrian-accent);
-  color: var(--tyrian-selection-text);
+  color: var(--tyrian-on-accent);
 }
 
 text.positive {

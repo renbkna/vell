@@ -7,8 +7,8 @@ palette = 5=#784296
 palette = 6=#4C578F
 palette = 7=#2D2332
 palette = 8=#4F4456
-palette = 9=#892333
-palette = 10=#255D2D
+palette = 9=#932D3B
+palette = 10=#1B5424
 palette = 11=#634410
 palette = 12=#204F8B
 palette = 13=#61267D
@@ -18,7 +18,7 @@ background = #F6F4FD
 foreground = #2D2332
 cursor-color = #763D95
 cursor-text = #F6F4FD
-selection-background = #CCB9DB
+selection-background = #D4C4E1
 selection-foreground = #2D2332
 split-divider-color = #C8B8CF
 window-titlebar-background = #F6F4FD

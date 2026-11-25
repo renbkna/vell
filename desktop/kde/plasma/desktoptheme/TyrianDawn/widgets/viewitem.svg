@@ -28,7 +28,7 @@
   <rect id="selected-topright" x="131" y="20" width="4" height="4" fill="#784296" opacity=".72"/>
   <rect id="selected-bottomright" x="131" y="66" width="4" height="4" fill="#784296" opacity=".72"/>
   <rect id="selected-bottomleft" x="85" y="66" width="4" height="4" fill="#784296" opacity=".72"/>
-  <rect id="selected+hover-center" x="89" y="89" width="42" height="42" fill="#C9B4D8" opacity=".92"/>
+  <rect id="selected+hover-center" x="89" y="89" width="42" height="42" fill="#D4C4E1" opacity=".92"/>
   <rect id="selected+hover-top" x="89" y="85" width="42" height="4" fill="#643082" opacity=".82"/>
   <rect id="selected+hover-right" x="131" y="89" width="4" height="42" fill="#643082" opacity=".82"/>
   <rect id="selected+hover-bottom" x="89" y="131" width="42" height="4" fill="#643082" opacity=".82"/>

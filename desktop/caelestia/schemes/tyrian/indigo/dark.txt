@@ -71,8 +71,8 @@ term5 9a76d5
 term6 46a8c2
 term7 cbcbd3
 term8 80808b
-term9 f19298
-term10 80c29c
+term9 e98a90
+term10 89cca5
 term11 ecb277
 term12 7dbaf4
 term13 bc96ec
@@ -83,7 +83,7 @@ flamingo ca79c4
 pink bc96ec
 mauve 7d74c1
 red fb8b93
-maroon f19298
+maroon e98a90
 peach eda329
 yellow ecb277
 green 3c9d6c
@@ -97,11 +97,11 @@ klinkSelection 7dbaf4
 kvisited 9a76d5
 kvisitedSelection bc96ec
 knegative fb8b93
-knegativeSelection f19298
+knegativeSelection e98a90
 kneutral eda329
 kneutralSelection ecb277
 kpositive 3c9d6c
-kpositiveSelection 80c29c
+kpositiveSelection 89cca5
 text cbcbd3
 subtext1 a9aab3
 subtext0 797982

@@ -29,14 +29,16 @@ test('color science helpers expose stable policy-free observations', () => {
   expect(red.h).toBeCloseTo(29.2, 1);
   expect(oklchToHex(red)).toBe('#FF0000');
   expect(oklchToHex(hexToOklch('#A66CFF'))).toBe('#A66CFF');
-  // Gamut corners and achromatic colors round-trip cleanly with zero residual chroma.
+  // Gamut corners and achromatic colors round-trip directly with zero residual chroma.
   const white = hexToOklch('#FFFFFF');
   expect(white.C).toBe(0);
   expect(white.h).toBeNaN();
-  expect(oklchToHex({ ...white, h: 0 })).toBe('#FFFFFF');
+  expect(oklchToHex(white)).toBe('#FFFFFF');
   const black = hexToOklch('#000000');
   expect(black.C).toBe(0);
-  expect(oklchToHex({ ...black, h: 0 })).toBe('#000000');
+  expect(oklchToHex(black)).toBe('#000000');
+  expect(oklchToHex(hexToOklch('#808080'))).toBe('#808080');
+  expect(() => oklchToHex({ L: 0.5, C: 0, h: 400 })).toThrow('OKLCH hue');
   expect(() => oklchToHex({ L: 0.7, C: 0.5, h: 120 })).toThrow('outside the sRGB gamut');
   expect(oklabDelta(hexToOklab('#000000'), hexToOklab('#FFFFFF'))).toBeCloseTo(100, 5);
 

@@ -74,8 +74,8 @@ const recipe = {
     'terminal:ansi.brightGreen': [0.68202725, 0.07037153],
     'terminal:ansi.brightYellow': [0.71727002, 0.08555138],
     'terminal:ansi.brightBlue': [0.74001032, 0.065433],
-    'terminal:ansi.brightMagenta': [0.71097124, 0.06861164],
-    'terminal:ansi.brightCyan': [0.70436093, 0.05536296],
+    'terminal:ansi.brightMagenta': [0.69, 0.06861164],
+    'terminal:ansi.brightCyan': [0.745, 0.05536296],
     'terminal:ansi.brightWhite': [0.87713108, 0.00875091],
   },
 };

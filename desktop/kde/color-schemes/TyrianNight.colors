@@ -58,7 +58,7 @@ ForegroundNegative=252,137,143
 ForegroundNeutral=232,161,33
 ForegroundNormal=184,179,190
 ForegroundPositive=95,140,98
-ForegroundVisited=178,149,192
+ForegroundVisited=172,143,185
 
 [Colors:Tooltip]
 BackgroundAlternate=43,40,56

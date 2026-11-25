@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { apcaContrast, contrastRatio } from '../../scripts/colorScience.mjs';
+import { apcaContrast, contrastRatio, hexToOklch } from '../../scripts/colorScience.mjs';
 import { opaqueHex, opaqueHexDigits, parseHexColor } from '../../scripts/colorUtils.mjs';
 import {
   buildDesktopThemeAssets,
@@ -27,6 +27,7 @@ const UNION_TOKEN_CONTRACT = [
   '--tyrian-background:',
   '--tyrian-foreground:',
   '--tyrian-accent:',
+  '--tyrian-on-accent:',
   '--tyrian-control-bg: var(--tyrian-surface-low);',
   '--tyrian-row-selected-bg: var(--tyrian-selection);',
   '--tyrian-indicator-checked-bg: var(--tyrian-accent);',
@@ -164,6 +165,12 @@ test('Union CSS styles combine generated Tyrian tokens with the editable rice te
     expect(unionStyle).toContain(
       `--tyrian-accent: ${sourceColor(theme, 'ui:accent.primary').toLowerCase()}`
     );
+    expect(unionStyle).toContain(
+      `--tyrian-on-accent: ${sourceColor(theme, 'ui:text.onAccent').toLowerCase()}`
+    );
+    expect(
+      apcaContrast(sourceColor(theme, 'ui:text.onAccent'), sourceColor(theme, 'ui:accent.primary'))
+    ).toBeGreaterThanOrEqual(60);
 
     for (const token of UNION_TOKEN_CONTRACT) {
       expect(unionStyle).toContain(token);
@@ -452,6 +459,9 @@ test('Caelestia schemes consume neutral Material and terminal roles', () => {
     );
     expect(state.colours.surfaceContainerHighest).toBe(
       opaqueHexDigits(sourceColor(theme, 'ui:border.default')).toLowerCase()
+    );
+    expect(hexToOklch(`#${state.colours.surfaceBright}`).L).toBeGreaterThan(
+      hexToOklch(`#${state.colours.surfaceDim}`).L
     );
 
     for (const [backgroundRole, foregroundRole] of [

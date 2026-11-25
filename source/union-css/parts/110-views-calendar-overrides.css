@@ -144,7 +144,7 @@ monthgrid label.current-month {
 
 monthgrid label.today {
   background-color: var(--tyrian-accent);
-  color: var(--tyrian-selection-text);
+  color: var(--tyrian-on-accent);
 }
 
 text.positive {
