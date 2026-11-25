@@ -40,6 +40,18 @@ const vscodeColors = {
       minimum: 3,
     },
     {
+      foreground: 'editorSuggestWidget.focusHighlightForeground',
+      background: 'editorSuggestWidget.selectedBackground',
+      backdrop: 'editorSuggestWidget.background',
+      minimum: 4.5,
+    },
+    {
+      foreground: 'inputOption.activeForeground',
+      background: 'inputOption.activeBackground',
+      backdrop: 'input.background',
+      minimum: 3,
+    },
+    {
       foreground: 'activityBarBadge.foreground',
       background: 'activityBarBadge.background',
       metric: 'apca',

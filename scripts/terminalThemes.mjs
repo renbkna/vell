@@ -3,7 +3,7 @@
 import path from 'node:path';
 
 import { contrastRatio } from './colorScience.mjs';
-import { opaqueHex, opaqueHexDigits, toHexByte, withHexAlpha } from './colorUtils.mjs';
+import { opaqueHex, opaqueHexDigits, parseHexColor, toHexByte } from './colorUtils.mjs';
 import { syncGeneratedAssets } from './generatedAssets.mjs';
 import { themeColor as requireThemeColor, TERMINAL_ANSI_ROLES } from './themeDefinition.mjs';
 import { loadThemeRepository, readSourceTheme } from './themeSources.mjs';
@@ -258,12 +258,25 @@ function fishSelectedDescription(muted, foreground, background, themeName) {
       `Fish selection text in '${themeName}' cannot reach ${minimumContrast}:1 contrast.`
     );
   }
-  for (let alpha = 0; alpha < 255; alpha += 1) {
-    const color = opaqueHex(withHexAlpha(foreground, toHexByte(alpha)), muted);
+  const start = parseHexColor(muted);
+  const end = parseHexColor(foreground);
+  const channels = /** @type {const} */ (['red', 'green', 'blue']);
+  const deltas = channels.map((channel) => end[channel] - start[channel]);
+  // Channel rounding changes at half-byte crossings. Sampling each interval
+  // visits even the colors that exist for less than one encoded alpha step.
+  const crossings = deltas.flatMap((delta) =>
+    Array.from({ length: Math.abs(delta) }, (_, index) => (index + 0.5) / Math.abs(delta))
+  );
+  const bounds = [0, ...new Set(crossings.sort((left, right) => left - right)), 1];
+  for (let index = 1; index < bounds.length; index += 1) {
+    const share = (bounds[index - 1] + bounds[index]) / 2;
+    const color = channels
+      .map((channel, offset) => toHexByte(start[channel] + deltas[offset] * share))
+      .join('');
     const contrast = contrastRatio(color, background);
-    if (contrast >= minimumContrast && contrast <= completionContrast)
-      return opaqueHexDigits(color);
+    if (contrast >= minimumContrast && contrast < completionContrast) return color;
   }
+  // Some selected rows leave no quieter readable color along this blend.
   return foreground;
 }
 

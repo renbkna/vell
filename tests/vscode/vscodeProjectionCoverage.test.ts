@@ -165,6 +165,16 @@ test('VS Code generation enforces its owned foreground/background contrast contr
   );
 });
 
+test('VS Code rejects unreadable accent text in a focused completion', () => {
+  const dawn = structuredClone(
+    sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-dawn')!)
+  );
+  dawn.ui['text.accentActive'] = dawn.ui['selection.active'];
+  expect(() => buildVscodeTheme(dawn, VSCODE_PROJECTION)).toThrow(
+    'editorSuggestWidget.focusHighlightForeground/editorSuggestWidget.selectedBackground'
+  );
+});
+
 test('VS Code categorical editor colors resolve directly from neutral owners', () => {
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);

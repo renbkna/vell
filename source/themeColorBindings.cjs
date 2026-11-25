@@ -18,7 +18,6 @@ const themeColorBindings = {
     'ui:status.modified': 'ui:status.info',
     'ui:status.removed': 'ui:status.error',
     'ui:surface.tab.active': 'ui:surface.canvas',
-    'ui:text.accentActive': 'ui:accent.effect',
     'ui:text.hint': 'ui:text.muted',
     'ui:badges.foreground': 'ui:text.onAccent',
     'vscode:accent.highlight': 'ui:accent.primary',

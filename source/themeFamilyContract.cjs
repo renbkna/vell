@@ -1,3 +1,10 @@
+const activeAccentHues = {
+  core: 315.236962,
+  pastel: 311.144251,
+  dawn: 313.159942,
+  indigo: 270,
+};
+
 /** @type {import('../scripts/themeDefinition.mjs', { with: { 'resolution-mode': 'import' } }).ThemeFamilyContract} */
 const themeFamilyContract = {
   canonical: 'tyrian-abyss',
@@ -341,12 +348,7 @@ const themeFamilyContract = {
       dawn: 312.002479,
       indigo: 266,
     },
-    'ui:accent.effect': {
-      core: 315.236962,
-      pastel: 311.144251,
-      dawn: 313.159942,
-      indigo: 270,
-    },
+    'ui:accent.effect': activeAccentHues,
     'ui:accent.glow': {
       core: 314.082789,
       pastel: 311.105,
@@ -527,6 +529,7 @@ const themeFamilyContract = {
       dawn: 294,
       indigo: 284,
     },
+    'ui:text.accentActive': activeAccentHues,
     'ui:text.chrome': {
       core: 306.907809,
       pastel: 309.125151,

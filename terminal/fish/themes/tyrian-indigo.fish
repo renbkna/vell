@@ -29,4 +29,4 @@ set -g fish_pager_color_description 7E7E87
 set -g fish_pager_color_selected_background --background=1B1E27
 set -g fish_pager_color_selected_prefix 46A8C2 --bold --background=1B1E27
 set -g fish_pager_color_selected_completion E3E3E9 --background=1B1E27
-set -g fish_pager_color_selected_description 85858E --background=1B1E27
+set -g fish_pager_color_selected_description 85858D --background=1B1E27

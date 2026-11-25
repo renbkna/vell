@@ -282,6 +282,27 @@ test('fish selected completion descriptions are readable and quieter than comple
   }
 });
 
+test('fish selected description preserves a usable color between alpha byte steps', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-fish-selected-text-'));
+  try {
+    fs.cpSync('source', path.join(root, 'source'), { recursive: true });
+    const themePath = path.join(root, 'source/themes/tyrian-pastel.cjs');
+    const recipe = readSourceData(themePath) as { oklch: Record<string, [number, number]> };
+    recipe.oklch['ui:selection.active']![0] = 0.4887;
+    writeSourceData(themePath, recipe);
+    const fish = buildTerminalThemeAssets(root).find(
+      ({ path }) => path === 'terminal/fish/themes/tyrian-pastel.fish'
+    )!.content;
+    const [, color, background] = fish.match(
+      /^set -g fish_pager_color_selected_description ([0-9A-F]{6}) --background=([0-9A-F]{6})$/mu
+    )!;
+    expect(contrastRatio(color!, background!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(color!, background!)).toBeLessThan(contrastRatio('DDD6E5', background!));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('fish themes derive shell syntax colors as session-scoped variables', () => {
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);

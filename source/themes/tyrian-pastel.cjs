@@ -29,6 +29,7 @@ const recipe = {
     'ui:accent.primary': [0.76331646, 0.099576],
     'ui:surface.navigation': [0.1955, 0.022],
     'ui:text.chrome': [0.76507319, 0.02888951],
+    'ui:text.accentActive': [0.82323098, 0.08465862],
     'ui:text.muted': [0.726, 0.02854499],
     'ui:surface.canvas': [0.235, 0.024381],
     'ui:text.onAccent': [0.11, 0.014],

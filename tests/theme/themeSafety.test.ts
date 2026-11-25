@@ -12,7 +12,7 @@ import {
 const contract = readThemeSafetyContract();
 
 describe('theme safety authority', () => {
-  test('the safety contract guards the bright ANSI labels and warm and cool states', () => {
+  test('the safety contract guards normal and bright ANSI colors', () => {
     const independentLabels = contract.contrast.find(
       ({ id }) => id === 'readable-independent-state-labels'
     )!;
@@ -27,7 +27,7 @@ describe('theme safety authority', () => {
       ])
     );
     expect(contract.stateComparisons.map(({ id }) => id)).toEqual(
-      expect.arrayContaining(['ansi-bright-warm-states', 'ansi-bright-cool-states'])
+      expect.arrayContaining(['ansi-color-states', 'ansi-bright-color-states'])
     );
   });
 
@@ -134,12 +134,12 @@ describe('theme safety authority', () => {
 
     const collapsedBrightAnsi = structuredClone(theme);
     collapsedBrightAnsi.terminal['ansi.brightCyan'] =
-      collapsedBrightAnsi.terminal['ansi.brightBlue'];
+      collapsedBrightAnsi.terminal['ansi.brightRed'];
     expect(auditThemeSafety(collapsedBrightAnsi, contract)).toContainEqual(
       expect.objectContaining({
-        constraint: 'ansi-bright-cool-states',
+        constraint: 'ansi-bright-color-states',
         kind: 'identical-independent-state-color',
-        roles: ['terminal:ansi.brightBlue', 'terminal:ansi.brightCyan'],
+        roles: ['terminal:ansi.brightRed', 'terminal:ansi.brightCyan'],
       })
     );
   });

@@ -208,20 +208,22 @@ const themeSafetyContract = {
       ],
     },
     {
-      id: 'ansi-warm-states',
-      roles: ['terminal:ansi.red', 'terminal:ansi.yellow', 'terminal:ansi.green'],
-    },
-    {
-      id: 'ansi-cool-states',
-      roles: ['terminal:ansi.blue', 'terminal:ansi.magenta', 'terminal:ansi.cyan'],
-    },
-    {
-      id: 'ansi-bright-warm-states',
-      roles: ['terminal:ansi.brightRed', 'terminal:ansi.brightYellow', 'terminal:ansi.brightGreen'],
-    },
-    {
-      id: 'ansi-bright-cool-states',
+      id: 'ansi-color-states',
       roles: [
+        'terminal:ansi.red',
+        'terminal:ansi.yellow',
+        'terminal:ansi.green',
+        'terminal:ansi.blue',
+        'terminal:ansi.magenta',
+        'terminal:ansi.cyan',
+      ],
+    },
+    {
+      id: 'ansi-bright-color-states',
+      roles: [
+        'terminal:ansi.brightRed',
+        'terminal:ansi.brightYellow',
+        'terminal:ansi.brightGreen',
         'terminal:ansi.brightBlue',
         'terminal:ansi.brightMagenta',
         'terminal:ansi.brightCyan',
