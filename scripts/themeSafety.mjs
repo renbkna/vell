@@ -28,7 +28,7 @@ import { loadSourceModule } from './sourceModule.mjs';
 /** @typedef {import('./colorScience.mjs').ContrastMetric} SafetyContrastMetric */
 /** @typedef {{ id: string; metric: SafetyContrastMetric; minimum: number; roles: string[] }} SafetyContrast */
 /** @typedef {{ background: string; foreground: string; id: string; metric: SafetyContrastMetric; minimum: number }} SafetyContrastPair */
-/** @typedef {{ id: string; pairing: 'adjacent' | 'all'; roles: string[] }} SafetyStateComparison */
+/** @typedef {{ id: string; roles: string[] }} SafetyStateComparison */
 /** @typedef {{ contrast: SafetyContrast[]; contrastPairs: SafetyContrastPair[]; stateComparisons: SafetyStateComparison[] }} ThemeSafetyContract */
 /**
  * @typedef {{ kind: `${SafetyContrastMetric}-minimum-contrast`; constraint: string; role: string; actual: number; minimum: number }
@@ -160,7 +160,7 @@ export function auditThemeSafety(theme, contract) {
     }
   }
   for (const channel of contract.stateComparisons) {
-    for (const [leftRole, rightRole] of channelPairs(channel.roles, channel.pairing)) {
+    for (const [leftRole, rightRole] of channelPairs(channel.roles)) {
       const left = opaqueHex(themeColor(theme, leftRole), canvas);
       const right = opaqueHex(themeColor(theme, rightRole), canvas);
       if (left === right) {
@@ -228,7 +228,7 @@ export function reportThemeColorDiagnostics(theme, themeSlug, contract) {
     }),
     stateComparisons: contract.stateComparisons.map((comparison) => ({
       id: comparison.id,
-      pairs: channelPairs(comparison.roles, comparison.pairing).map(([leftRole, rightRole]) => {
+      pairs: channelPairs(comparison.roles).map(([leftRole, rightRole]) => {
         const left = opaqueHex(themeColor(theme, leftRole), background);
         const right = opaqueHex(themeColor(theme, rightRole), background);
         return {
@@ -266,13 +266,8 @@ function pairContrast(theme, pair, canvas) {
   return measureContrast(pair.metric, foreground, background);
 }
 
-/** @param {string[]} roles @param {SafetyStateComparison['pairing']} pairing @returns {Array<[string, string]>} */
-function channelPairs(roles, pairing) {
-  if (pairing === 'adjacent') {
-    return roles
-      .slice(0, -1)
-      .map((role, index) => /** @type {[string, string]} */ ([role, roles[index + 1]]));
-  }
+/** @param {string[]} roles @returns {Array<[string, string]>} */
+function channelPairs(roles) {
   /** @type {Array<[string, string]>} */
   const pairs = [];
   for (let left = 0; left < roles.length; left += 1) {

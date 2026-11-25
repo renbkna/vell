@@ -493,7 +493,8 @@ test('Zed bracket accents are exact source projections and dim ANSI colors prese
       } else {
         expect(dim).not.toBe(normal);
         const targetApca = Math.min(mutedApca, normalApca * 0.78);
-        expect(Math.abs(dimApca - targetApca)).toBeLessThan(2);
+        expect(dimApca).toBeLessThanOrEqual(targetApca);
+        expect(dimApca).toBeGreaterThan(targetApca - 2);
         const normalOklch = hexToOklch(normal);
         const dimOklch = hexToOklch(dim);
         if (normalOklch.C > 0.04 && dimOklch.C > 0.04) {

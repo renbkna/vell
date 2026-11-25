@@ -17,6 +17,9 @@ const GAMUT_BISECTION_ITERATIONS = 32;
 const DIAGNOSTIC_SIGNIFICANT_DIGITS = 9;
 const ACHROMATIC_CAM16_CHROMA = 1e-4;
 const CAM16_CACHE_LIMIT = 64;
+// CIE 248:2022 Gill extension below the cone response toe. The upper extension
+// starts at 150, beyond the adapted cone responses of this sRGB display model.
+const CAM16_RESPONSE_TOE = 0.26;
 /** Ottosson OKLr revised lightness toe constants (shadow spacing matching CIE L*). */
 const OKLR_K1 = 0.206;
 const OKLR_K2 = 0.03;
@@ -97,7 +100,9 @@ const CAM16_ANCHORS = Object.freeze({
  * @typedef {'apca' | 'hk-apca' | 'wcag'} ContrastMetric
  * @typedef {{ L: number; a: number; b: number }} Oklab
  * @typedef {{ C: number; L: number; h: number }} Oklch
- * @typedef {{ C: number; J: number; Jhk: number; M: number; h: number; s: number }} Cam16
+ * @typedef {{ C: number; J: number; M: number; h: number; s: number }} Cam16Correlates
+ * @typedef {Cam16Correlates & { Jhk: number }} Cam16
+ * @typedef {Cam16Correlates & { opponentMagnitude: number }} Cam16Sample
  * @typedef {{
  *   Aw: number;
  *   Db: number;
@@ -223,7 +228,7 @@ export function signedHkApcaContrast(text, background) {
   const cam = cam16FromLinearRgb(hexToLinearRgb(opaqueText), vc);
   if (cam.C === 0 || !Number.isFinite(cam.h) || cam.J <= 0) return raw;
 
-  const deltaJ = HK_GLYPH_SCALE * (cam.Jhk - cam.J);
+  const deltaJ = HK_GLYPH_SCALE * hellwigHkLift(cam, vc);
   if (deltaJ <= 0) return raw;
   const baseAchromaticY = cam16AchromaticLuminance(cam.J, vc);
   const boostedAchromaticY = cam16AchromaticLuminance(Math.min(100, cam.J + deltaJ), vc);
@@ -253,10 +258,10 @@ export function hkApcaContrast(text, background) {
  * @returns {Cam16}
  */
 export function hexToCam16(color, background) {
-  return cam16FromLinearRgb(
-    hexToLinearRgb(opaqueHex(color)),
-    cam16ViewingConditions(opaqueHex(background))
-  );
+  const vc = cam16ViewingConditions(opaqueHex(background));
+  const sample = cam16FromLinearRgb(hexToLinearRgb(color), vc);
+  const { C, J, M, h, s } = sample;
+  return { C, J, Jhk: J + hellwigHkLift(sample, vc), M, h, s };
 }
 
 /**
@@ -265,7 +270,7 @@ export function hexToCam16(color, background) {
  * @param {string} background
  */
 export function cam16Colorfulness(color, background) {
-  return hexToCam16(color, background).M;
+  return cam16FromLinearRgb(hexToLinearRgb(color), cam16ViewingConditions(opaqueHex(background))).M;
 }
 
 /**
@@ -330,7 +335,7 @@ function cam16ViewingConditions(background) {
       0.05 * cam16Compress(Db * Bw, Fl)) *
     Nbb;
   const RaW = (20 * Aw) / (61 * Nbb);
-  const linW = (100 / Fl) * ((27.13 * RaW) / (400 - RaW)) ** (1 / 0.42);
+  const linW = cam16Uncompress(RaW, Fl);
   const vc = {
     Aw,
     Db,
@@ -352,7 +357,7 @@ function cam16ViewingConditions(background) {
 /**
  * @param {readonly [number, number, number]} linearRgb
  * @param {Cam16ViewingConditions} vc
- * @returns {Cam16}
+ * @returns {Cam16Sample}
  */
 function cam16FromLinearRgb(linearRgb, vc) {
   const [R, G, B] = multiply3x3(CAM16_M16, multiply3x3(XYZ_FROM_SRGB, linearRgb));
@@ -366,17 +371,42 @@ function cam16FromLinearRgb(linearRgb, vc) {
   const J = A <= 0 ? 0 : 100 * (A / vc.Aw) ** (vc.c * vc.z);
   const hue = (radiansToDegrees(Math.atan2(b, a)) + 360) % 360;
   const eT = 0.25 * (Math.cos(degreesToRadians(hue) + 2) + 3.8);
+  const opponentMagnitude = Math.hypot(a, b);
   const t =
-    u + 0.305 <= 0 ? 0 : ((50000 / 13) * vc.Nc * vc.Nbb * eT * Math.hypot(a, b)) / (u + 0.305);
+    u + 0.305 <= 0 ? 0 : ((50000 / 13) * vc.Nc * vc.Nbb * eT * opponentMagnitude) / (u + 0.305);
   const alpha = t ** 0.9 * (1.64 - 0.29 ** vc.n) ** 0.73;
   const chroma = alpha * Math.sqrt(J / 100);
   if (chroma <= ACHROMATIC_CAM16_CHROMA) {
-    return { C: 0, J, Jhk: J, M: 0, h: Number.NaN, s: 0 };
+    return { C: 0, J, M: 0, h: Number.NaN, opponentMagnitude: 0, s: 0 };
   }
   const M = chroma * vc.Fl ** 0.25;
   const s = J > 0 ? 50 * Math.sqrt((alpha * vc.c) / (vc.Aw + 4)) : 0;
-  const Jhk = J + hellwigHkHueFactor(hue) * chroma ** 0.587;
-  return { C: chroma, J, Jhk, M, h: hue >= 360 ? 0 : hue, s };
+  return { C: chroma, J, M, h: hue >= 360 ? 0 : hue, opponentMagnitude, s };
+}
+
+/** @param {Cam16Sample} sample @param {Cam16ViewingConditions} vc */
+function hellwigHkLift({ h, opponentMagnitude }, vc) {
+  if (opponentMagnitude === 0) return 0;
+  // The H-K fit uses revised chroma. Palette colorfulness uses CIE 248:2022 M.
+  const revisedColorfulness = 43 * vc.Nc * hellwigEccentricity(h) * opponentMagnitude;
+  const revisedChroma = (35 * revisedColorfulness) / (vc.Aw / vc.Nbb);
+  return hellwigHkHueFactor(h) * revisedChroma ** 0.587;
+}
+
+/** Hellwig & Fairchild (2022), Appendix A. @param {number} hue */
+function hellwigEccentricity(hue) {
+  const h = degreesToRadians(hue);
+  return (
+    1 -
+    0.0582 * Math.cos(h) -
+    0.0258 * Math.cos(2 * h) -
+    0.1347 * Math.cos(3 * h) +
+    0.0289 * Math.cos(4 * h) -
+    0.1475 * Math.sin(h) -
+    0.0308 * Math.sin(2 * h) +
+    0.0385 * Math.sin(3 * h) +
+    0.0096 * Math.sin(4 * h)
+  );
 }
 
 /** Hellwig & Fairchild (2022) H-K hue-angle dependency f_HK(h) (CAM16 hue degrees). @param {number} hue */
@@ -393,8 +423,17 @@ function hellwigHkHueFactor(hue) {
 
 /** @param {number} value @param {number} Fl */
 function cam16Compress(value, Fl) {
-  const p = ((Fl * Math.abs(value)) / 100) ** 0.42;
-  return (Math.sign(value) * 400 * p) / (p + 27.13);
+  const p = ((Fl * Math.max(value, CAM16_RESPONSE_TOE)) / 100) ** 0.42;
+  const response = (400 * p) / (p + 27.13);
+  return value < CAM16_RESPONSE_TOE ? (value / CAM16_RESPONSE_TOE) * response : response;
+}
+
+/** @param {number} response @param {number} Fl */
+function cam16Uncompress(response, Fl) {
+  const toe = cam16Compress(CAM16_RESPONSE_TOE, Fl);
+  return response <= toe
+    ? (response / toe) * CAM16_RESPONSE_TOE
+    : (100 / Fl) * ((27.13 * response) / (400 - response)) ** (1 / 0.42);
 }
 
 /** Relative luminance [0, 1] of an achromatic D65 stimulus with CAM16 lightness `J`. @param {number} J @param {Cam16ViewingConditions} vc */
@@ -404,7 +443,7 @@ function cam16AchromaticLuminance(J, vc) {
   const A = vc.Aw * (J / 100) ** (1 / (vc.c * vc.z));
   const Ra = (20 * A) / (61 * vc.Nbb);
   if (Ra >= 400) return 1;
-  const lin = (100 / vc.Fl) * ((27.13 * Ra) / (400 - Ra)) ** (1 / 0.42);
+  const lin = cam16Uncompress(Ra, vc.Fl);
   return Math.min(1, Math.max(0, lin / vc.linW));
 }
 
@@ -552,12 +591,54 @@ export function maximumSrgbChroma(lightness, hue) {
   if (lightness === 0 || lightness === 1) return 0;
   let lower = 0;
   let upper = SRGB_MAXIMUM_CHROMA;
+  // Each RGB channel is cubic along a fixed-L, fixed-hue ray. Between channel
+  // extrema all channels are monotone, so the first failing endpoint brackets
+  // the first exit even if a later interval re-enters the gamut.
+  const extrema = gamutRayExtrema(lightness, hue);
+  for (const endpoint of [...extrema, upper]) {
+    if (!isOklchStrictlyInSrgbGamut({ C: endpoint, L: lightness, h: hue })) {
+      upper = endpoint;
+      break;
+    }
+    lower = endpoint;
+  }
   for (let index = 0; index < GAMUT_BISECTION_ITERATIONS; index += 1) {
     const middle = (lower + upper) / 2;
     if (isOklchStrictlyInSrgbGamut({ C: middle, L: lightness, h: hue })) lower = middle;
     else upper = middle;
   }
   return lower;
+}
+
+/** @param {number} lightness @param {number} hue */
+function gamutRayExtrema(lightness, hue) {
+  const angle = degreesToRadians(hue);
+  const base = multiply3x3(LMS_ROOT_FROM_OKLAB, [lightness, 0, 0]);
+  const ray = multiply3x3(LMS_ROOT_FROM_OKLAB, [0, Math.cos(angle), Math.sin(angle)]);
+  const linear = multiply3x3(RGB_FROM_OKLAB_LMS, [
+    3 * base[0] ** 2 * ray[0],
+    3 * base[1] ** 2 * ray[1],
+    3 * base[2] ** 2 * ray[2],
+  ]);
+  const quadratic = multiply3x3(RGB_FROM_OKLAB_LMS, [
+    3 * base[0] * ray[0] ** 2,
+    3 * base[1] * ray[1] ** 2,
+    3 * base[2] * ray[2] ** 2,
+  ]);
+  const cubic = multiply3x3(RGB_FROM_OKLAB_LMS, [ray[0] ** 3, ray[1] ** 3, ray[2] ** 3]);
+  return linear
+    .flatMap((a, channel) => quadraticRoots(3 * cubic[channel], 2 * quadratic[channel], a))
+    .filter((chroma) => chroma > 0 && chroma < SRGB_MAXIMUM_CHROMA)
+    .sort((left, right) => left - right);
+}
+
+/** @param {number} a @param {number} b @param {number} c */
+function quadraticRoots(a, b, c) {
+  if (a === 0) return b === 0 ? [] : [-c / b];
+  const discriminant = b * b - 4 * a * c;
+  if (discriminant <= 0) return [];
+  const q = -0.5 * (b + (b < 0 ? -1 : 1) * Math.sqrt(discriminant));
+  return [q / a, c / q];
 }
 
 /** @param {Oklch} color */

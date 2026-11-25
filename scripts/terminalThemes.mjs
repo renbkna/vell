@@ -2,7 +2,8 @@
 
 import path from 'node:path';
 
-import { opaqueHex, opaqueHexDigits } from './colorUtils.mjs';
+import { contrastRatio } from './colorScience.mjs';
+import { opaqueHex, opaqueHexDigits, toHexByte, withHexAlpha } from './colorUtils.mjs';
 import { syncGeneratedAssets } from './generatedAssets.mjs';
 import { themeColor as requireThemeColor, TERMINAL_ANSI_ROLES } from './themeDefinition.mjs';
 import { loadThemeRepository, readSourceTheme } from './themeSources.mjs';
@@ -189,6 +190,13 @@ function buildFootCsd(theme) {
 function buildFishTheme(theme) {
   const foreground = fishRoleColor(theme, 'terminal:foreground');
   const selectionBackground = fishRoleColor(theme, 'ui:selection.active');
+  const muted = fishRoleColor(theme, 'ui:text.muted');
+  const selectedDescription = fishSelectedDescription(
+    muted,
+    foreground,
+    selectionBackground,
+    theme.name
+  );
 
   const fishColors = [
     ['fish_color_normal', foreground],
@@ -205,7 +213,7 @@ function buildFishTheme(theme) {
     ['fish_color_selection', `${foreground} --background=${selectionBackground}`],
     ['fish_color_operator', fishRoleColor(theme, 'terminal:ansi.magenta')],
     ['fish_color_escape', fishRoleColor(theme, 'terminal:ansi.yellow')],
-    ['fish_color_autosuggestion', fishRoleColor(theme, 'ui:text.muted')],
+    ['fish_color_autosuggestion', muted],
     ['fish_color_cwd', fishRoleColor(theme, 'terminal:ansi.cyan')],
     ['fish_color_cwd_root', fishRoleColor(theme, 'ui:status.error')],
     ['fish_color_user', fishRoleColor(theme, 'terminal:ansi.magenta')],
@@ -215,10 +223,10 @@ function buildFishTheme(theme) {
     ['fish_color_cancel', `${fishRoleColor(theme, 'ui:status.error')} --reverse`],
     ['fish_color_search_match', `${foreground} --background=${selectionBackground}`],
     ['fish_color_history_current', `${fishRoleColor(theme, 'terminal:ansi.cyan')} --bold`],
-    ['fish_pager_color_progress', fishRoleColor(theme, 'ui:text.muted')],
+    ['fish_pager_color_progress', muted],
     ['fish_pager_color_prefix', `${fishRoleColor(theme, 'terminal:ansi.cyan')} --bold`],
     ['fish_pager_color_completion', foreground],
-    ['fish_pager_color_description', fishRoleColor(theme, 'ui:text.muted')],
+    ['fish_pager_color_description', muted],
     ['fish_pager_color_selected_background', `--background=${selectionBackground}`],
     [
       'fish_pager_color_selected_prefix',
@@ -227,11 +235,36 @@ function buildFishTheme(theme) {
     ['fish_pager_color_selected_completion', `${foreground} --background=${selectionBackground}`],
     [
       'fish_pager_color_selected_description',
-      `${fishRoleColor(theme, 'ui:text.muted')} --background=${selectionBackground}`,
+      `${selectedDescription} --background=${selectionBackground}`,
     ],
   ];
 
   return `${fishColors.map(([name, value]) => `set -g ${name} ${value}`).join('\n')}\n`;
+}
+
+/**
+ * Preserve as much of the muted color as the selected row allows. The
+ * description clears the text floor within the completion's contrast.
+ * @param {string} muted
+ * @param {string} foreground
+ * @param {string} background
+ * @param {string} themeName
+ */
+function fishSelectedDescription(muted, foreground, background, themeName) {
+  const minimumContrast = 4.5;
+  const completionContrast = contrastRatio(foreground, background);
+  if (completionContrast < minimumContrast) {
+    throw new Error(
+      `Fish selection text in '${themeName}' cannot reach ${minimumContrast}:1 contrast.`
+    );
+  }
+  for (let alpha = 0; alpha < 255; alpha += 1) {
+    const color = opaqueHex(withHexAlpha(foreground, toHexByte(alpha)), muted);
+    const contrast = contrastRatio(color, background);
+    if (contrast >= minimumContrast && contrast <= completionContrast)
+      return opaqueHexDigits(color);
+  }
+  return foreground;
 }
 
 /**

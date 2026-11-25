@@ -29,4 +29,4 @@ set -g fish_pager_color_description 6A5C6F
 set -g fish_pager_color_selected_background --background=D7C5E2
 set -g fish_pager_color_selected_prefix 4C578F --bold --background=D7C5E2
 set -g fish_pager_color_selected_completion 2D2332 --background=D7C5E2
-set -g fish_pager_color_selected_description 6A5C6F --background=D7C5E2
+set -g fish_pager_color_selected_description 5F5264 --background=D7C5E2

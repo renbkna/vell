@@ -177,7 +177,7 @@ function loadThemeSnapshot(root) {
     throw new Error(`Source theme files are absent from the catalog: ${orphanFiles.join(', ')}.`);
   }
 
-  validateThemeFamilyRelationships(sources, themes, definition);
+  validateThemeFamilyRelationships(sources, themes, recipes, definition);
   return { definition, recipes, root: resolvedRoot, sources, themes };
 }
 
@@ -274,9 +274,10 @@ function requireSingleThemeRole(themes, role) {
  * Repository-bound validation for relationships no individual recipe can own.
  * @param {ThemeSource[]} sources
  * @param {ReadonlyMap<string, ThemeDefinition>} themes
+ * @param {ReadonlyMap<string, ThemeRecipe>} recipes
  * @param {import('./themeDefinition.mjs').ThemeDefinitionContext} definition
  */
-function validateThemeFamilyRelationships(sources, themes, definition) {
+function validateThemeFamilyRelationships(sources, themes, recipes, definition) {
   const family = definition.familyContract;
   const classifiedSlugs = [
     ...Object.keys(family.energyLine.variants),
@@ -295,9 +296,8 @@ function validateThemeFamilyRelationships(sources, themes, definition) {
     const contrasts = (pigments) =>
       pigments.map((pigment) => hkApcaContrast(themeColor(theme, pigment), canvas));
     const band = themeFamilyClassification(definition, slug).syntaxSaturation;
-    // The syntax solver keeps every capped pigment under its ceiling; the band
-    // floor below is measured relative to that ceiling.
-    const colorfulnessCeilings = syntaxColorfulnessCeilings(hierarchy, band.maximum);
+    const recipe = /** @type {ThemeRecipe} */ (recipes.get(slug));
+    const colorfulnessCeilings = syntaxColorfulnessCeilings(hierarchy, recipe.syntax.saturation);
     for (const [index, upper] of hierarchy.slice(0, -1).entries()) {
       const lower = hierarchy[index + 1];
       requireMetricRange(

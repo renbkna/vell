@@ -427,9 +427,9 @@ function dimTerminalColor(color, background, mutedApca) {
   let high = 1;
   for (let iteration = 0; iteration < DIM_BISECTION_ITERATIONS; iteration += 1) {
     const mid = (low + high) / 2;
-    if (polaritySign * signedApcaContrast(atFactor(mid), background) >= targetApca) high = mid;
+    if (polaritySign * signedApcaContrast(atFactor(mid), background) > targetApca) high = mid;
     else low = mid;
   }
 
-  return atFactor(high);
+  return atFactor(low);
 }

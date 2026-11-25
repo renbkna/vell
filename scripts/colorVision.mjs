@@ -5,7 +5,7 @@ import { hexToLinearRgb, linearToSrgbChannel } from './colorScience.mjs';
 
 /** @typedef {'protan' | 'deutan' | 'tritan'} ColorVisionMode */
 
-// Complete-dichromacy matrices from Machado, Oliveira, and Fernandes (2009).
+// Severity-1 matrices from Machado, Oliveira, and Fernandes (2009).
 const MATRICES = Object.freeze({
   protan: Object.freeze([
     Object.freeze([0.152286, 1.052583, -0.204868]),
@@ -29,7 +29,8 @@ export const COLOR_VISION_MODES = Object.freeze(
 );
 
 /**
- * Simulates complete dichromacy in linear sRGB. Alpha colors are composited first,
+ * Simulates protanopia, deuteranopia, or severe tritanomaly in linear sRGB.
+ * Alpha colors are composited first,
  * because the rendered color—not its source literal—is what must remain distinct.
  *
  * @param {string} color

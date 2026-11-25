@@ -49,7 +49,7 @@ textarea > .placeholder,
 spinbox > .placeholder,
 doublespinbox > .placeholder,
 searchfield > .placeholder {
-  color: var(--tyrian-muted);
+  color: var(--tyrian-field-placeholder);
 }
 
 spinbox,

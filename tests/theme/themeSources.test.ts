@@ -603,7 +603,7 @@ test('production source reads keep the validated snapshot when editable files ch
 
 test('family relationship validation rejects syntax saturation drift', () => {
   const cases: Array<[(family: any) => void, string]> = [
-    // Night's control flow is more colorful in CAM16 M than a 36 ceiling allows.
+    // Night's authored colorfulness target exceeds the edited band.
     [
       (family) => {
         family.energyLine.variants['tyrian-night'].syntaxSaturation = {
@@ -611,14 +611,14 @@ test('family relationship validation rejects syntax saturation drift', () => {
           maximum: 36,
         };
       },
-      "Theme 'tyrian-night' syntax pigment 'syntax:control' colorfulness",
+      "Theme recipe 'tyrian-night' syntax colorfulness target",
     ],
-    // Pastel's tints are more colorful in CAM16 M than a 32 ceiling allows.
+    // Pastel's authored colorfulness target exceeds the edited band.
     [
       (family) => {
         family.branches['tyrian-pastel'].syntaxSaturation.maximum = 32;
       },
-      "Theme 'tyrian-pastel' syntax pigment 'syntax:control' colorfulness",
+      "Theme recipe 'tyrian-pastel' syntax colorfulness target",
     ],
     [
       (family) => {

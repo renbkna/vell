@@ -56,6 +56,7 @@ const UNION_TOKENS_PLACEHOLDER = '  /* TYRIAN_GENERATED_TOKENS */';
  *   border: string;
  *   borderHover: string;
  *   muted: string;
+ *   fieldPlaceholder: string;
  *   accent: string;
  *   accentHover: string;
  *   onAccent: string;
@@ -238,6 +239,7 @@ function buildDesktopPalette(theme) {
     border: desktopColor(theme, 'ui:border.default'),
     borderHover: desktopColor(theme, 'ui:border.hover'),
     muted: desktopColor(theme, 'ui:editor.lineNumber.normal'),
+    fieldPlaceholder: desktopColor(theme, 'ui:text.muted'),
     accent: desktopColor(theme, 'ui:accent.primary'),
     accentHover: desktopColor(theme, 'ui:buttons.hover.background'),
     onAccent: desktopColor(theme, 'ui:text.onAccent'),
@@ -522,6 +524,7 @@ function buildUnionCssTokens(palette) {
     ['--tyrian-control-active-bg', 'var(--tyrian-selection)'],
     ['--tyrian-control-disabled-bg', 'var(--tyrian-disabled-bg)'],
     ['--tyrian-field-bg', 'var(--tyrian-background)'],
+    ['--tyrian-field-placeholder', palette.fieldPlaceholder],
     ['--tyrian-row-hover-bg', 'var(--tyrian-surface)'],
     ['--tyrian-row-selected-bg', 'var(--tyrian-selection)'],
     ['--tyrian-indicator-bg', 'var(--tyrian-surface-high)'],

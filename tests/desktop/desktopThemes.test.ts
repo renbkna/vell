@@ -172,6 +172,10 @@ test('Union CSS styles combine generated Tyrian tokens with the editable rice te
       apcaContrast(sourceColor(theme, 'ui:text.onAccent'), sourceColor(theme, 'ui:accent.primary'))
     ).toBeGreaterThanOrEqual(60);
 
+    expect(unionStyle).toContain(
+      `--tyrian-field-placeholder: ${sourceColor(theme, 'ui:text.muted').toLowerCase()}`
+    );
+    expect(unionStyle).toContain('.placeholder {\n  color: var(--tyrian-field-placeholder);');
     for (const token of UNION_TOKEN_CONTRACT) {
       expect(unionStyle).toContain(token);
     }

@@ -89,7 +89,7 @@ test('solved syntax colors meet their H-K APCA targets and plain text meets stan
 
 test('lower tiers cap perceptual colorfulness M at their share of the saturation target even when band.maximum is higher', () => {
   const canvas = '#010004';
-  const colors = solve(canvas, 'dark', 68, { minimum: 64, maximum: 72, maximumRichness: 0.88 });
+  const colors = solve(canvas, 'dark', 68, { minimum: 64, maximum: 72, maximumRichness: 0.92 });
   const ceiling = 0.8 * 68;
   // Support pigments stay under 80% of the theme saturation target even with a wider band maximum.
   for (const pigment of ['syntax:data', 'syntax:string']) {
@@ -128,14 +128,21 @@ test('8-bit quantization stays inside the declared band at both band.minimum and
     const colors = solve(canvas, 'dark', saturation, band);
     for (const [pigment, ceiling] of [
       ['syntax:control', Number.POSITIVE_INFINITY],
-      ['syntax:data', 0.8 * band.maximum],
-      ['syntax:string', 0.8 * band.maximum],
+      ['syntax:data', 0.8 * saturation],
+      ['syntax:string', 0.8 * saturation],
     ] as const) {
       const evaluated = evaluateSyntaxSaturationBand(colors[pigment]!, canvas, band, ceiling);
       expect(evaluated.value).toBeGreaterThanOrEqual(evaluated.minimum);
       expect(evaluated.value).toBeLessThanOrEqual(evaluated.maximum);
     }
   }
+});
+
+test('a recipe target outside the band is rejected before quantization', () => {
+  const band = { minimum: 64, maximum: 72, maximumRichness: 0.88 };
+  expect(() => solve('#010004', 'dark', 72.01, band)).toThrow(
+    'syntax colorfulness target 72.01 must be within 64..72'
+  );
 });
 
 test('an unreachable contrast target fails with the pigment named', () => {

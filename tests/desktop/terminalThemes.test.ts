@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { contrastRatio } from '../../scripts/colorScience.mjs';
 import { opaqueHex, opaqueHexDigits } from '../../scripts/colorUtils.mjs';
 import {
   FASTFETCH_LOGO_ASSET_PATH,
@@ -264,6 +265,21 @@ test('terminal READMEs name the catalog terminal defaults', () => {
   expect(fs.readFileSync('terminal/fish/README.md', 'utf8')).toContain(
     `terminal/fish/themes/${dark}.fish`
   );
+});
+
+test('fish selected completion descriptions are readable and quieter than completion text', () => {
+  for (const { slug } of SOURCE_THEMES) {
+    const fishTheme = requiredAsset(`terminal/fish/themes/${slug}.fish`);
+    const [, description, background] = fishTheme.match(
+      /^set -g fish_pager_color_selected_description ([0-9A-F]{6}) --background=([0-9A-F]{6})$/mu
+    )!;
+    const [, completion] = fishTheme.match(
+      /^set -g fish_pager_color_selected_completion ([0-9A-F]{6}) --background=[0-9A-F]{6}$/mu
+    )!;
+    const descriptionContrast = contrastRatio(description!, background!);
+    expect(descriptionContrast).toBeGreaterThanOrEqual(4.5);
+    expect(descriptionContrast).toBeLessThan(contrastRatio(completion!, background!));
+  }
 });
 
 test('fish themes derive shell syntax colors as session-scoped variables', () => {

@@ -134,8 +134,7 @@ test('H-K APCA reduces to APCA on achromatic and light-mode text, and follows He
   expect(blueBoost).toBeGreaterThan(yellowBoost * 3);
   expect(violetBoost).toBeGreaterThan(yellowBoost * 2.5);
 
-  // CAM16 appearance correlates map D65 white to exact J = 100, achromatic grays to M = 0,
-  // and full-scale Hellwig, Stolitzka & Fairchild (2022) J_HK (unscaled by glyph factor).
+  // D65 white maps to J = 100 and achromatic grays map to M = 0.
   for (const bg of ['#040408', '#F6F4FD']) {
     const whiteCam = hexToCam16('#FFFFFF', bg);
     expect(whiteCam.J).toBe(100);
@@ -148,7 +147,6 @@ test('H-K APCA reduces to APCA on achromatic and light-mode text, and follows He
   expect(grayCam.h).toBeNaN();
   const purpleCam = hexToCam16('#A66CFF', '#040408');
   expect(purpleCam.M).toBeGreaterThan(50);
-  expect(purpleCam.Jhk - purpleCam.J).toBeGreaterThan(10);
 
   // CAM16 viewing conditions vary continuously with canvas luminance (no step jump at bgY = 2 or 50).
   expect(
@@ -166,6 +164,24 @@ test('H-K APCA reduces to APCA on achromatic and light-mode text, and follows He
   expect(hueInsideRange(-10, 340, 20)).toBe(true);
   expect(hueInsideRange(Number.NaN, 100, 200)).toBe(false);
   expect(() => hueInsideRange(10, -1, 20)).toThrow('Hue minimum');
+});
+
+test('CAM16 uses the CIE near-black response and the H-K fit uses revised chroma', () => {
+  // CIE 248:2022, Gill extension, with the dark editor viewing conditions.
+  expect(hexToCam16('#040408', '#040408').M).toBeCloseTo(19.29505, 4);
+  // Hellwig–Fairchild Appendix A and Hellwig et al. equations 8–9.
+  expect(hexToCam16('#3593BA', '#040408').Jhk).toBeCloseTo(67.89398, 4);
+  expect(hkApcaContrast('#3593BA', '#040408')).toBeCloseTo(42.75799, 4);
+});
+
+test('a blue chroma ray stops at its first sRGB exit', () => {
+  // This sRGB color lies on the outer segment after the ray re-enters the gamut.
+  const { L, h, C } = hexToOklch('#0200FF');
+  const innerMaximum = maximumSrgbChroma(L, h);
+  expect(innerMaximum).toBeCloseTo(0.279755, 5);
+  expect(oklchToHex({ L, h, C })).toBe('#0200FF');
+  expect(() => oklchToHex({ L, h, C: C * 0.9 })).toThrow('outside the sRGB gamut');
+  expect(() => oklchToHex({ L, h, C: innerMaximum * 0.9 })).not.toThrow();
 });
 
 test('translucent observations require the owning backdrop', () => {

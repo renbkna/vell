@@ -6,7 +6,8 @@ import {
 } from '../support/themes.js';
 import { expect, test } from 'bun:test';
 
-import { hexToOklch, hueDistance } from '../../scripts/colorScience.mjs';
+import { contrastRatio, hexToOklch, hueDistance } from '../../scripts/colorScience.mjs';
+import { opaqueHex } from '../../scripts/colorUtils.mjs';
 import { meanSemanticColorfulness, readSourceTheme } from '../../scripts/themeSources.mjs';
 import { themeColor } from '../../scripts/themeDefinition.mjs';
 import { buildVscodeTheme } from '../../scripts/vscodeThemes.mjs';
@@ -85,6 +86,24 @@ test('VS Code status and validation foregrounds bind to primary text', () => {
       'inputValidation.warningForeground',
     ]) {
       expect(vscode[key]).toBe(primary);
+    }
+  }
+});
+
+test('VS Code placeholders, Peek descriptions and inlay hints meet the text floor on their surfaces', () => {
+  for (const themeSource of SOURCE_THEMES) {
+    const colors = buildVscodeTheme(sourceTheme(themeSource), VSCODE_PROJECTION).colors;
+    for (const [foregroundKey, backgroundKey] of [
+      ['input.placeholderForeground', 'input.background'],
+      ['inlineChatInput.placeholderForeground', 'inlineChatInput.background'],
+      ['peekViewTitleDescription.foreground', 'peekViewTitle.background'],
+      ['editorInlayHint.foreground', 'editorInlayHint.background'],
+      ['editorInlayHint.parameterForeground', 'editorInlayHint.parameterBackground'],
+      ['editorInlayHint.typeForeground', 'editorInlayHint.typeBackground'],
+    ] as const) {
+      const background = opaqueHex(colors[backgroundKey]!, colors['editor.background']);
+      const foreground = opaqueHex(colors[foregroundKey]!, background);
+      expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
     }
   }
 });

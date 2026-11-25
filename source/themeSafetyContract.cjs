@@ -136,6 +136,27 @@ const themeSafetyContract = {
       minimum: 4.5,
     },
     {
+      id: 'placeholder-text',
+      foreground: 'ui:text.muted',
+      background: 'ui:surface.field',
+      metric: 'wcag',
+      minimum: 4.5,
+    },
+    {
+      id: 'raised-description-text',
+      foreground: 'ui:text.muted',
+      background: 'ui:surface.raised',
+      metric: 'wcag',
+      minimum: 4.5,
+    },
+    {
+      id: 'predictive-text',
+      foreground: 'ui:text.hint',
+      background: 'ui:editor.predictive.background',
+      metric: 'wcag',
+      minimum: 4.5,
+    },
+    {
       id: 'focus-on-canvas',
       foreground: 'ui:accent.primary',
       background: 'ui:surface.canvas',
@@ -161,7 +182,6 @@ const themeSafetyContract = {
     {
       id: 'status-states',
       roles: ['ui:status.error', 'ui:status.warning', 'ui:status.success', 'ui:status.info'],
-      pairing: 'all',
     },
     {
       id: 'bracket-depths',
@@ -173,7 +193,6 @@ const themeSafetyContract = {
         'brackets:depth5',
         'brackets:depth6',
       ],
-      pairing: 'all',
     },
     {
       id: 'editor-overlay-states',
@@ -187,22 +206,18 @@ const themeSafetyContract = {
         'ui:selection.primary',
         'ui:search.match.active',
       ],
-      pairing: 'all',
     },
     {
       id: 'ansi-warm-states',
       roles: ['terminal:ansi.red', 'terminal:ansi.yellow', 'terminal:ansi.green'],
-      pairing: 'adjacent',
     },
     {
       id: 'ansi-cool-states',
       roles: ['terminal:ansi.blue', 'terminal:ansi.magenta', 'terminal:ansi.cyan'],
-      pairing: 'adjacent',
     },
     {
       id: 'ansi-bright-warm-states',
       roles: ['terminal:ansi.brightRed', 'terminal:ansi.brightYellow', 'terminal:ansi.brightGreen'],
-      pairing: 'adjacent',
     },
     {
       id: 'ansi-bright-cool-states',
@@ -211,7 +226,6 @@ const themeSafetyContract = {
         'terminal:ansi.brightMagenta',
         'terminal:ansi.brightCyan',
       ],
-      pairing: 'adjacent',
     },
   ],
 };

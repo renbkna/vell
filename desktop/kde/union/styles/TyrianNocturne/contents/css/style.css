@@ -32,6 +32,7 @@
   --tyrian-control-active-bg: var(--tyrian-selection);
   --tyrian-control-disabled-bg: var(--tyrian-disabled-bg);
   --tyrian-field-bg: var(--tyrian-background);
+  --tyrian-field-placeholder: #887f98;
   --tyrian-row-hover-bg: var(--tyrian-surface);
   --tyrian-row-selected-bg: var(--tyrian-selection);
   --tyrian-indicator-bg: var(--tyrian-surface-high);
@@ -328,7 +329,7 @@ textarea > .placeholder,
 spinbox > .placeholder,
 doublespinbox > .placeholder,
 searchfield > .placeholder {
-  color: var(--tyrian-muted);
+  color: var(--tyrian-field-placeholder);
 }
 
 spinbox,

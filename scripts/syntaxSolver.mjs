@@ -52,7 +52,8 @@ export function effectiveGamutMargin(maximumRichness) {
 /**
  * Evaluates one rendered colored syntax pigment against its CAM16 colorfulness
  * band and optional tier ceiling, returning its measured `M` and effective
- * `[minimum, maximum]` bounds.
+ * `[minimum, maximum]` bounds. A cap compresses the band proportionally,
+ * leaving headroom for 8-bit quantization at the recipe's lower endpoint.
  * @param {string} renderedHex
  * @param {string} canvas
  * @param {SaturationBand} band
@@ -75,7 +76,6 @@ export function evaluateSyntaxSaturationBand(
     : Number.POSITIVE_INFINITY;
   const maximum = Math.min(band.maximum, ceiling, gamutBound);
   return {
-    gamutBound,
     maximum,
     minimum: (maximum * band.minimum) / band.maximum,
     value,
@@ -123,8 +123,11 @@ export function solveSyntaxPigments(input) {
     input;
   const canvasLightness = hexToOklch(canvas).L;
   const margin = effectiveGamutMargin(band?.maximumRichness);
-  const inBand =
-    band !== undefined && targets.saturation >= band.minimum && targets.saturation <= band.maximum;
+  if (band && !(targets.saturation >= band.minimum && targets.saturation <= band.maximum)) {
+    throw new Error(
+      `${owner} syntax colorfulness target ${targets.saturation} must be within ${band.minimum}..${band.maximum}.`
+    );
+  }
 
   /**
    * @param {string} pigment
@@ -132,7 +135,6 @@ export function solveSyntaxPigments(input) {
    * @param {{
    *   targetM?: number;
    *   tierCeilingM?: number;
-   *   bandCeilingM?: number;
    *   measureSignedContrast?: (text: string, background: string) => number;
    * }} [options]
    * @returns {[number, number]}
@@ -141,20 +143,14 @@ export function solveSyntaxPigments(input) {
     const {
       targetM = targets.saturation,
       tierCeilingM = Number.POSITIVE_INFINITY,
-      bandCeilingM = Number.POSITIVE_INFINITY,
       measureSignedContrast = signedHkApcaContrast,
     } = options;
     const hue = input.hue(pigment);
     const isColored = coloredPigments.has(pigment);
-    // Out-of-band recipes keep their authored target so family validation
-    // rejects drift rather than seeing a silently clamped palette.
-    const strictUpperM = isColored
-      ? Math.min(tierCeilingM, inBand && band ? band.maximum : Number.POSITIVE_INFINITY)
-      : Number.POSITIVE_INFINITY;
+    const strictUpperM = Math.min(tierCeilingM, band?.maximum ?? Number.POSITIVE_INFINITY);
 
     let capM = Math.min(targetM, strictUpperM);
     let gamutCap = margin;
-    let relaxedTierCap = false;
     for (let retry = 0; retry <= CEILING_RETRIES; retry += 1) {
       const chromaAt = buildChromaModel({
         canvas,
@@ -188,24 +184,19 @@ export function solveSyntaxPigments(input) {
         continue;
       }
 
-      const evaluated = evaluateSyntaxSaturationBand(renderedHex, canvas, band, bandCeilingM);
-      const upperBoundM = inBand ? evaluated.maximum : evaluated.gamutBound;
-      const upperCeilingM = relaxedTierCap ? upperBoundM : Math.min(strictUpperM, upperBoundM);
-      const upperOk = evaluated.value <= upperCeilingM;
-      const floorOk = !inBand || evaluated.value >= evaluated.minimum;
-      if (richnessOk && upperOk && floorOk) return [lightness, chroma];
-      if (!richnessOk || !upperOk) {
-        if (!richnessOk) gamutCap *= CEILING_RETRY_FACTOR;
-        if (!upperOk) capM *= CEILING_RETRY_FACTOR;
-      } else {
-        // When targets.saturation sits at band.minimum, 8-bit quantization can
-        // round just below the band floor; nudge upward inside the band.
-        relaxedTierCap = true;
-        capM /= CEILING_RETRY_FACTOR;
-      }
+      const { value, minimum, maximum } = evaluateSyntaxSaturationBand(
+        renderedHex,
+        canvas,
+        band,
+        tierCeilingM
+      );
+      if (richnessOk && value >= minimum && value <= maximum) return [lightness, chroma];
+      if (!richnessOk) gamutCap *= CEILING_RETRY_FACTOR;
+      if (value > maximum) capM *= CEILING_RETRY_FACTOR;
+      else if (value < minimum) capM = Math.min(strictUpperM, capM / CEILING_RETRY_FACTOR);
     }
     throw new Error(
-      `${owner} syntax pigment '${pigment}' cannot render under its colorfulness ceiling.`
+      `${owner} syntax pigment '${pigment}' cannot render within its colorfulness limits.`
     );
   };
 
@@ -217,14 +208,11 @@ export function solveSyntaxPigments(input) {
     solved[pigment] = solve(pigment, tierTarget(targets, lead.tier, owner));
   }
   const targetCeilings = syntaxColorfulnessCeilings(hierarchy, targets.saturation);
-  const bandCeilings =
-    band === undefined ? new Map() : syntaxColorfulnessCeilings(hierarchy, band.maximum);
   for (const { tier, pigments } of lowerTiers) {
     for (const pigment of pigments) {
       const colored = coloredPigments.has(pigment);
       const tierCeiling = targetCeilings.get(pigment);
       solved[pigment] = solve(pigment, tierTarget(targets, tier, owner), {
-        bandCeilingM: colored ? (bandCeilings.get(pigment) ?? Number.POSITIVE_INFINITY) : Infinity,
         targetM: colored ? (tierCeiling ?? targets.saturation) : 0,
         tierCeilingM: colored ? (tierCeiling ?? Number.POSITIVE_INFINITY) : Infinity,
       });

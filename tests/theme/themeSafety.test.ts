@@ -134,12 +134,12 @@ describe('theme safety authority', () => {
 
     const collapsedBrightAnsi = structuredClone(theme);
     collapsedBrightAnsi.terminal['ansi.brightCyan'] =
-      collapsedBrightAnsi.terminal['ansi.brightMagenta'];
+      collapsedBrightAnsi.terminal['ansi.brightBlue'];
     expect(auditThemeSafety(collapsedBrightAnsi, contract)).toContainEqual(
       expect.objectContaining({
         constraint: 'ansi-bright-cool-states',
         kind: 'identical-independent-state-color',
-        roles: ['terminal:ansi.brightMagenta', 'terminal:ansi.brightCyan'],
+        roles: ['terminal:ansi.brightBlue', 'terminal:ansi.brightCyan'],
       })
     );
   });
