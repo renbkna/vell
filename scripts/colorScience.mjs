@@ -8,6 +8,12 @@ export const ACHROMATIC_CHROMA = 0.000004;
 export const SRGB_MAXIMUM_CHROMA = 0.4;
 const GAMUT_EPSILON = 1e-7;
 const DIAGNOSTIC_SIGNIFICANT_DIGITS = 9;
+/**
+ * Small-field (code glyph) Helmholtz–Kohlrausch brightness scale calibrated
+ * against Fairchild & Pirrotta (1991) hue sensitivity: ~35% of full large-patch
+ * VAC, keeping deep saturated blues/violets from washing out under achromatic Y.
+ */
+const HK_GLYPH_SCALE = 3.5;
 
 /**
  * @typedef {{ L: number; a: number; b: number }} Oklab
@@ -72,6 +78,39 @@ export function contrastRatio(foreground, background) {
 export function apcaContrast(text, background) {
   const textY = apcaLuminance(opaqueHex(text));
   const backgroundY = apcaLuminance(opaqueHex(background));
+  return apcaContrastFromLuminance(textY, backgroundY);
+}
+
+/**
+ * Helmholtz–Kohlrausch-compensated APCA contrast for chromatic code on dark
+ * backgrounds, using Fairchild & Pirrotta (1991) hue sensitivity (minimum near
+ * OKLCH yellow ~100°, maximum near blue/indigo ~280°). Reduces identically to
+ * `apcaContrast` for achromatic text and dark-on-light polarity.
+ * @param {string} text
+ * @param {string} background
+ */
+export function hkApcaContrast(text, background) {
+  const opaqueText = opaqueHex(text, background);
+  const opaqueBackground = opaqueHex(background);
+  const raw = apcaContrast(opaqueText, opaqueBackground);
+  const textOklch = hexToOklch(opaqueText);
+  const backgroundOklch = hexToOklch(opaqueBackground);
+  if (textOklch.C === 0 || !Number.isFinite(textOklch.h) || textOklch.L <= backgroundOklch.L) {
+    return raw;
+  }
+  const hueFactor = 0.085 + 0.116 * Math.abs(Math.sin(((textOklch.h - 100) * Math.PI) / 360));
+  const effectiveL = Math.min(
+    1,
+    textOklch.L + (1 - textOklch.L) * HK_GLYPH_SCALE * hueFactor * textOklch.C
+  );
+  const srgbGray = linearToSrgbChannel(effectiveL ** 3);
+  const textY = apcaLuminanceFromSrgb(srgbGray, srgbGray, srgbGray);
+  const backgroundY = apcaLuminance(opaqueBackground);
+  return Math.max(raw, apcaContrastFromLuminance(textY, backgroundY));
+}
+
+/** @param {number} textY @param {number} backgroundY */
+function apcaContrastFromLuminance(textY, backgroundY) {
   if (Math.abs(backgroundY - textY) < 0.0005) return 0;
   const strength =
     backgroundY > textY
@@ -82,9 +121,13 @@ export function apcaContrast(text, background) {
 
 /** APCA screen luminance with its soft black clamp. @param {string} color */
 function apcaLuminance(color) {
-  const { red: r, green: g, blue: b } = parseHexColor(color);
-  const [red, green, blue] = [r, g, b].map((channel) => (channel / 255) ** 2.4);
-  const luminance = 0.2126729 * red + 0.7151522 * green + 0.072175 * blue;
+  const { red, green, blue } = parseHexColor(color);
+  return apcaLuminanceFromSrgb(red / 255, green / 255, blue / 255);
+}
+
+/** @param {number} r @param {number} g @param {number} b */
+function apcaLuminanceFromSrgb(r, g, b) {
+  const luminance = 0.2126729 * r ** 2.4 + 0.7151522 * g ** 2.4 + 0.072175 * b ** 2.4;
   return luminance < 0.022 ? luminance + (0.022 - luminance) ** 1.414 : luminance;
 }
 

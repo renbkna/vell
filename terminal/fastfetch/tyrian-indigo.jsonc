@@ -18,9 +18,9 @@
     "separator": "  ",
     "color": {
       "keys": "#9A76D5",
-      "title": "#CBCBD3",
-      "output": "#CBCBD3",
-      "separator": "#80808B"
+      "title": "#E3E3E9",
+      "output": "#E3E3E9",
+      "separator": "#787881"
     },
     "brightColor": true,
     "key": {
@@ -38,7 +38,7 @@
       },
       "color": {
         "elapsed": "#9A76D5",
-        "total": "#22222E"
+        "total": "#26272F"
       },
       "width": 12
     },
@@ -61,7 +61,7 @@
     {
       "type": "separator",
       "string": "─",
-      "outputColor": "#22222E"
+      "outputColor": "#26272F"
     },
     {
       "type": "os",

@@ -7,6 +7,7 @@ import {
   contrastRatio,
   gamutRelativeRichness,
   hexToOklch,
+  hkApcaContrast,
   hueDistance,
   maximumSrgbChroma,
 } from './colorScience.mjs';
@@ -15,6 +16,7 @@ import {
   loadThemeDefinitionContext,
   resolveThemeRecipe,
   themeColor,
+  themeColoredPigments,
   themeFamilyClassification,
   validateThemeRecipe,
 } from './themeDefinition.mjs';
@@ -298,10 +300,13 @@ function validateThemeFamilyRelationships(sources, themes, definition) {
     const canvas = themeColor(theme, CANVAS_ROLE);
     /** @param {readonly string[]} pigments */
     const contrasts = (pigments) =>
-      pigments.map((pigment) => apcaContrast(themeColor(theme, pigment), canvas));
+      pigments.map((pigment) => hkApcaContrast(themeColor(theme, pigment), canvas));
     /** @param {string} pigment */
     const chroma = (pigment) => hexToOklch(themeColor(theme, pigment)).C;
-    const band = themeFamilyClassification(definition, slug).syntaxSaturation;
+    const classification = themeFamilyClassification(definition, slug);
+    const band = classification.syntaxSaturation;
+    const secondaryInk = new Set(classification.secondaryInkPigments);
+    const coloredPigments = themeColoredPigments(family, classification);
     // The syntax solver keeps every capped pigment under its ceiling; the band
     // floor below is measured relative to that ceiling.
     const chromaCeilings = syntaxChromaCeilings(
@@ -311,14 +316,38 @@ function validateThemeFamilyRelationships(sources, themes, definition) {
     );
     for (const [index, upper] of hierarchy.slice(0, -1).entries()) {
       const lower = hierarchy[index + 1];
+      const upperPigments = upper.pigments.filter((pigment) => !secondaryInk.has(pigment));
+      const lowerPigments = lower.pigments.filter((pigment) => !secondaryInk.has(pigment));
       requireMetricRange(
-        Math.min(...contrasts(upper.pigments)) - Math.max(...contrasts(lower.pigments)),
+        Math.min(...contrasts(upperPigments)) - Math.max(...contrasts(lowerPigments)),
         {
           minimum: /** @type {number} */ (upper.minimumStepOverNext),
           maximum: Number.POSITIVE_INFINITY,
         },
         `Theme '${slug}' syntax tier '${upper.tier}' over '${lower.tier}' Lc step`
       );
+    }
+    if (secondaryInk.size > 0) {
+      const plainContrast = apcaContrast(themeColor(theme, family.plainSyntaxPigment), canvas);
+      const secondaryContrasts = [...secondaryInk].map((pigment) =>
+        apcaContrast(themeColor(theme, pigment), canvas)
+      );
+      const structureTier = hierarchy.find(({ tier }) => tier === 'structure');
+      const structureContrasts = structureTier
+        ? structureTier.pigments.map((pigment) => apcaContrast(themeColor(theme, pigment), canvas))
+        : [];
+      requireMetricRange(
+        plainContrast - Math.max(...secondaryContrasts),
+        { minimum: 6, maximum: Number.POSITIVE_INFINITY },
+        `Theme '${slug}' plain over secondary ink Lc step`
+      );
+      if (structureContrasts.length > 0) {
+        requireMetricRange(
+          Math.min(...secondaryContrasts) - Math.max(...structureContrasts),
+          { minimum: 6, maximum: Number.POSITIVE_INFINITY },
+          `Theme '${slug}' secondary ink over structure Lc step`
+        );
+      }
     }
     for (const pigment of family.diagnostics.pigments) {
       requireMetricRange(
@@ -336,7 +365,7 @@ function validateThemeFamilyRelationships(sources, themes, definition) {
       }
     }
     const gamutMargin = effectiveGamutMargin(band.maximumRichness);
-    for (const pigment of family.syntaxSaturation.pigments) {
+    for (const pigment of coloredPigments) {
       const rendered = themeColor(theme, pigment);
       const value = SATURATION_MEASURES[band.measure].of(rendered);
       const oklch = hexToOklch(rendered);

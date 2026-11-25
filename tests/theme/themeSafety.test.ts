@@ -48,7 +48,7 @@ describe('theme safety authority', () => {
         (entry) => {
           delete entry.metric;
         },
-        "metric must be 'apca' or 'wcag'",
+        "metric must be 'apca', 'hk-apca', or 'wcag'",
       ],
       [
         (entry) => {
@@ -100,7 +100,7 @@ describe('theme safety authority', () => {
     expect(auditThemeSafety(unreadable, contract)).toContainEqual(
       expect.objectContaining({
         constraint: 'readable-code',
-        kind: 'apca-minimum-contrast',
+        kind: 'hk-apca-minimum-contrast',
         role: 'syntax:function',
       })
     );

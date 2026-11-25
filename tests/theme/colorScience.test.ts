@@ -8,6 +8,7 @@ import {
   gamutRelativeRichness,
   hexToOklab,
   hexToOklch,
+  hkApcaContrast,
   oklchToHex,
   oklabDelta,
   quantizeDiagnosticNumber,
@@ -69,6 +70,18 @@ test('APCA contrast reproduces the APCA-W3 0.0.98G-4g reference values in both p
   expect(apcaContrast('#000000', '#AAAAAA')).toBeCloseTo(58.146, 2);
   expect(apcaContrast('#AAAAAA', '#000000')).toBeCloseTo(56.24, 1);
   expect(apcaContrast('#777777', '#777777')).toBe(0);
+});
+
+test('H-K APCA reduces to APCA on achromatic and light-mode text, and boosts dark-mode blue/violet', () => {
+  expect(hkApcaContrast('#AAAAAA', '#040408')).toBe(apcaContrast('#AAAAAA', '#040408'));
+  expect(hkApcaContrast('#2A4896', '#F6F4FD')).toBe(apcaContrast('#2A4896', '#F6F4FD'));
+  // Saturated blue/violet on dark gets a stronger H-K brightness boost than yellow at equal L and C.
+  const blue = oklchToHex({ L: 0.65, C: 0.11, h: 270 });
+  const yellow = oklchToHex({ L: 0.65, C: 0.11, h: 100 });
+  const blueBoost = hkApcaContrast(blue, '#040408') - apcaContrast(blue, '#040408');
+  const yellowBoost = hkApcaContrast(yellow, '#040408') - apcaContrast(yellow, '#040408');
+  expect(blueBoost).toBeGreaterThan(4);
+  expect(blueBoost).toBeGreaterThan(yellowBoost * 1.8);
 });
 
 test('translucent observations require the owning backdrop', () => {

@@ -7,6 +7,7 @@ import {
   GAMUT_MARGIN,
   PLAIN_TARGET,
   SATURATION_MEASURES,
+  SECONDARY_INK_TARGET,
   solveSyntaxPigments,
 } from './syntaxSolver.mjs';
 
@@ -53,7 +54,11 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
  * vivid for what it can reach; `chroma` is absolute OKLCH chroma, so every hue
  * is equally colorful (with an optional `maximumRichness` matte gamut ceiling
  * so narrow-gamut hues stop before neon clipping).
- * @typedef {NumericRange & { measure: import('./syntaxSolver.mjs').SaturationMeasure; maximumRichness?: number }} SaturationBand
+ * @typedef {NumericRange & {
+ *   measure: import('./syntaxSolver.mjs').SaturationMeasure;
+ *   maximumRichness?: number;
+ *   pigments?: string[];
+ * }} SaturationBand
  */
 /** @typedef {{ syntaxSaturation: SaturationBand }} EnergyVariantContract */
 /**
@@ -95,6 +100,7 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
  *   hueProfile: string;
  *   kind: 'light-counterpart' | 'soft-focus' | 'cool-shift';
  *   maximumSemanticHueDistance: number;
+ *   secondaryInkPigments?: string[];
  *   syntaxSaturation: SaturationBand;
  * }} ThemeBranchContract
  * @typedef {{
@@ -121,7 +127,14 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
  */
 /**
  * `position` is where the theme sits in the family: on the energy line or on a branch of that kind.
- * @typedef {{ appearance: ThemeAppearance; hueProfile: string; isDefault: boolean; position: 'energy-line' | ThemeBranchContract['kind']; syntaxSaturation: SaturationBand }} ThemeFamilyClassification
+ * @typedef {{
+ *   appearance: ThemeAppearance;
+ *   hueProfile: string;
+ *   isDefault: boolean;
+ *   position: 'energy-line' | ThemeBranchContract['kind'];
+ *   secondaryInkPigments: readonly string[];
+ *   syntaxSaturation: SaturationBand;
+ * }} ThemeFamilyClassification
  */
 /** @typedef {Record<ThemeRoleNamespace, string[]>} ThemeRoleContract */
 /**
@@ -225,6 +238,18 @@ function solvedSyntaxPigments(familyContract) {
 }
 
 /**
+ * The colored syntax pigments for one classified theme: a branch's focused
+ * subset when declared (e.g. an ink-first minimalist branch), otherwise the
+ * family's full chromatic syntax set.
+ * @param {Readonly<ThemeFamilyContract>} familyContract
+ * @param {ThemeFamilyClassification} classification
+ * @returns {readonly string[]}
+ */
+export function themeColoredPigments(familyContract, classification) {
+  return classification.syntaxSaturation.pigments ?? familyContract.syntaxSaturation.pigments;
+}
+
+/**
  * @param {import('./syntaxSolver.mjs').SyntaxTargets} targets
  * @param {ThemeFamilyClassification} classification
  * @param {string} sourceName
@@ -243,11 +268,16 @@ function validateSyntaxTargets(targets, classification, sourceName, familyContra
   if (!(targets.saturation > 0 && targets.saturation <= ceiling)) {
     throw new Error(`${owner} saturation must be within 0 (exclusive) and ${ceiling}.`);
   }
+  const expectedContrastKeys = [
+    ...familyContract.syntaxHierarchy.map(({ tier }) => tier),
+    PLAIN_TARGET,
+    ...(classification.secondaryInkPigments.length > 0 ? [SECONDARY_INK_TARGET] : []),
+  ];
   requireSameMembers(
     Object.keys(targets.contrast),
-    [...familyContract.syntaxHierarchy.map(({ tier }) => tier), PLAIN_TARGET],
+    expectedContrastKeys,
     `${owner} contrast`,
-    'syntax tiers and plain text'
+    'syntax tiers and ink targets'
   );
   for (const [tier, target] of Object.entries(targets.contrast)) {
     if (!(Number.isFinite(target) && target > 0 && target <= 108)) {
@@ -256,7 +286,7 @@ function validateSyntaxTargets(targets, classification, sourceName, familyContra
       );
     }
   }
-  const colored = new Set(familyContract.syntaxSaturation.pigments);
+  const colored = new Set(themeColoredPigments(familyContract, classification));
   const neutral = [...solvedSyntaxPigments(familyContract)].filter(
     (pigment) => !colored.has(pigment)
   );
@@ -300,13 +330,14 @@ export function resolveThemeRecipe(recipe, sourceName, context) {
   const solved = solveSyntaxPigments({
     appearance: classification.appearance,
     canvas: /** @type {string} */ (resolvedPigments[CANVAS_ROLE]),
-    coloredPigments: new Set(family.syntaxSaturation.pigments),
+    coloredPigments: new Set(themeColoredPigments(family, classification)),
     hierarchy: family.syntaxHierarchy,
     hue,
     maximumRichness: classification.syntaxSaturation.maximumRichness,
     measure: classification.syntaxSaturation.measure,
     owner: `Theme recipe '${sourceName}'`,
     plainPigment: family.plainSyntaxPigment,
+    secondaryInkPigments: new Set(classification.secondaryInkPigments),
     targets: recipe.syntax,
   });
   for (const [pigment, [lightness, chroma]] of Object.entries(solved)) {
@@ -352,6 +383,7 @@ export function themeFamilyClassification(context, slug) {
       hueProfile: family.energyLine.hueProfile,
       isDefault: slug === family.canonical,
       position: 'energy-line',
+      secondaryInkPigments: [],
       syntaxSaturation: family.energyLine.variants[slug].syntaxSaturation,
     };
   }
@@ -363,6 +395,7 @@ export function themeFamilyClassification(context, slug) {
     hueProfile: branch.hueProfile,
     isDefault: slug === family.canonical,
     position: branch.kind,
+    secondaryInkPigments: branch.secondaryInkPigments ?? [],
     syntaxSaturation: branch.syntaxSaturation,
   };
 }
@@ -626,7 +659,11 @@ function validateThemeFamilyContract(contract, requiredPigments) {
     'energy variants'
   );
   for (const [slug, variant] of Object.entries(energyLine.variants)) {
-    requireSaturationBand(variant.syntaxSaturation, `Theme family energy variant '${slug}'`);
+    requireSaturationBand(
+      variant.syntaxSaturation,
+      `Theme family energy variant '${slug}'`,
+      tierPigments
+    );
   }
   // The energy line steps down from the deepest canvas: each lighter variant's
   // saturation band sits wholly below the previous one, in the same measure.
@@ -640,12 +677,27 @@ function validateThemeFamilyContract(contract, requiredPigments) {
     }
   }
 
+  const leadPigments = new Set(syntaxHierarchy[0].pigments);
   for (const [slug, branch] of Object.entries(branches)) {
     requireHueProfile(branch.hueProfile, hueProfiles, `Theme family branch '${slug}'`);
     if (branch.maximumSemanticHueDistance < 0 || branch.maximumSemanticHueDistance > 180) {
       throw new Error(`Theme family branch '${slug}' has an invalid hue-distance limit.`);
     }
-    requireSaturationBand(branch.syntaxSaturation, `Theme family branch '${slug}'`);
+    requireSaturationBand(branch.syntaxSaturation, `Theme family branch '${slug}'`, tierPigments);
+    if (branch.secondaryInkPigments !== undefined) {
+      requireUnique(
+        branch.secondaryInkPigments,
+        `Theme family branch '${slug}' secondary ink pigments`
+      );
+      const branchColored = new Set(branch.syntaxSaturation.pigments ?? syntaxSaturation.pigments);
+      for (const pigment of branch.secondaryInkPigments) {
+        if (!tierPigments.has(pigment) || leadPigments.has(pigment) || branchColored.has(pigment)) {
+          throw new Error(
+            `Theme family branch '${slug}' secondary ink pigment '${pigment}' must be a non-lead, non-colored hierarchy pigment.`
+          );
+        }
+      }
+    }
   }
 
   const classified = [...variantNames, ...Object.keys(branches)];
@@ -734,8 +786,8 @@ function requireRange(range, owner, ceiling) {
   }
 }
 
-/** @param {SaturationBand} band @param {string} owner */
-function requireSaturationBand(band, owner) {
+/** @param {SaturationBand} band @param {string} owner @param {ReadonlySet<string>} tierPigments */
+function requireSaturationBand(band, owner, tierPigments) {
   if (!band) throw new Error(`${owner} must define a syntax saturation band.`);
   if (!Object.hasOwn(SATURATION_MEASURES, band.measure)) {
     throw new Error(`${owner} syntax saturation measure '${band.measure}' is unsupported.`);
@@ -755,6 +807,16 @@ function requireSaturationBand(band, owner) {
       throw new Error(
         `${owner} syntax saturation maximumRichness must be within 0 (exclusive) and ${GAMUT_MARGIN}.`
       );
+    }
+  }
+  if (band.pigments !== undefined) {
+    requireUnique(band.pigments, `${owner} syntax saturation pigments`);
+    for (const pigment of band.pigments) {
+      if (!tierPigments.has(pigment)) {
+        throw new Error(
+          `${owner} syntax saturation pigment '${pigment}' is not in a syntax hierarchy tier.`
+        );
+      }
     }
   }
 }

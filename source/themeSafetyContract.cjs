@@ -27,7 +27,7 @@ const themeSafetyContract = {
     },
     {
       id: 'readable-code',
-      metric: 'apca',
+      metric: 'hk-apca',
       minimum: 45,
       roles: [
         'syntax:control',
@@ -42,13 +42,13 @@ const themeSafetyContract = {
     },
     {
       id: 'readable-structure',
-      metric: 'apca',
+      metric: 'hk-apca',
       minimum: 40,
       roles: ['syntax:declaration'],
     },
     {
       id: 'readable-quiet',
-      metric: 'apca',
+      metric: 'hk-apca',
       minimum: 30,
       roles: ['syntax:comment', 'syntax:documentation', 'syntax:punctuation'],
     },

@@ -8,6 +8,7 @@ import {
   compareColors,
   contrastRatio,
   gamutRelativeRichness,
+  hkApcaContrast,
   quantizeDiagnosticNumber,
 } from './colorScience.mjs';
 import { opaqueHex } from './colorUtils.mjs';
@@ -21,7 +22,7 @@ import {
 } from './themeDefinition.mjs';
 import { loadSourceModule } from './sourceModule.mjs';
 
-/** @typedef {'apca' | 'wcag'} SafetyContrastMetric */
+/** @typedef {'apca' | 'hk-apca' | 'wcag'} SafetyContrastMetric */
 /** @typedef {{ id: string; metric: SafetyContrastMetric; minimum: number; roles: string[] }} SafetyContrast */
 /** @typedef {{ background: string; foreground: string; id: string; metric: SafetyContrastMetric; minimum: number }} SafetyContrastPair */
 /** @typedef {{ id: string; pairing: 'adjacent' | 'all'; roles: string[] }} SafetyStateComparison */
@@ -32,9 +33,10 @@ import { loadSourceModule } from './sourceModule.mjs';
  *   | { kind: 'identical-independent-state-color'; constraint: string; roles: [string, string] }} ThemeSafetyViolation
  */
 
-/** Valid floor range per metric: WCAG 2 ratio, APCA Lc. */
+/** Valid floor range per metric: WCAG 2 ratio, APCA Lc, H-K APCA Lc. */
 const CONTRAST_METRIC_RANGES = /** @type {Record<string, [number, number]>} */ ({
   apca: [15, 106],
+  'hk-apca': [15, 106],
   wcag: [3, 7],
 });
 
@@ -73,7 +75,7 @@ export function validateThemeSafetyContract(contract, definition) {
   for (const entry of contract.contrast) {
     requireId(entry.id, ids);
     const [low, high] = CONTRAST_METRIC_RANGES[entry.metric] ?? [];
-    invariant(low !== undefined, `${entry.id} metric must be 'apca' or 'wcag'`);
+    invariant(low !== undefined, `${entry.id} metric must be 'apca', 'hk-apca', or 'wcag'`);
     invariant(
       entry.minimum >= low && entry.minimum <= high,
       `${entry.id} ${entry.metric} minimum must be within ${low}..${high}`
@@ -82,7 +84,7 @@ export function validateThemeSafetyContract(contract, definition) {
   for (const entry of contract.contrastPairs) {
     requireId(entry.id, ids);
     const [low, high] = CONTRAST_METRIC_RANGES[entry.metric] ?? [];
-    invariant(low !== undefined, `${entry.id} metric must be 'apca' or 'wcag'`);
+    invariant(low !== undefined, `${entry.id} metric must be 'apca', 'hk-apca', or 'wcag'`);
     invariant(
       entry.minimum >= low && entry.minimum <= high,
       `${entry.id} ${entry.metric} minimum must be within ${low}..${high}`
@@ -113,10 +115,7 @@ export function auditThemeSafety(theme, contract) {
   for (const constraint of contract.contrast) {
     for (const role of constraint.roles) {
       const foreground = opaqueHex(themeColor(theme, role), canvas);
-      const actual =
-        constraint.metric === 'apca'
-          ? apcaContrast(foreground, canvas)
-          : contrastRatio(foreground, canvas);
+      const actual = measureContrast(constraint.metric, foreground, canvas);
       if (actual < constraint.minimum) {
         violations.push({
           actual,
@@ -184,6 +183,7 @@ export function reportThemeColorDiagnostics(theme, themeSlug, contract) {
         apca: quantizeDiagnosticNumber(apcaContrast(color, background)),
         contrast: quantizeDiagnosticNumber(/** @type {number} */ (metrics.contrast)),
         hex: color,
+        hkApca: quantizeDiagnosticNumber(hkApcaContrast(color, background)),
         oklch: {
           C: quantizeDiagnosticNumber(metrics.oklch.C),
           L: quantizeDiagnosticNumber(metrics.oklch.L),
@@ -237,9 +237,18 @@ export function reportThemeColorDiagnostics(theme, themeSlug, contract) {
 function pairContrast(theme, pair, canvas) {
   const background = opaqueHex(themeColor(theme, pair.background), canvas);
   const foreground = opaqueHex(themeColor(theme, pair.foreground), background);
-  return pair.metric === 'apca'
-    ? apcaContrast(foreground, background)
-    : contrastRatio(foreground, background);
+  return measureContrast(pair.metric, foreground, background);
+}
+
+/**
+ * @param {SafetyContrastMetric} metric
+ * @param {string} foreground
+ * @param {string} background
+ */
+function measureContrast(metric, foreground, background) {
+  if (metric === 'apca') return apcaContrast(foreground, background);
+  if (metric === 'hk-apca') return hkApcaContrast(foreground, background);
+  return contrastRatio(foreground, background);
 }
 
 /** @param {string[]} roles @param {SafetyStateComparison['pairing']} pairing @returns {Array<[string, string]>} */

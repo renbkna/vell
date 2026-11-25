@@ -1,14 +1,14 @@
 set -g fish_color_normal B8B3BE
-set -g fish_color_command 90AAD7
-set -g fish_color_keyword D094D9
-set -g fish_color_quote 75AA79
+set -g fish_color_command 8AA5D5
+set -g fish_color_keyword C981D4
+set -g fish_color_quote 6AAC70
 set -g fish_color_redirection 6386B4
 set -g fish_color_end 916DA5
 set -g fish_color_error FC898F --bold
-set -g fish_color_param CA8AB1
+set -g fish_color_param C57BAA
 set -g fish_color_valid_path 5F8C62 --underline
 set -g fish_color_option AB8247
-set -g fish_color_comment 837F8B
+set -g fish_color_comment 817D89
 set -g fish_color_selection B8B3BE --background=362A3E
 set -g fish_color_operator 916DA5
 set -g fish_color_escape AB8247

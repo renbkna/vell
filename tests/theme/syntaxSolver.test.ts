@@ -4,6 +4,7 @@ import {
   apcaContrast,
   gamutRelativeRichness,
   hexToOklch,
+  hkApcaContrast,
   oklchToHex,
 } from '../../scripts/colorScience.mjs';
 import { solveSyntaxPigments } from '../../scripts/syntaxSolver.mjs';
@@ -64,16 +65,14 @@ const tierOf = (pigment: string) =>
     ? 'plain'
     : (hierarchy.find(({ pigments }) => pigments.includes(pigment))!.tier as keyof typeof contrast);
 
-test('solved syntax colors meet their contrast targets on dark and light canvases', () => {
+test('solved syntax colors meet their H-K APCA contrast targets on dark and light canvases', () => {
   for (const [canvas, appearance] of [
     ['#010004', 'dark'],
     ['#F6F4FD', 'light'],
   ] as const) {
     const colors = solve(canvas, appearance, 'richness', 0.88);
     for (const [pigment, color] of Object.entries(colors)) {
-      expect(
-        Math.abs(Math.abs(apcaContrast(color, canvas)) - contrast[tierOf(pigment)])
-      ).toBeLessThan(0.5);
+      expect(Math.abs(hkApcaContrast(color, canvas) - contrast[tierOf(pigment)])).toBeLessThan(0.5);
     }
   }
 });
@@ -82,11 +81,12 @@ test('capped pigments render at most their share of the most colorful lead', () 
   const colors = solve('#010004', 'dark', 'richness', 0.88);
   const chroma = (pigment: string) => hexToOklch(colors[pigment]!).C;
   const ceiling = 0.8 * Math.max(chroma('syntax:control'), chroma('syntax:function'));
-  // Rose and green reach far more chroma than the band allows them under the ceiling.
+  // Support pigments stay under the lead chroma ceiling; rose hits the ceiling while green stops at band richness.
   for (const pigment of ['syntax:data', 'syntax:string']) {
     expect(chroma(pigment)).toBeLessThanOrEqual(ceiling);
-    expect(chroma(pigment)).toBeGreaterThan(0.95 * ceiling);
   }
+  expect(chroma('syntax:data')).toBeGreaterThan(0.95 * ceiling);
+  expect(gamutRelativeRichness(colors['syntax:string']!)).toBeCloseTo(0.88, 1);
   expect(gamutRelativeRichness(colors['syntax:control']!)).toBeCloseTo(0.88, 1);
 });
 
@@ -134,9 +134,39 @@ test('chroma bands derive lower-tier ceilings from the saturation target, not a 
     C: solved['syntax:data']![1],
     h: 342,
   });
-  expect(hexToOklch(leadHex).C).toBeLessThan(0.145);
-  expect(hexToOklch(dataHex).C).toBeGreaterThan(0.14);
-  expect(hexToOklch(dataHex).C).toBeLessThanOrEqual(0.8 * 0.18);
+  const leadChroma = hexToOklch(leadHex).C;
+  const dataChroma = hexToOklch(dataHex).C;
+  expect(leadChroma).toBeLessThan(0.18);
+  expect(dataChroma).toBeGreaterThan(0.8 * leadChroma);
+  expect(dataChroma).toBeGreaterThan(0.14);
+  expect(dataChroma).toBeLessThanOrEqual(0.8 * 0.18);
+});
+
+test('secondaryInkPigments solve as bright neutral ink outside the chromatic tier target', () => {
+  const solved = solveSyntaxPigments({
+    appearance: 'dark',
+    canvas: '#040408',
+    coloredPigments: new Set(['syntax:control', 'syntax:function', 'syntax:string']),
+    hierarchy,
+    hue: (pigment) => hues[pigment] ?? null,
+    maximumRichness: 0.84,
+    measure: 'chroma',
+    owner: 'Fixture',
+    plainPigment: 'syntax:variable',
+    secondaryInkPigments: new Set(['syntax:data']),
+    targets: {
+      saturation: 0.185,
+      contrast: { lead: 49, support: 45.5, quiet: 31, plain: 90, secondaryInk: 62 },
+      chroma: { 'syntax:comment': 0.014, 'syntax:data': 0.011, 'syntax:variable': 0.008 },
+    },
+  });
+  const dataHex = oklchToHex({
+    L: solved['syntax:data']![0],
+    C: solved['syntax:data']![1],
+    h: hues['syntax:data']!,
+  });
+  expect(hexToOklch(dataHex).C).toBeLessThan(0.02);
+  expect(Math.abs(apcaContrast(dataHex, '#040408') - 62)).toBeLessThan(1);
 });
 
 test('an unreachable contrast target fails with the pigment named', () => {
