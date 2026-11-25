@@ -9,6 +9,12 @@ generated at runtime from `generated/production-family.js`, the projection produ
 `scripts/themePreview.mjs`; the page does not maintain a second palette definition. Each card
 uses the same fixed editor and terminal scene so current catalog recipes can be compared directly.
 
+For UI surface elevation and UI text comparison, open [`ui-surface-guideline.html`](ui-surface-guideline.html).
+It loads `generated/ui-surface-guideline.js` (also emitted by `scripts/themePreview.mjs`) and places
+each theme's hand-authored UI chrome beside a non-authoritative OKLr elevation ladder and
+surface-solved UI text reference. It never gates admission or overrides authored recipes; use it to
+spot elevation collapses or low-contrast muted/raised pairs when tuning or adding themes.
+
 Check the recipe against the current production theme:
 
 - primary code is immediately readable;

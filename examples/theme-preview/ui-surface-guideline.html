@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tyrian Night — UI Surface &amp; Text Guideline (Non-Authoritative Comparison)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #0c0b10; color: #ddd; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  header { max-width: 1280px; margin: 0 auto 20px; }
+  h1 { font-size: 16px; margin: 0 0 6px; color: #f0edf7; }
+  p { margin: 0; color: #a8a2b8; max-width: 82ch; }
+  main { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+  .theme h2 { font-size: 14px; margin: 0 0 10px; color: #e2e3e9; display: flex; justify-content: space-between; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+  .ide { border: 1px solid; border-radius: 8px; overflow: hidden; }
+  .titlebar, .statusbar { display: flex; justify-content: space-between; padding: 6px 10px; font-size: 11px; }
+  .body { display: grid; grid-template-columns: 28px 175px 1fr; min-height: 196px; }
+  .actbar { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; }
+  .sidebar { padding: 6px 0; font-size: 11px; }
+  .srow { padding: 3px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .main { display: flex; flex-direction: column; min-width: 0; }
+  .tabs { display: flex; font-size: 11px; }
+  .tab { padding: 5px 10px; }
+  .editor { display: grid; grid-template-columns: 28px 1fr; flex: 1; }
+  .gutter { padding: 8px 6px; text-align: right; font-size: 11px; user-select: none; }
+  .code { padding: 8px 12px; min-width: 0; }
+  pre { margin: 0 0 10px; font: inherit; }
+  .popup { padding: 8px 10px; border-radius: 6px; font-size: 11px; display: flex; flex-direction: column; gap: 3px; }
+  .field { margin-top: 4px; padding: 4px 8px; border-radius: 4px; font-size: 11px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; background: #16141f; padding: 2px 6px; border-radius: 4px; color: #cbc6d8; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.16); }
+</style>
+</head>
+<body>
+<header>
+  <h1>UI Surface &amp; Text Guideline — Non-Authoritative Comparison</h1>
+  <p>Side-by-side comparison of each theme's hand-authored UI surfaces and text against an OKLr perceptual elevation ladder and surface-solved UI text. Generated from current catalog themes for visual reference only; never gates admission or overrides authored recipes.</p>
+</header>
+<main id="root"></main>
+<script src="./generated/ui-surface-guideline.js"></script>
+<script>
+  const source = window.TYRIAN_UI_SURFACE_GUIDELINE;
+  const root = document.getElementById('root');
+  if (!Array.isArray(source)) {
+    throw new Error('Missing generated/ui-surface-guideline.js. Run: bun run generate');
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  function renderPane(colors, label, mutedRaisedWcag) {
+    const c = (role) => escapeHtml(colors[role]);
+    return `
+      <div class="ide" style="background:${c('ui:surface.chrome')};border-color:${c('ui:border.default')};color:${c('ui:text.primary')}">
+        <div class="titlebar" style="background:${c('ui:surface.chrome')};border-bottom:1px solid ${c('ui:border.default')};color:${c('ui:text.chrome')}">
+          <span>${escapeHtml(label)}</span>
+          <span style="color:${c('ui:text.muted')}">muted/raised WCAG ${mutedRaisedWcag.toFixed(2)}</span>
+        </div>
+        <div class="body">
+          <div class="actbar" style="background:${c('ui:surface.navigation')};border-right:1px solid ${c('ui:border.default')}">
+            <div class="dot" style="background:${c('ui:accent.primary')}"></div>
+            <div class="dot" style="background:${c('ui:text.muted')}"></div>
+            <div class="dot" style="background:${c('ui:text.muted')}"></div>
+          </div>
+          <div class="sidebar" style="background:${c('ui:surface.sidebar')};border-right:1px solid ${c('ui:border.default')};color:${c('ui:text.sidebar')}">
+            <div class="srow" style="color:${c('ui:text.muted')};font-size:10px">EXPLORER</div>
+            <div class="srow" style="background:${c('ui:selection.active')};color:${c('ui:text.primary')}">syntaxSolver.mjs</div>
+            <div class="srow" style="background:${c('ui:surface.hover')};color:${c('ui:text.primary')}">colorScience.mjs (hover)</div>
+            <div class="srow" style="background:${c('ui:selection.inactive')};color:${c('ui:text.sidebar')}">themeSources.mjs (inact)</div>
+            <div class="srow">themeSafety.mjs</div>
+          </div>
+          <div class="main">
+            <div class="tabs" style="background:${c('ui:surface.tab.inactive')};border-bottom:1px solid ${c('ui:border.default')}">
+              <span class="tab" style="background:${c('ui:surface.canvas')};border-top:2px solid ${c('ui:accent.primary')};color:${c('ui:text.primary')}">syntaxSolver.mjs</span>
+              <span class="tab" style="color:${c('ui:text.muted')}">colorScience.mjs</span>
+            </div>
+            <div class="editor" style="background:${c('ui:surface.canvas')}">
+              <div class="gutter" style="background:${c('ui:editor.gutter.background')};color:${c('ui:text.muted')}">1<br>2<br>3<br>4</div>
+              <div class="code">
+                <pre style="color:${c('syntax:variable')}"><span style="color:${c('syntax:comment')}">// Elevation + UI text check</span>
+<span style="color:${c('syntax:control')}">if</span> (ready) <span style="color:${c('syntax:function')}">render</span>(<span style="color:${c('syntax:string')}">"ok"</span>);</pre>
+                <div class="popup" style="background:${c('ui:surface.raised')};border:1px solid ${c('ui:border.hover')}">
+                  <div style="color:${c('ui:text.primary')};font-weight:600">Raised Popup / Hover Card</div>
+                  <div style="color:${c('ui:text.secondary')}">Secondary detail on raised surface</div>
+                  <div style="color:${c('ui:text.muted')}">Muted description on raised surface</div>
+                  <div class="field" style="background:${c('ui:surface.field')};border:1px solid ${c('ui:border.default')};color:${c('ui:text.muted')}">Search input field placeholder...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="statusbar" style="background:${c('ui:surface.chrome')};border-top:1px solid ${c('ui:border.default')};color:${c('ui:text.status')}">
+          <span>main*</span>
+          <span>UTF-8 · TypeScript</span>
+        </div>
+      </div>`;
+  }
+
+  root.innerHTML = source
+    .map(
+      (entry) => `
+      <section class="theme">
+        <h2><span>${escapeHtml(entry.name)}</span><span>${escapeHtml(entry.appearance)}</span></h2>
+        <div class="pair">
+          ${renderPane(entry.current, 'Hand-Authored (production)', entry.currentMutedOnRaisedWcag)}
+          ${renderPane(entry.guideline, 'OKLr Elevation Guideline (advisory)', entry.guidelineMutedOnRaisedWcag)}
+        </div>
+        <div class="swatches">
+          ${entry.roles
+            .filter((row) => row.current !== row.guideline)
+            .map(
+              (row) =>
+                `<span class="chip"><span>${escapeHtml(row.role.replace('ui:', ''))}</span>` +
+                `<span class="sw" style="background:${escapeHtml(row.current)}"></span>${escapeHtml(row.current)}` +
+                ` → <span class="sw" style="background:${escapeHtml(row.guideline)}"></span>${escapeHtml(row.guideline)}` +
+                ` (OKLr ${row.currentOklr.toFixed(1)}→${row.guidelineOklr.toFixed(1)})</span>`
+            )
+            .join('')}
+        </div>
+      </section>`
+    )
+    .join('\n');
+</script>
+</body>
+</html>

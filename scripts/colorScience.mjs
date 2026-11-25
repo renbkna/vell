@@ -17,6 +17,10 @@ const GAMUT_BISECTION_ITERATIONS = 32;
 const DIAGNOSTIC_SIGNIFICANT_DIGITS = 9;
 const ACHROMATIC_CAM16_CHROMA = 1e-4;
 const CAM16_CACHE_LIMIT = 64;
+/** Ottosson OKLr revised lightness toe constants (shadow spacing matching CIE L*). */
+const OKLR_K1 = 0.206;
+const OKLR_K2 = 0.03;
+const OKLR_K3 = (1 + OKLR_K1) / (1 + OKLR_K2);
 /**
  * Small-field (code glyph) Helmholtz–Kohlrausch scale applied to Hellwig &
  * Fairchild (2022) J_HK: 35% of full large-patch H-K, keeping deep saturated
@@ -420,6 +424,29 @@ export function gamutRelativeRichness(color) {
 /** @param {Oklab} left @param {Oklab} right */
 export function oklabDelta(left, right) {
   return Math.hypot(left.L - right.L, left.a - right.a, left.b - right.b) * 100;
+}
+
+/**
+ * Ottosson revised OKLab lightness `L_r` (`toe`), stretching dark-end shadow
+ * steps to match perceptual lightness spacing near black.
+ * @param {number} lightness OKLab L in 0..1
+ */
+export function oklabToOklr(lightness) {
+  requireUnit(lightness, 'OKLab lightness');
+  const shifted = OKLR_K3 * lightness - OKLR_K1;
+  return 0.5 * (shifted + Math.sqrt(shifted ** 2 + 4 * OKLR_K2 * OKLR_K3 * lightness));
+}
+
+/**
+ * Inverse of `oklabToOklr`: maps revised lightness `L_r` back to OKLab `L`.
+ * @param {number} revisedLightness OKLr in 0..1
+ */
+export function oklrToOklab(revisedLightness) {
+  requireUnit(revisedLightness, 'OKLr lightness');
+  return (
+    (revisedLightness * revisedLightness + OKLR_K1 * revisedLightness) /
+    (OKLR_K3 * (revisedLightness + OKLR_K2))
+  );
 }
 
 /** @param {string} color */

@@ -12,8 +12,10 @@ import {
   hexToOklch,
   hkApcaContrast,
   maximumSrgbChroma,
-  oklchToHex,
   oklabDelta,
+  oklabToOklr,
+  oklchToHex,
+  oklrToOklab,
   quantizeDiagnosticNumber,
 } from '../../scripts/colorScience.mjs';
 import { opaqueHex } from '../../scripts/colorUtils.mjs';
@@ -55,6 +57,12 @@ test('color science helpers expose stable policy-free observations', () => {
   expect(maximumSrgbChroma(0, 0)).toBe(0);
   expect(maximumSrgbChroma(1, 0)).toBe(0);
   expect(maximumSrgbChroma(0.001, 0)).toBeLessThan(maximumSrgbChroma(0.01, 0));
+  // OKLr toe anchors endpoints and round-trips through its inverse.
+  expect(oklabToOklr(0)).toBe(0);
+  expect(oklabToOklr(1)).toBeCloseTo(1, 10);
+  for (const lightness of [0.05, 0.2, 0.5, 0.85]) {
+    expect(oklrToOklab(oklabToOklr(lightness))).toBeCloseTo(lightness, 10);
+  }
   expect(() => oklchToHex({ L: 0.5, C: 0, h: 400 })).toThrow('OKLCH hue');
   expect(() => oklchToHex({ L: 0.7, C: 0.5, h: 120 })).toThrow('outside the sRGB gamut');
   expect(oklabDelta(hexToOklab('#000000'), hexToOklab('#FFFFFF'))).toBeCloseTo(100, 5);

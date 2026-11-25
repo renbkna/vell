@@ -2,7 +2,10 @@ import { expect, test } from 'bun:test';
 import fs from 'node:fs';
 
 import { themeColor } from '../../scripts/themeDefinition.mjs';
-import { buildProductionFamilyPreview } from '../../scripts/themePreview.mjs';
+import {
+  buildProductionFamilyPreview,
+  buildUiSurfaceGuideline,
+} from '../../scripts/themePreview.mjs';
 import { loadThemeRepository, readSourceTheme } from '../../scripts/themeSources.mjs';
 
 test('production preview projects every catalog theme from resolved source roles', () => {
@@ -38,4 +41,23 @@ test('the preview page loads the generated production family', () => {
   for (const forbidden of ['N1', 'N2', 'N3', 'N4', 'commit-pinned', 'location.hash', 'candidate']) {
     expect(html.toLowerCase()).not.toContain(forbidden.toLowerCase());
   }
+});
+
+test('UI surface guideline compares every catalog theme without overriding production palettes', () => {
+  const repository = loadThemeRepository();
+  const guidelines = buildUiSurfaceGuideline();
+
+  expect(guidelines.map(({ id }) => id)).toEqual(repository.sources.map(({ slug }) => slug));
+  for (const source of repository.sources) {
+    const theme = readSourceTheme(source, repository);
+    const entry = guidelines.find(({ id }) => id === source.slug)!;
+    expect(entry.current['ui:surface.canvas']).toBe(themeColor(theme, 'ui:surface.canvas'));
+    expect(entry.guideline['ui:surface.canvas']).toBe(themeColor(theme, 'ui:surface.canvas'));
+    expect(entry.guidelineMutedOnRaisedWcag).toBeGreaterThanOrEqual(4.5);
+  }
+
+  const html = fs.readFileSync('examples/theme-preview/ui-surface-guideline.html', 'utf8');
+  expect(html).toContain('<script src="./generated/ui-surface-guideline.js"></script>');
+  expect(html).toContain('window.TYRIAN_UI_SURFACE_GUIDELINE');
+  expect(html).toContain('Non-Authoritative Comparison');
 });
