@@ -4,98 +4,98 @@
   "semanticHighlighting": true,
   "semanticTokenColors": {
     "class": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": false
     },
     "interface": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": false
     },
     "enum": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": false
     },
     "struct": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": false
     },
     "type": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": false
     },
     "typeAlias": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": false
     },
     "union": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": false
     },
     "class.declaration": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": true
     },
     "interface.declaration": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": true
     },
     "enum.declaration": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": true
     },
     "struct.declaration": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": true
     },
     "type.declaration": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": true
     },
     "typeAlias.declaration": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": true
     },
     "union.declaration": {
-      "foreground": "#9090CF",
+      "foreground": "#9292D0",
       "bold": true
     },
     "function": {
-      "foreground": "#8AA5D5",
+      "foreground": "#8BA5D5",
       "bold": false
     },
     "method": {
-      "foreground": "#8AA5D5",
+      "foreground": "#8BA5D5",
       "bold": false
     },
     "function.declaration": {
-      "foreground": "#8AA5D5",
+      "foreground": "#8BA5D5",
       "bold": true
     },
     "method.declaration": {
-      "foreground": "#8AA5D5",
+      "foreground": "#8BA5D5",
       "bold": true
     },
     "parameter": {
-      "foreground": "#C57BAA"
+      "foreground": "#C781AD"
     },
     "escapeSequence": {
-      "foreground": "#C57BAA"
+      "foreground": "#C781AD"
     },
     "const": {
-      "foreground": "#C57BAA"
+      "foreground": "#C781AD"
     },
     "static": {
-      "foreground": "#C57BAA"
+      "foreground": "#C781AD"
     },
     "variable.constant": {
-      "foreground": "#C57BAA"
+      "foreground": "#C781AD"
     },
     "selfKeyword": {
-      "foreground": "#C57BAA",
+      "foreground": "#C781AD",
       "italic": true
     },
     "selfTypeKeyword": {
-      "foreground": "#9090CF"
+      "foreground": "#9292D0"
     },
     "namespace": {
       "foreground": "#9F9AA8"
@@ -108,12 +108,12 @@
     }
   },
   "colors": {
-    "editorBracketHighlight.foreground1": "#847A8C",
-    "editorBracketHighlight.foreground2": "#8D7C6E",
-    "editorBracketHighlight.foreground3": "#777E91",
-    "editorBracketHighlight.foreground4": "#8D7882",
-    "editorBracketHighlight.foreground5": "#6F828F",
-    "editorBracketHighlight.foreground6": "#907976",
+    "editorBracketHighlight.foreground1": "#847B8D",
+    "editorBracketHighlight.foreground2": "#8E7C6E",
+    "editorBracketHighlight.foreground3": "#777F91",
+    "editorBracketHighlight.foreground4": "#8E7983",
+    "editorBracketHighlight.foreground5": "#6E818E",
+    "editorBracketHighlight.foreground6": "#917A77",
     "activityBar.activeBorder": "#916DA5",
     "focusBorder": "#916DA5",
     "checkbox.foreground": "#916DA5",
@@ -631,56 +631,56 @@
     "statusBarItem.prominentHoverBackground": "#A78AB4",
     "statusBarItem.remoteHoverBackground": "#A78AB4",
     "commandCenter.activeBorder": "#916DA5",
-    "symbolIcon.arrayForeground": "#B081C5",
-    "symbolIcon.colorForeground": "#B081C5",
-    "terminalSymbolIcon.inlineSuggestionForeground": "#B081C5",
-    "symbolIcon.booleanForeground": "#C57BAA",
-    "symbolIcon.nullForeground": "#C57BAA",
-    "symbolIcon.constantForeground": "#C57BAA",
-    "symbolIcon.enumeratorMemberForeground": "#C57BAA",
-    "symbolIcon.keyForeground": "#C57BAA",
-    "symbolIcon.numberForeground": "#C57BAA",
-    "symbolIcon.unitForeground": "#C57BAA",
-    "debugTokenExpression.boolean": "#C57BAA",
-    "debugTokenExpression.number": "#C57BAA",
-    "terminalSymbolIcon.argumentForeground": "#C57BAA",
-    "terminalSymbolIcon.optionForeground": "#C57BAA",
-    "terminalSymbolIcon.optionValueForeground": "#C57BAA",
-    "terminalSymbolIcon.tagForeground": "#C57BAA",
-    "symbolIcon.classForeground": "#9090CF",
-    "symbolIcon.constructorForeground": "#9090CF",
-    "symbolIcon.enumeratorForeground": "#9090CF",
-    "symbolIcon.folderForeground": "#9090CF",
-    "symbolIcon.interfaceForeground": "#9090CF",
-    "symbolIcon.moduleForeground": "#9090CF",
-    "symbolIcon.namespaceForeground": "#9090CF",
-    "symbolIcon.objectForeground": "#9090CF",
-    "symbolIcon.packageForeground": "#9090CF",
-    "symbolIcon.referenceForeground": "#9090CF",
-    "symbolIcon.structForeground": "#9090CF",
-    "symbolIcon.typeParameterForeground": "#9090CF",
-    "debugTokenExpression.type": "#9090CF",
-    "terminalSymbolIcon.folderForeground": "#9090CF",
-    "terminalSymbolIcon.symbolicLinkFolderForeground": "#9090CF",
-    "symbolIcon.eventForeground": "#C981D4",
-    "symbolIcon.keywordForeground": "#C981D4",
-    "symbolIcon.operatorForeground": "#C981D4",
-    "editor.foreground": "#C6C2CC",
-    "symbolIcon.fieldForeground": "#C6C2CC",
-    "symbolIcon.propertyForeground": "#C6C2CC",
-    "symbolIcon.textForeground": "#C6C2CC",
-    "symbolIcon.variableForeground": "#C6C2CC",
-    "debugTokenExpression.name": "#C6C2CC",
-    "symbolIcon.fileForeground": "#A584CE",
-    "terminalSymbolIcon.symbolicLinkFileForeground": "#A584CE",
-    "terminalSymbolIcon.fileForeground": "#A584CE",
-    "symbolIcon.functionForeground": "#8AA5D5",
-    "symbolIcon.methodForeground": "#8AA5D5",
-    "terminalSymbolIcon.methodForeground": "#8AA5D5",
-    "terminalSymbolIcon.aliasForeground": "#8AA5D5",
-    "symbolIcon.snippetForeground": "#6AAC70",
-    "symbolIcon.stringForeground": "#6AAC70",
-    "debugTokenExpression.string": "#6AAC70",
+    "symbolIcon.arrayForeground": "#B387C5",
+    "symbolIcon.colorForeground": "#B387C5",
+    "terminalSymbolIcon.inlineSuggestionForeground": "#B387C5",
+    "symbolIcon.booleanForeground": "#C781AD",
+    "symbolIcon.nullForeground": "#C781AD",
+    "symbolIcon.constantForeground": "#C781AD",
+    "symbolIcon.enumeratorMemberForeground": "#C781AD",
+    "symbolIcon.keyForeground": "#C781AD",
+    "symbolIcon.numberForeground": "#C781AD",
+    "symbolIcon.unitForeground": "#C781AD",
+    "debugTokenExpression.boolean": "#C781AD",
+    "debugTokenExpression.number": "#C781AD",
+    "terminalSymbolIcon.argumentForeground": "#C781AD",
+    "terminalSymbolIcon.optionForeground": "#C781AD",
+    "terminalSymbolIcon.optionValueForeground": "#C781AD",
+    "terminalSymbolIcon.tagForeground": "#C781AD",
+    "symbolIcon.classForeground": "#9292D0",
+    "symbolIcon.constructorForeground": "#9292D0",
+    "symbolIcon.enumeratorForeground": "#9292D0",
+    "symbolIcon.folderForeground": "#9292D0",
+    "symbolIcon.interfaceForeground": "#9292D0",
+    "symbolIcon.moduleForeground": "#9292D0",
+    "symbolIcon.namespaceForeground": "#9292D0",
+    "symbolIcon.objectForeground": "#9292D0",
+    "symbolIcon.packageForeground": "#9292D0",
+    "symbolIcon.referenceForeground": "#9292D0",
+    "symbolIcon.structForeground": "#9292D0",
+    "symbolIcon.typeParameterForeground": "#9292D0",
+    "debugTokenExpression.type": "#9292D0",
+    "terminalSymbolIcon.folderForeground": "#9292D0",
+    "terminalSymbolIcon.symbolicLinkFolderForeground": "#9292D0",
+    "symbolIcon.eventForeground": "#CB89D6",
+    "symbolIcon.keywordForeground": "#CB89D6",
+    "symbolIcon.operatorForeground": "#CB89D6",
+    "editor.foreground": "#C7C3CD",
+    "symbolIcon.fieldForeground": "#C7C3CD",
+    "symbolIcon.propertyForeground": "#C7C3CD",
+    "symbolIcon.textForeground": "#C7C3CD",
+    "symbolIcon.variableForeground": "#C7C3CD",
+    "debugTokenExpression.name": "#C7C3CD",
+    "symbolIcon.fileForeground": "#A78ACE",
+    "terminalSymbolIcon.symbolicLinkFileForeground": "#A78ACE",
+    "terminalSymbolIcon.fileForeground": "#A78ACE",
+    "symbolIcon.functionForeground": "#8BA5D5",
+    "symbolIcon.methodForeground": "#8BA5D5",
+    "terminalSymbolIcon.methodForeground": "#8BA5D5",
+    "terminalSymbolIcon.aliasForeground": "#8BA5D5",
+    "symbolIcon.snippetForeground": "#6AA76F",
+    "symbolIcon.stringForeground": "#6AA76F",
+    "debugTokenExpression.string": "#6AA76F",
     "terminal.background": "#08070D",
     "terminal.foreground": "#B8B3BE",
     "terminal.selectionBackground": "#916DA555",
@@ -793,7 +793,7 @@
         "punctuation.definition.comment"
       ],
       "settings": {
-        "foreground": "#817D89",
+        "foreground": "#827D8A",
         "fontStyle": "italic"
       }
     },
@@ -804,7 +804,7 @@
         "string.quoted.docstring"
       ],
       "settings": {
-        "foreground": "#817C8B",
+        "foreground": "#827D8C",
         "fontStyle": "italic"
       }
     },
@@ -814,7 +814,7 @@
         "keyword.operator.expression.of"
       ],
       "settings": {
-        "foreground": "#C981D4",
+        "foreground": "#CB89D6",
         "fontStyle": "italic"
       }
     },
@@ -850,7 +850,7 @@
         "meta.import"
       ],
       "settings": {
-        "foreground": "#A774AF"
+        "foreground": "#A979B0"
       }
     },
     {
@@ -860,7 +860,7 @@
         "entity.name.type.annotation"
       ],
       "settings": {
-        "foreground": "#9090CF",
+        "foreground": "#9292D0",
         "fontStyle": "italic"
       }
     },
@@ -881,7 +881,7 @@
         "storage.type.uintptr.go"
       ],
       "settings": {
-        "foreground": "#9090CF"
+        "foreground": "#9292D0"
       }
     },
     {
@@ -907,7 +907,7 @@
         "entity.name.interface"
       ],
       "settings": {
-        "foreground": "#9090CF",
+        "foreground": "#9292D0",
         "fontStyle": "bold"
       }
     },
@@ -920,7 +920,7 @@
         "variable.function"
       ],
       "settings": {
-        "foreground": "#8AA5D5"
+        "foreground": "#8BA5D5"
       }
     },
     {
@@ -931,7 +931,7 @@
         "meta.function.python entity.name.function"
       ],
       "settings": {
-        "foreground": "#8AA5D5",
+        "foreground": "#8BA5D5",
         "fontStyle": "bold"
       }
     },
@@ -946,7 +946,7 @@
         "storage.type.format.python"
       ],
       "settings": {
-        "foreground": "#C57BAA"
+        "foreground": "#C781AD"
       }
     },
     {
@@ -954,7 +954,7 @@
         "variable.language"
       ],
       "settings": {
-        "foreground": "#C57BAA",
+        "foreground": "#C781AD",
         "fontStyle": "italic"
       }
     },
@@ -967,7 +967,7 @@
         "storage.type.string.python"
       ],
       "settings": {
-        "foreground": "#6AAC70"
+        "foreground": "#6AA76F"
       }
     },
     {
@@ -983,7 +983,7 @@
         "string.regexp keyword.other"
       ],
       "settings": {
-        "foreground": "#C38D63"
+        "foreground": "#C58E64"
       }
     },
     {
@@ -995,7 +995,7 @@
         "support.constant"
       ],
       "settings": {
-        "foreground": "#C57BAA"
+        "foreground": "#C781AD"
       }
     },
     {
@@ -1011,7 +1011,7 @@
         "entity.name.tag.yaml"
       ],
       "settings": {
-        "foreground": "#C6C2CC"
+        "foreground": "#C7C3CD"
       }
     },
     {
@@ -1021,7 +1021,7 @@
         "entity.other.attribute-name.id.css"
       ],
       "settings": {
-        "foreground": "#C6C2CC"
+        "foreground": "#C7C3CD"
       }
     },
     {
@@ -1034,7 +1034,7 @@
         "punctuation.definition.tag"
       ],
       "settings": {
-        "foreground": "#817D89"
+        "foreground": "#827D8A"
       }
     },
     {
@@ -1053,7 +1053,7 @@
         "punctuation.decorator"
       ],
       "settings": {
-        "foreground": "#9090CF"
+        "foreground": "#9292D0"
       }
     },
     {
@@ -1062,7 +1062,7 @@
         "entity.name.section"
       ],
       "settings": {
-        "foreground": "#C981D4",
+        "foreground": "#CB89D6",
         "fontStyle": "bold"
       }
     },
@@ -1071,7 +1071,7 @@
         "markup.bold"
       ],
       "settings": {
-        "foreground": "#C6C2CC",
+        "foreground": "#C7C3CD",
         "fontStyle": "bold"
       }
     },
@@ -1080,7 +1080,7 @@
         "markup.italic"
       ],
       "settings": {
-        "foreground": "#B081C5",
+        "foreground": "#B387C5",
         "fontStyle": "italic"
       }
     },
@@ -1089,7 +1089,7 @@
         "markup.inline.raw"
       ],
       "settings": {
-        "foreground": "#8AA5D5"
+        "foreground": "#8BA5D5"
       }
     },
     {
@@ -1098,7 +1098,7 @@
         "string.other.link"
       ],
       "settings": {
-        "foreground": "#A584CE"
+        "foreground": "#A78ACE"
       }
     },
     {
@@ -1106,7 +1106,7 @@
         "markup.quote"
       ],
       "settings": {
-        "foreground": "#6AAC70",
+        "foreground": "#6AA76F",
         "fontStyle": "italic"
       }
     },
@@ -1159,7 +1159,7 @@
         "invalid.deprecated"
       ],
       "settings": {
-        "foreground": "#C57BAA",
+        "foreground": "#C781AD",
         "fontStyle": "strikethrough"
       }
     }

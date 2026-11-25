@@ -1,12 +1,14 @@
 import { expect, test } from 'bun:test';
 
 import {
+  apcaContrast,
   gamutRelativeRichness,
   hexToOklch,
   hkApcaContrast,
+  maximumSrgbChroma,
   oklchToHex,
 } from '../../scripts/colorScience.mjs';
-import { solveSyntaxPigments } from '../../scripts/syntaxSolver.mjs';
+import { GAMUT_MARGIN, solveSyntaxPigments } from '../../scripts/syntaxSolver.mjs';
 
 const hierarchy = [
   { tier: 'lead', pigments: ['syntax:control', 'syntax:function'], minimumStepOverNext: 4 },
@@ -64,14 +66,16 @@ const tierOf = (pigment: string) =>
     ? 'plain'
     : (hierarchy.find(({ pigments }) => pigments.includes(pigment))!.tier as keyof typeof contrast);
 
-test('solved syntax colors meet their H-K APCA contrast targets on dark and light canvases', () => {
+test('solved syntax colors meet their H-K APCA targets and plain text meets standard APCA', () => {
   for (const [canvas, appearance] of [
     ['#010004', 'dark'],
     ['#F6F4FD', 'light'],
   ] as const) {
     const colors = solve(canvas, appearance, 'richness', 0.88);
     for (const [pigment, color] of Object.entries(colors)) {
-      expect(Math.abs(hkApcaContrast(color, canvas) - contrast[tierOf(pigment)])).toBeLessThan(0.5);
+      const actual =
+        pigment === 'syntax:variable' ? apcaContrast(color, canvas) : hkApcaContrast(color, canvas);
+      expect(Math.abs(actual - contrast[tierOf(pigment)])).toBeLessThan(0.5);
     }
   }
 });
@@ -139,6 +143,63 @@ test('chroma bands derive lower-tier ceilings from the saturation target, not a 
   expect(dataChroma).toBeGreaterThan(0.8 * leadChroma);
   expect(dataChroma).toBeGreaterThan(0.14);
   expect(dataChroma).toBeLessThanOrEqual(0.8 * 0.18);
+});
+
+test('the chroma measure keeps quantized pigments within GAMUT_MARGIN even without maximumRichness', () => {
+  // High chroma on a rose hue hits the gamut margin; 8-bit quantization must not push rendered C past it.
+  const solved = solveSyntaxPigments({
+    appearance: 'dark',
+    canvas: '#1E1C29',
+    coloredPigments: new Set(['syntax:control', 'syntax:data']),
+    hierarchy: [
+      { tier: 'lead', pigments: ['syntax:control'], minimumStepOverNext: 3 },
+      { tier: 'support', pigments: ['syntax:data'], maximumChromaShareOfLead: 0.8 },
+    ],
+    hue: () => 0,
+    measure: 'chroma',
+    owner: 'Fixture',
+    plainPigment: 'syntax:variable',
+    targets: {
+      saturation: 0.28,
+      contrast: { lead: 55, support: 45, plain: 85 },
+      chroma: { 'syntax:variable': 0.01 },
+    },
+  });
+  const hex = oklchToHex({
+    L: solved['syntax:control']![0],
+    C: solved['syntax:control']![1],
+    h: 0,
+  });
+  const rendered = hexToOklch(hex);
+  expect(rendered.C).toBeLessThanOrEqual(GAMUT_MARGIN * maximumSrgbChroma(rendered.L, rendered.h));
+});
+
+test('the richness measure never lets 8-bit quantization exceed bandMaximum', () => {
+  const solved = solveSyntaxPigments({
+    appearance: 'dark',
+    bandMaximum: 0.9,
+    canvas: '#010004',
+    coloredPigments: new Set(['syntax:control', 'syntax:data']),
+    hierarchy: [
+      { tier: 'lead', pigments: ['syntax:control'], minimumStepOverNext: 3 },
+      { tier: 'support', pigments: ['syntax:data'], maximumChromaShareOfLead: 0.8 },
+    ],
+    hue: () => 0,
+    measure: 'richness',
+    owner: 'Fixture',
+    plainPigment: 'syntax:variable',
+    targets: {
+      saturation: 0.9,
+      contrast: { lead: 55, support: 45, plain: 85 },
+      chroma: { 'syntax:variable': 0.01 },
+    },
+  });
+  const hex = oklchToHex({
+    L: solved['syntax:control']![0],
+    C: solved['syntax:control']![1],
+    h: 0,
+  });
+  expect(gamutRelativeRichness(hex)).toBeLessThanOrEqual(0.9);
 });
 
 test('an unreachable contrast target fails with the pigment named', () => {

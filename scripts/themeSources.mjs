@@ -2,14 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  contrastRatio,
-  gamutRelativeRichness,
-  hexToOklch,
-  hkApcaContrast,
-  hueDistance,
-  maximumSrgbChroma,
-} from './colorScience.mjs';
+import { gamutRelativeRichness, hexToOklch, hkApcaContrast, hueDistance } from './colorScience.mjs';
 import {
   CANVAS_ROLE,
   loadThemeDefinitionContext,
@@ -21,11 +14,7 @@ import {
 import { auditThemePigmentPolicy, readThemePigmentPolicy } from './themePigmentPolicy.mjs';
 import { auditThemeSafety, readThemeSafetyContract } from './themeSafety.mjs';
 import { loadSourceModule } from './sourceModule.mjs';
-import {
-  effectiveGamutMargin,
-  SATURATION_MEASURES,
-  syntaxChromaCeilings,
-} from './syntaxSolver.mjs';
+import { evaluateSyntaxSaturationBand, syntaxChromaCeilings } from './syntaxSolver.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 
@@ -335,31 +324,15 @@ function validateThemeFamilyRelationships(sources, themes, definition) {
         );
       }
     }
-    const gamutMargin = effectiveGamutMargin(band.maximumRichness);
     for (const pigment of family.syntaxSaturation.pigments) {
-      const rendered = themeColor(theme, pigment);
-      const value = SATURATION_MEASURES[band.measure].of(rendered);
-      const oklch = hexToOklch(rendered);
-      const pigmentChroma = oklch.C;
-      const ceiling = chromaCeilings.get(pigment) ?? Number.POSITIVE_INFINITY;
-      // Richness scales with chroma at fixed lightness and hue, so value / chroma converts.
-      const ceilingInMeasure =
-        band.measure === 'chroma'
-          ? ceiling
-          : pigmentChroma > 0
-            ? (ceiling * value) / pigmentChroma
-            : band.maximum;
-      const gamutBoundInMeasure =
-        band.measure === 'chroma' && Number.isFinite(oklch.h)
-          ? gamutMargin * maximumSrgbChroma(oklch.L, oklch.h)
-          : Number.POSITIVE_INFINITY;
-      const effectiveMaximum = Math.min(band.maximum, ceilingInMeasure, gamutBoundInMeasure);
+      const { value, minimum, maximum } = evaluateSyntaxSaturationBand(
+        themeColor(theme, pigment),
+        band,
+        chromaCeilings.get(pigment)
+      );
       requireMetricRange(
         value,
-        {
-          minimum: (effectiveMaximum * band.minimum) / band.maximum,
-          maximum: effectiveMaximum,
-        },
+        { minimum, maximum },
         `Theme '${slug}' syntax pigment '${pigment}' ${band.measure}`
       );
     }
@@ -406,7 +379,9 @@ export function meanSemanticChroma(theme, semanticPigments) {
  */
 export function meanSemanticContrast(theme, semanticPigments) {
   const canvas = themeColor(theme, CANVAS_ROLE);
-  return mean(semanticPigments.map((pigment) => contrastRatio(themeColor(theme, pigment), canvas)));
+  return mean(
+    semanticPigments.map((pigment) => hkApcaContrast(themeColor(theme, pigment), canvas))
+  );
 }
 
 /** @param {number[]} values */
@@ -423,6 +398,8 @@ function requireMetricRange(value, range, owner) {
   const tolerance = 1e-9;
   if (
     !Number.isFinite(value) ||
+    !Number.isFinite(range.minimum) ||
+    Number.isNaN(range.maximum) ||
     value < range.minimum - tolerance ||
     value > range.maximum + tolerance
   ) {

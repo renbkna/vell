@@ -41,7 +41,7 @@ export function buildProductionFamilyPreview(repoRoot = defaultRepoRoot) {
       energy: classification,
       description:
         `${classification}; mean semantic chroma ${semanticChroma.toFixed(3)}, ` +
-        `mean semantic contrast ${semanticContrast.toFixed(2)}.`,
+        `mean semantic H-K APCA Lc ${semanticContrast.toFixed(1)}.`,
       palette: {
         canvas,
         sidebar: themeColor(theme, 'ui:surface.sidebar'),

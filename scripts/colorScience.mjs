@@ -6,7 +6,12 @@ import { opaqueHex, parseHexColor, toHexByte } from './colorUtils.mjs';
 export const ACHROMATIC_CHROMA = 0.000004;
 /** OKLCH chroma beyond this lies outside sRGB at every lightness and hue. */
 export const SRGB_MAXIMUM_CHROMA = 0.4;
+/** Polarity-agnostic APCA-W3 0.0.98G-4g contrast floor range (black-on-white max is 106.04). */
+export const APCA_FLOOR_RANGE = Object.freeze(/** @type {const} */ ([15, 106]));
+/** Upper bound of APCA-W3 0.0.98G-4g contrast (white-on-black max is 107.88). */
+export const APCA_MAXIMUM_LC = 108;
 const GAMUT_EPSILON = 1e-7;
+const GAMUT_BISECTION_ITERATIONS = 32;
 const DIAGNOSTIC_SIGNIFICANT_DIGITS = 9;
 /**
  * Small-field (code glyph) Helmholtz–Kohlrausch brightness scale calibrated
@@ -14,6 +19,31 @@ const DIAGNOSTIC_SIGNIFICANT_DIGITS = 9;
  * VAC, keeping deep saturated blues/violets from washing out under achromatic Y.
  */
 const HK_GLYPH_SCALE = 3.5;
+
+/**
+ * Ottosson OKLab forward matrices (single source of truth). Inverse matrices
+ * are derived to full IEEE-754 precision so sRGB gamut corners round-trip
+ * without drift.
+ * @typedef {readonly [readonly [number, number, number], readonly [number, number, number], readonly [number, number, number]]} Matrix3x3
+ */
+/** @type {Matrix3x3} */
+const OKLAB_LMS_FROM_RGB = Object.freeze(
+  /** @type {const} */ ([
+    Object.freeze(/** @type {const} */ ([0.4122214708, 0.5363325363, 0.0514459929])),
+    Object.freeze(/** @type {const} */ ([0.2119034982, 0.6806995451, 0.1073969566])),
+    Object.freeze(/** @type {const} */ ([0.0883024619, 0.2817188376, 0.6299787005])),
+  ])
+);
+/** @type {Matrix3x3} */
+const OKLAB_FROM_LMS_ROOT = Object.freeze(
+  /** @type {const} */ ([
+    Object.freeze(/** @type {const} */ ([0.2104542553, 0.793617785, -0.0040720468])),
+    Object.freeze(/** @type {const} */ ([1.9779984951, -2.428592205, 0.4505937099])),
+    Object.freeze(/** @type {const} */ ([0.0259040371, 0.7827717662, -0.808675766])),
+  ])
+);
+const RGB_FROM_OKLAB_LMS = invert3x3(OKLAB_LMS_FROM_RGB);
+const LMS_ROOT_FROM_OKLAB = invert3x3(OKLAB_FROM_LMS_ROOT);
 
 /**
  * @typedef {{ L: number; a: number; b: number }} Oklab
@@ -83,30 +113,28 @@ export function apcaContrast(text, background) {
 
 /**
  * Helmholtz–Kohlrausch-compensated APCA contrast for chromatic code on dark
- * backgrounds, using Fairchild & Pirrotta (1991) hue sensitivity (minimum near
- * OKLCH yellow ~100°, maximum near blue/indigo ~280°). Reduces identically to
+ * backgrounds, using Fairchild & Pirrotta (1991) hue sensitivity (minimum at
+ * OKLCH yellow 100°, maximum at blue/indigo 280°) anchored on the text color's
+ * actual APCA luminance rather than OKLab L^3. Reduces identically to
  * `apcaContrast` for achromatic text and dark-on-light polarity.
  * @param {string} text
  * @param {string} background
  */
 export function hkApcaContrast(text, background) {
-  const opaqueText = opaqueHex(text, background);
+  const opaqueText = opaqueHex(text);
   const opaqueBackground = opaqueHex(background);
-  const raw = apcaContrast(opaqueText, opaqueBackground);
+  const rawTextLuminance = apcaUnclampedLuminance(opaqueText);
+  const textY = apcaSoftClamp(rawTextLuminance);
+  const backgroundY = apcaLuminance(opaqueBackground);
+  const raw = apcaContrastFromLuminance(textY, backgroundY);
   const textOklch = hexToOklch(opaqueText);
-  const backgroundOklch = hexToOklch(opaqueBackground);
-  if (textOklch.C === 0 || !Number.isFinite(textOklch.h) || textOklch.L <= backgroundOklch.L) {
+  if (textOklch.C === 0 || !Number.isFinite(textOklch.h) || textY <= backgroundY) {
     return raw;
   }
+  const baseL = Math.cbrt(rawTextLuminance);
   const hueFactor = 0.085 + 0.116 * Math.abs(Math.sin(((textOklch.h - 100) * Math.PI) / 360));
-  const effectiveL = Math.min(
-    1,
-    textOklch.L + (1 - textOklch.L) * HK_GLYPH_SCALE * hueFactor * textOklch.C
-  );
-  const srgbGray = linearToSrgbChannel(effectiveL ** 3);
-  const textY = apcaLuminanceFromSrgb(srgbGray, srgbGray, srgbGray);
-  const backgroundY = apcaLuminance(opaqueBackground);
-  return Math.max(raw, apcaContrastFromLuminance(textY, backgroundY));
+  const effectiveL = Math.min(1, baseL + (1 - baseL) * HK_GLYPH_SCALE * hueFactor * textOklch.C);
+  return apcaContrastFromLuminance(apcaSoftClamp(effectiveL ** 3), backgroundY);
 }
 
 /** @param {number} textY @param {number} backgroundY */
@@ -121,31 +149,31 @@ function apcaContrastFromLuminance(textY, backgroundY) {
 
 /** APCA screen luminance with its soft black clamp. @param {string} color */
 function apcaLuminance(color) {
-  const { red, green, blue } = parseHexColor(color);
-  return apcaLuminanceFromSrgb(red / 255, green / 255, blue / 255);
+  return apcaSoftClamp(apcaUnclampedLuminance(color));
 }
 
-/** @param {number} r @param {number} g @param {number} b */
-function apcaLuminanceFromSrgb(r, g, b) {
-  const luminance = 0.2126729 * r ** 2.4 + 0.7151522 * g ** 2.4 + 0.072175 * b ** 2.4;
+/** Unclamped APCA-W3 0.0.98G-4g screen luminance. @param {string} color */
+function apcaUnclampedLuminance(color) {
+  const { red, green, blue } = parseHexColor(color);
+  return (
+    0.2126729 * (red / 255) ** 2.4 +
+    0.7151522 * (green / 255) ** 2.4 +
+    0.072175 * (blue / 255) ** 2.4
+  );
+}
+
+/** APCA soft black clamp. @param {number} luminance */
+function apcaSoftClamp(luminance) {
   return luminance < 0.022 ? luminance + (0.022 - luminance) ** 1.414 : luminance;
 }
 
 /** @param {string} color @returns {Oklab} */
 export function hexToOklab(color) {
-  const [red, green, blue] = hexToLinearRgb(color);
-  const long = 0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue;
-  const medium = 0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue;
-  const short = 0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue;
-  const longRoot = Math.cbrt(long);
-  const mediumRoot = Math.cbrt(medium);
-  const shortRoot = Math.cbrt(short);
-
-  return {
-    L: 0.2104542553 * longRoot + 0.793617785 * mediumRoot - 0.0040720468 * shortRoot,
-    a: 1.9779984951 * longRoot - 2.428592205 * mediumRoot + 0.4505937099 * shortRoot,
-    b: 0.0259040371 * longRoot + 0.7827717662 * mediumRoot - 0.808675766 * shortRoot,
-  };
+  const linear = hexToLinearRgb(color);
+  const [long, medium, short] = multiply3x3(OKLAB_LMS_FROM_RGB, linear);
+  const roots = /** @type {const} */ ([Math.cbrt(long), Math.cbrt(medium), Math.cbrt(short)]);
+  const [L, a, b] = multiply3x3(OKLAB_FROM_LMS_ROOT, roots);
+  return { L, a, b };
 }
 
 /** @param {string} color @returns {Oklch} */
@@ -217,27 +245,28 @@ export function hueInsideRange(hue, minimum, maximum) {
 }
 
 /**
- * The largest OKLCH chroma that stays inside sRGB at one lightness and hue.
+ * The largest OKLCH chroma whose continuous ray `[0, C]` stays strictly inside
+ * sRGB at one lightness and hue (star-shaped inner hull, so any fraction of it
+ * is guaranteed in-gamut even near the concave pure-blue corner).
  * @param {number} lightness @param {number} hue
  */
 export function maximumSrgbChroma(lightness, hue) {
   requireUnit(lightness, 'OKLCH lightness');
   requireFiniteRange(hue, 0, 360, 'OKLCH hue', true);
+  if (lightness === 0 || lightness === 1) return 0;
   let lower = 0;
   let upper = 0.5;
-  for (let index = 0; index < 26; index += 1) {
+  for (let index = 0; index < GAMUT_BISECTION_ITERATIONS; index += 1) {
     const middle = (lower + upper) / 2;
-    if (isOklchInSrgbGamut({ C: middle, L: lightness, h: hue })) lower = middle;
+    if (isOklchStrictlyInSrgbGamut({ C: middle, L: lightness, h: hue })) lower = middle;
     else upper = middle;
   }
   return lower;
 }
 
 /** @param {Oklch} color */
-function isOklchInSrgbGamut(color) {
-  return oklchToLinearRgb(color).every(
-    (channel) => channel >= -GAMUT_EPSILON && channel <= 1 + GAMUT_EPSILON
-  );
+function isOklchStrictlyInSrgbGamut(color) {
+  return oklchToLinearRgb(color).every((channel) => channel >= 0 && channel <= 1);
 }
 
 /** @param {Oklch} color @returns {[number, number, number]} */
@@ -253,17 +282,52 @@ function oklchToLinearRgb(color) {
   const radians = degreesToRadians(color.h);
   const a = color.C * Math.cos(radians);
   const b = color.C * Math.sin(radians);
-  const longRoot = color.L + 0.3963377774 * a + 0.2158037573 * b;
-  const mediumRoot = color.L - 0.1055613458 * a - 0.0638541728 * b;
-  const shortRoot = color.L - 0.0894841775 * a - 1.291485548 * b;
-  const long = longRoot ** 3;
-  const medium = mediumRoot ** 3;
-  const short = shortRoot ** 3;
+  const [longRoot, mediumRoot, shortRoot] = multiply3x3(LMS_ROOT_FROM_OKLAB, [color.L, a, b]);
+  return multiply3x3(RGB_FROM_OKLAB_LMS, [longRoot ** 3, mediumRoot ** 3, shortRoot ** 3]);
+}
+
+/**
+ * @param {Matrix3x3} matrix
+ * @param {readonly [number, number, number]} vector
+ * @returns {[number, number, number]}
+ */
+function multiply3x3(matrix, [x, y, z]) {
   return [
-    4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short,
-    -1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short,
-    -0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short,
+    matrix[0][0] * x + matrix[0][1] * y + matrix[0][2] * z,
+    matrix[1][0] * x + matrix[1][1] * y + matrix[1][2] * z,
+    matrix[2][0] * x + matrix[2][1] * y + matrix[2][2] * z,
   ];
+}
+
+/**
+ * Exact cofactor inverse of a 3×3 matrix.
+ * @param {Matrix3x3} matrix
+ * @returns {Matrix3x3}
+ */
+function invert3x3([[a, b, c], [d, e, f], [g, h, i]]) {
+  const c00 = e * i - f * h;
+  const c01 = -(d * i - f * g);
+  const c02 = d * h - e * g;
+  const c10 = -(b * i - c * h);
+  const c11 = a * i - c * g;
+  const c12 = -(a * h - b * g);
+  const c20 = b * f - c * e;
+  const c21 = -(a * f - c * d);
+  const c22 = a * e - b * d;
+  const determinant = a * c00 + b * c01 + c * c02;
+  return Object.freeze(
+    /** @type {const} */ ([
+      Object.freeze(
+        /** @type {const} */ ([c00 / determinant, c10 / determinant, c20 / determinant])
+      ),
+      Object.freeze(
+        /** @type {const} */ ([c01 / determinant, c11 / determinant, c21 / determinant])
+      ),
+      Object.freeze(
+        /** @type {const} */ ([c02 / determinant, c12 / determinant, c22 / determinant])
+      ),
+    ])
+  );
 }
 
 /** Linear sRGB channels of an opaque hex color. @param {string} color @returns {[number, number, number]} */

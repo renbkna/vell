@@ -2,6 +2,7 @@
 
 import path from 'node:path';
 
+import { APCA_FLOOR_RANGE } from './colorScience.mjs';
 import {
   isKnownThemeRole,
   loadThemeDefinitionContext,
@@ -87,8 +88,8 @@ export function loadVscodeProjection(definition = loadThemeDefinitionContext(rep
     if (metric !== 'wcag' && metric !== 'apca') {
       throw new Error(`VS Code contrast pair ${index} has unsupported metric '${metric}'.`);
     }
-    const [low, high] = metric === 'apca' ? [15, 106] : [1, 21];
-    if (pair.minimum < low || pair.minimum > high) {
+    const [low, high] = metric === 'apca' ? APCA_FLOOR_RANGE : [1, 21];
+    if (!Number.isFinite(pair.minimum) || pair.minimum < low || pair.minimum > high) {
       throw new Error(`VS Code contrast pair ${index} has an invalid minimum.`);
     }
     const pairKey = `${pair.foreground}\u0000${pair.background}\u0000${pair.backdrop ?? ''}`;

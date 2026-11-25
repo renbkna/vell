@@ -9,6 +9,7 @@ import {
   hexToOklab,
   hexToOklch,
   hkApcaContrast,
+  maximumSrgbChroma,
   oklchToHex,
   oklabDelta,
   quantizeDiagnosticNumber,
@@ -30,15 +31,28 @@ test('color science helpers expose stable policy-free observations', () => {
   expect(red.h).toBeCloseTo(29.2, 1);
   expect(oklchToHex(red)).toBe('#FF0000');
   expect(oklchToHex(hexToOklch('#A66CFF'))).toBe('#A66CFF');
-  // Gamut corners and achromatic colors round-trip directly with zero residual chroma.
+  // Every sRGB gamut corner and achromatic color round-trips without gamut drift.
+  for (const corner of [
+    '#000000',
+    '#FF0000',
+    '#00FF00',
+    '#0000FF',
+    '#FFFF00',
+    '#00FFFF',
+    '#FF00FF',
+    '#FFFFFF',
+  ]) {
+    expect(oklchToHex(hexToOklch(corner))).toBe(corner);
+  }
   const white = hexToOklch('#FFFFFF');
   expect(white.C).toBe(0);
   expect(white.h).toBeNaN();
-  expect(oklchToHex(white)).toBe('#FFFFFF');
   const black = hexToOklch('#000000');
   expect(black.C).toBe(0);
-  expect(oklchToHex(black)).toBe('#000000');
   expect(oklchToHex(hexToOklch('#808080'))).toBe('#808080');
+  expect(maximumSrgbChroma(0, 0)).toBe(0);
+  expect(maximumSrgbChroma(1, 0)).toBe(0);
+  expect(maximumSrgbChroma(0.001, 0)).toBeLessThan(maximumSrgbChroma(0.01, 0));
   expect(() => oklchToHex({ L: 0.5, C: 0, h: 400 })).toThrow('OKLCH hue');
   expect(() => oklchToHex({ L: 0.7, C: 0.5, h: 120 })).toThrow('outside the sRGB gamut');
   expect(oklabDelta(hexToOklab('#000000'), hexToOklab('#FFFFFF'))).toBeCloseTo(100, 5);
@@ -75,13 +89,20 @@ test('APCA contrast reproduces the APCA-W3 0.0.98G-4g reference values in both p
 test('H-K APCA reduces to APCA on achromatic and light-mode text, and boosts dark-mode blue/violet', () => {
   expect(hkApcaContrast('#AAAAAA', '#040408')).toBe(apcaContrast('#AAAAAA', '#040408'));
   expect(hkApcaContrast('#2A4896', '#F6F4FD')).toBe(apcaContrast('#2A4896', '#F6F4FD'));
-  // Saturated blue/violet on dark gets a stronger H-K brightness boost than yellow at equal L and C.
-  const blue = oklchToHex({ L: 0.65, C: 0.11, h: 270 });
-  const yellow = oklchToHex({ L: 0.65, C: 0.11, h: 100 });
-  const blueBoost = hkApcaContrast(blue, '#040408') - apcaContrast(blue, '#040408');
-  const yellowBoost = hkApcaContrast(yellow, '#040408') - apcaContrast(yellow, '#040408');
-  expect(blueBoost).toBeGreaterThan(4);
-  expect(blueBoost).toBeGreaterThan(yellowBoost * 1.8);
+  // Dark-on-light polarity in APCA luminance must reduce to APCA even when OKLab L is higher.
+  expect(hkApcaContrast('#2F1BF7', '#585858')).toBe(apcaContrast('#2F1BF7', '#585858'));
+  // Fairchild–Pirrotta hue sensitivity: minimum near yellow (100°), maximum near blue/indigo (280°).
+  const boostAt = (h: number) => {
+    const color = oklchToHex({ L: 0.65, C: 0.1, h });
+    return hkApcaContrast(color, '#040408') - apcaContrast(color, '#040408');
+  };
+  const yellowBoost = boostAt(100);
+  const greenBoost = boostAt(146);
+  const blueBoost = boostAt(280);
+  const magentaBoost = boostAt(340);
+  expect(greenBoost).toBeGreaterThan(yellowBoost);
+  expect(blueBoost).toBeGreaterThan(magentaBoost);
+  expect(blueBoost).toBeGreaterThan(yellowBoost * 2);
 });
 
 test('translucent observations require the owning backdrop', () => {
@@ -89,6 +110,12 @@ test('translucent observations require the owning backdrop', () => {
   expect(() => opaqueHex('#FFFFFF80')).toThrow('requires an explicit opaque background');
   expect(() => opaqueHex('#FFFFFF80', '#00000080')).toThrow("Backdrop '#00000080' must be opaque");
   expect(() => contrastRatio('#FFFFFF80', '#000000')).toThrow(
+    'requires an explicit opaque background'
+  );
+  expect(() => apcaContrast('#FFFFFF80', '#000000')).toThrow(
+    'requires an explicit opaque background'
+  );
+  expect(() => hkApcaContrast('#FFFFFF80', '#000000')).toThrow(
     'requires an explicit opaque background'
   );
   expect(() => colorMetrics('#FFFFFF80')).toThrow('requires an explicit opaque background');

@@ -43,12 +43,12 @@ Six expressions of one semantic system, not near-duplicate palettes:
 ## Palette
 
 - **Steps.** Abyss is the semantic base. Night, Nocturne and Abyss share one hue profile: Nocturne takes about 80% and Night about 60% of Abyss's saturation per syntax role, with editor depth and plain-text contrast stepping down alongside. Pastel and Dawn use related branch hue profiles.
-- **Solved, not authored.** A recipe sets Helmholtz–Kohlrausch-compensated APCA targets (`hkApcaContrast`, Fairchild–Pirrotta hue sensitivity for light-on-dark code; reduces to standard APCA-W3 for neutral ink and light themes) per syntax tier and for plain text, a saturation level and the chroma of its near-neutral pigments; `scripts/syntaxSolver.mjs` derives every syntax and bracket color against the canvas.
+- **Solved, not authored.** A recipe sets Helmholtz–Kohlrausch-compensated APCA targets (`hkApcaContrast`, Fairchild–Pirrotta hue sensitivity anchored on actual APCA luminance for light-on-dark code; reduces to standard APCA-W3 for achromatic text and light themes) per syntax tier and standard APCA-W3 for plain text, a saturation level and the chroma of its near-neutral pigments; `scripts/syntaxSolver.mjs` derives every syntax and bracket color against the canvas.
 - **Matte lightness.** In the near-black variants colored code sits at jewel-tone brightness while plain text stays bright: H-K compensation lets deep blues and violets keep their natural richness without washing toward white or clipping to neon.
 - **Saturation bands** (`syntaxSaturation`), as a share of the sRGB chroma available at each role's lightness and hue: Abyss 85–90%, Nocturne 66–74%, Night 48–56%, Dawn 75–80%. Pastel caps absolute chroma at 0.10 instead, because sRGB leaves green far more room than blue at pastel lightness; Indigo targets balanced chroma (`0.16–0.19`) with a matte richness ceiling (`maximumRichness: 0.84`) so narrow-gamut cool hues stop before neon clipping without throttling support tiers.
 - **Syntax ladder** (`syntaxHierarchy`, APCA against the canvas): control flow and functions lead; types, data, strings, literals and Markdown emphasis and links support; declaration and import keywords sit below; comments, documentation, punctuation and bracket pairs recede furthest. Symbolic operators and module/namespace path qualifiers use neutral secondary text (`ui:text.secondary`) so logic operators stay readable and import prefixes do not outshine concrete types; word operators (`typeof`, `new`, Python's `and`) belong to declarations.
 - **Weight & style.** Function and type definitions are bold where defined; calls and references keep normal weight in VS Code and Zed. Control-flow keywords (`if`, `match`, `return`, `for`) are italic so branches stand apart from upright declarations without adding hue clutter.
-- **Colorfulness ceilings.** A vivid color reads louder than its contrast suggests, so no support color exceeds 80% of the most colorful lead's chroma, and declarations 75%; the ceiling wins over the saturation band.
+- **Colorfulness ceilings.** A vivid color reads louder than its contrast suggests, so lower tiers cap colored pigments at a share of their tier reference chroma (support 80%, declarations 75% — of the most colorful lead on `richness` bands, or of the band reference on `chroma` bands so narrow-gamut leads do not throttle lower tiers); the ceiling wins over the saturation band.
 - **Diagnostics** (`diagnostics`): errors and warnings interrupt through saturation, using nearly all available chroma; the safety contract keeps them visible as marks.
 - **Hard floors.** Code uses APCA (plain text Lc 70, code colors 45, declaration keywords 40, comments and punctuation 30), because WCAG 2 overrates light text on dark backgrounds; UI text, state labels and label/surface pairs keep WCAG 2 minimums. Independent states never render the same color. Role alpha comes from the shared opacity contract.
 
@@ -108,7 +108,7 @@ bun run verify
 bun run package:vscode
 ```
 
-`color:audit` reports accessibility and brand-policy failures separately; `--diagnostics` adds, without scoring them, each role's APCA and WCAG contrast, OKLCH and richness, each contrast pair's ratio, and the OKLab and simulated color-vision distances between state colors.
+`color:audit` reports accessibility and brand-policy failures separately; `--diagnostics` adds, without scoring them, each role's APCA and WCAG contrast, OKLCH and richness, each contrast pair's contrast and metric, and the OKLab and simulated color-vision distances between state colors.
 
 CI packages the VS Code product and runs the shipped Island CLI on Linux, macOS and Windows; Linux also runs the full gate. The fish tests need `fish` on `PATH`.
 

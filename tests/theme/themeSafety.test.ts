@@ -138,9 +138,21 @@ describe('theme safety authority', () => {
     expect(report.contrastPairs.map(({ id }) => id)).toEqual(
       contract.contrastPairs.map(({ id }) => id)
     );
-    // Admitted themes clear every pair floor, so the report must show that.
+    // Admitted themes clear every pair floor, and each pair carries its metric.
     for (const [index, pair] of report.contrastPairs.entries()) {
+      expect(pair.metric).toBe(contract.contrastPairs[index]!.metric);
       expect(pair.contrast).toBeGreaterThanOrEqual(contract.contrastPairs[index]!.minimum);
     }
+    const quiet = contract.contrast.find(({ id }) => id === 'readable-quiet')!;
+    expect(quiet.roles).toEqual(
+      expect.arrayContaining([
+        'brackets:depth1',
+        'brackets:depth2',
+        'brackets:depth3',
+        'brackets:depth4',
+        'brackets:depth5',
+        'brackets:depth6',
+      ])
+    );
   });
 });

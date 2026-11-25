@@ -1,7 +1,12 @@
 // @ts-check
 
 import path from 'node:path';
-import { ACHROMATIC_CHROMA, oklchToHex, SRGB_MAXIMUM_CHROMA } from './colorScience.mjs';
+import {
+  ACHROMATIC_CHROMA,
+  APCA_MAXIMUM_LC,
+  oklchToHex,
+  SRGB_MAXIMUM_CHROMA,
+} from './colorScience.mjs';
 import { loadSourceModule } from './sourceModule.mjs';
 import {
   GAMUT_MARGIN,
@@ -72,8 +77,10 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
  * the strongest pigment of the next tier by `minimumStepOverNext` Lc points.
  * Only the last tier omits it. Readability floors live in the safety contract.
  * Lightness alone does not set prominence: a vivid color reads louder than its
- * contrast. `maximumChromaShareOfLead` caps every pigment of a lower tier at
- * that share of the most colorful lead pigment's OKLCH chroma.
+ * contrast. `maximumChromaShareOfLead` caps every colored pigment of a lower
+ * tier at that share of the tier reference chroma: the most colorful lead
+ * pigment's rendered OKLCH chroma on `richness` bands, or the band's chroma
+ * reference on `chroma` bands so narrow-gamut leads do not throttle lower tiers.
  * @typedef {{
  *   tier: string;
  *   pigments: string[];
@@ -263,9 +270,9 @@ function validateSyntaxTargets(targets, classification, sourceName, familyContra
     'syntax tiers and ink targets'
   );
   for (const [tier, target] of Object.entries(targets.contrast)) {
-    if (!(Number.isFinite(target) && target > 0 && target <= 108)) {
+    if (!(Number.isFinite(target) && target > 0 && target <= APCA_MAXIMUM_LC)) {
       throw new Error(
-        `${owner} contrast '${tier}' must be an APCA Lc within 0 (exclusive) and 108.`
+        `${owner} contrast '${tier}' must be an APCA Lc within 0 (exclusive) and ${APCA_MAXIMUM_LC}.`
       );
     }
   }
@@ -312,6 +319,7 @@ export function resolveThemeRecipe(recipe, sourceName, context) {
   );
   const solved = solveSyntaxPigments({
     appearance: classification.appearance,
+    bandMaximum: classification.syntaxSaturation.maximum,
     canvas: /** @type {string} */ (resolvedPigments[CANVAS_ROLE]),
     coloredPigments: new Set(family.syntaxSaturation.pigments),
     hierarchy: family.syntaxHierarchy,
@@ -617,7 +625,7 @@ function validateThemeFamilyContract(contract, requiredPigments) {
       'family hue profiles'
     );
     for (const [profile, hue] of Object.entries(hues)) {
-      if (hue !== null && (hue < 0 || hue >= 360)) {
+      if (hue !== null && (!Number.isFinite(hue) || hue < 0 || hue >= 360)) {
         throw new Error(`Theme family pigment '${pigment}' has an invalid '${profile}' hue.`);
       }
       if (hue === null && semanticPigments.includes(pigment)) {
@@ -646,7 +654,7 @@ function validateThemeFamilyContract(contract, requiredPigments) {
   for (const [index, slug] of energyLine.canvasLightnessOrder.slice(1).entries()) {
     const deeper = energyLine.variants[energyLine.canvasLightnessOrder[index]].syntaxSaturation;
     const lighter = energyLine.variants[slug].syntaxSaturation;
-    if (lighter.measure !== deeper.measure || lighter.maximum >= deeper.minimum) {
+    if (lighter.measure !== deeper.measure || !(lighter.maximum < deeper.minimum)) {
       throw new Error(
         `Theme family energy variant '${slug}' must have a lower saturation band, in the same measure, than the variant before it in canvas lightness order.`
       );
@@ -655,7 +663,11 @@ function validateThemeFamilyContract(contract, requiredPigments) {
 
   for (const [slug, branch] of Object.entries(branches)) {
     requireHueProfile(branch.hueProfile, hueProfiles, `Theme family branch '${slug}'`);
-    if (branch.maximumSemanticHueDistance < 0 || branch.maximumSemanticHueDistance > 180) {
+    if (
+      !Number.isFinite(branch.maximumSemanticHueDistance) ||
+      branch.maximumSemanticHueDistance < 0 ||
+      branch.maximumSemanticHueDistance > 180
+    ) {
       throw new Error(`Theme family branch '${slug}' has an invalid hue-distance limit.`);
     }
     requireSaturationBand(branch.syntaxSaturation, `Theme family branch '${slug}'`);
@@ -697,7 +709,14 @@ function validateOklchMap(values, requiredPigments, hueProfile, sourceName, fami
     );
   }
   for (const [pigment, [lightness, chroma]] of Object.entries(values)) {
-    if (lightness < 0 || lightness > 1 || chroma < 0 || chroma > 0.5) {
+    if (
+      !Number.isFinite(lightness) ||
+      !Number.isFinite(chroma) ||
+      lightness < 0 ||
+      lightness > 1 ||
+      chroma < 0 ||
+      chroma > 0.5
+    ) {
       throw new Error(`Theme recipe '${sourceName}' has invalid oklch value '${pigment}'.`);
     }
     if (hasUnownedChroma(familyContract, pigment, hueProfile, chroma)) {
@@ -736,13 +755,20 @@ function requireHueProfile(profile, hueProfiles, owner) {
 }
 
 /**
- * A range within 0 and `ceiling`.
+ * A positive-ceiling range within 0 and `ceiling`.
  * @param {NumericRange} range
  * @param {string} owner
  * @param {number} ceiling
  */
 function requireRange(range, owner, ceiling) {
-  if (range.minimum < 0 || range.maximum > ceiling || range.minimum > range.maximum) {
+  if (
+    !Number.isFinite(range.minimum) ||
+    !Number.isFinite(range.maximum) ||
+    range.minimum < 0 ||
+    range.maximum <= 0 ||
+    range.maximum > ceiling ||
+    range.minimum > range.maximum
+  ) {
     throw new Error(`${owner} is invalid.`);
   }
 }

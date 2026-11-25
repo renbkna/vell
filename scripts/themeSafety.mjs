@@ -3,6 +3,7 @@
 import path from 'node:path';
 
 import {
+  APCA_FLOOR_RANGE,
   apcaContrast,
   colorMetrics,
   compareColors,
@@ -34,9 +35,9 @@ import { loadSourceModule } from './sourceModule.mjs';
  */
 
 /** Valid floor range per metric: WCAG 2 ratio, APCA Lc, H-K APCA Lc. */
-const CONTRAST_METRIC_RANGES = /** @type {Record<string, [number, number]>} */ ({
-  apca: [15, 106],
-  'hk-apca': [15, 106],
+const CONTRAST_METRIC_RANGES = /** @type {Record<string, readonly [number, number]>} */ ({
+  apca: APCA_FLOOR_RANGE,
+  'hk-apca': APCA_FLOOR_RANGE,
   wcag: [3, 7],
 });
 
@@ -168,6 +169,10 @@ export function reportThemeColorDiagnostics(theme, themeSlug, contract) {
     [
       ...new Set([
         ...contract.contrast.flatMap((/** @type {SafetyContrast} */ entry) => entry.roles),
+        ...contract.contrastPairs.flatMap((/** @type {SafetyContrastPair} */ pair) => [
+          pair.foreground,
+          pair.background,
+        ]),
         ...contract.stateComparisons.flatMap(
           (/** @type {SafetyStateComparison} */ entry) => entry.roles
         ),
@@ -197,6 +202,7 @@ export function reportThemeColorDiagnostics(theme, themeSlug, contract) {
       return {
         contrast: quantizeDiagnosticNumber(pairContrast(theme, pair, background)),
         id: pair.id,
+        metric: pair.metric,
         roles: [pair.foreground, pair.background],
       };
     }),

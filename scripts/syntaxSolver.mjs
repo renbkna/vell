@@ -1,6 +1,7 @@
 // @ts-check
 
 import {
+  apcaContrast,
   gamutRelativeRichness,
   hexToOklch,
   hkApcaContrast,
@@ -11,18 +12,20 @@ import {
 
 /**
  * Syntax colors are derived, not authored. A recipe states an APCA contrast
- * target for each syntax tier and for plain text, a saturation level in its
- * band's measure, and the chroma of its neutral pigments. The solver finds the
- * OKLCH lightness that meets each target against the editor canvas. Colored
- * pigments take their chroma from the saturation model, capped by their tier's
- * colorfulness ceiling, which is measured on the rendered lead colors so 8-bit
- * encoding cannot push a pigment over it.
+ * target for each syntax tier (H-K compensated) and for plain text (standard
+ * APCA-W3), a saturation level in its band's measure, and the chroma of its
+ * neutral pigments. The solver finds the OKLCH lightness that meets each target
+ * against the editor canvas. Colored pigments take their chroma from the
+ * saturation model, capped by their tier's colorfulness ceiling and gamut
+ * margin, checked on the rendered 8-bit hex so encoding cannot push a pigment
+ * over its ceiling.
  *
  * @typedef {{
  *   saturation: number;
  *   contrast: Record<string, number>;
  *   chroma: Record<string, number>;
  * }} SyntaxTargets
+ * @typedef {import('./themeDefinition.mjs').SaturationBand} SaturationBand
  * @typedef {import('./themeDefinition.mjs').SyntaxHierarchyTier} SyntaxHierarchyTier
  * @typedef {'chroma' | 'richness'} SaturationMeasure
  * @typedef {import('./themeDefinition.mjs').ThemeAppearance} ThemeAppearance
@@ -70,6 +73,37 @@ export function effectiveGamutMargin(maximumRichness) {
 }
 
 /**
+ * Evaluates one rendered colored syntax pigment against its saturation band and
+ * optional tier chroma ceiling, returning its measured value and effective
+ * `[minimum, maximum]` bounds in the band's measure.
+ * @param {string} renderedHex
+ * @param {SaturationBand} band
+ * @param {number} [ceiling] rendered-chroma ceiling for capped tiers
+ */
+export function evaluateSyntaxSaturationBand(
+  renderedHex,
+  band,
+  ceiling = Number.POSITIVE_INFINITY
+) {
+  const value = SATURATION_MEASURES[band.measure].of(renderedHex);
+  const oklch = hexToOklch(renderedHex);
+  // Richness scales with chroma at fixed lightness and hue, so value / chroma converts.
+  const ceilingInMeasure =
+    band.measure === 'chroma' ? ceiling : oklch.C > 0 ? (ceiling * value) / oklch.C : band.maximum;
+  const gamutMargin = effectiveGamutMargin(band.maximumRichness);
+  const gamutBoundInMeasure =
+    band.measure === 'chroma' && Number.isFinite(oklch.h)
+      ? gamutMargin * maximumSrgbChroma(oklch.L, oklch.h)
+      : Number.POSITIVE_INFINITY;
+  const maximum = Math.min(band.maximum, ceilingInMeasure, gamutBoundInMeasure);
+  return {
+    maximum,
+    minimum: (maximum * band.minimum) / band.maximum,
+    value,
+  };
+}
+
+/**
  * @param {{
  *   canvas: string;
  *   appearance: ThemeAppearance;
@@ -79,6 +113,7 @@ export function effectiveGamutMargin(maximumRichness) {
  *   plainPigment: string;
  *   coloredPigments: ReadonlySet<string>;
  *   measure: SaturationMeasure;
+ *   bandMaximum?: number;
  *   maximumRichness?: number;
  *   owner: string;
  * }} input
@@ -87,20 +122,41 @@ export function effectiveGamutMargin(maximumRichness) {
 export function solveSyntaxPigments(input) {
   const { canvas, appearance, targets, hierarchy, plainPigment, coloredPigments, owner } = input;
   const canvasLightness = hexToOklch(canvas).L;
-
   const margin = effectiveGamutMargin(input.maximumRichness);
+  // Allow 8-bit quantization up to the band's upper bound without ever clamping
+  // an out-of-band recipe target down to pass family validation.
+  const saturationUpperBound = Math.max(
+    targets.saturation,
+    input.bandMaximum ?? targets.saturation
+  );
 
   /**
    * @param {string} pigment
    * @param {number} target
-   * @param {number} ceiling Rendered-chroma ceiling; infinite when the tier has none.
+   * @param {{
+   *   targetCap?: number;
+   *   ceiling?: number;
+   *   measureContrast?: (text: string, background: string) => number;
+   * }} [options]
    * @returns {[number, number]}
    */
-  const solve = (pigment, target, ceiling) => {
+  const solve = (pigment, target, options = {}) => {
+    const {
+      targetCap = Number.POSITIVE_INFINITY,
+      ceiling = Number.POSITIVE_INFINITY,
+      measureContrast = hkApcaContrast,
+    } = options;
     const hue = input.hue(pigment);
     const model = chromaModel(pigment, input);
-    const checkRichness = input.maximumRichness !== undefined && coloredPigments.has(pigment);
-    let cap = ceiling;
+    const isColored = coloredPigments.has(pigment);
+    const chromaCeiling =
+      isColored && input.measure === 'chroma' ? Math.min(ceiling, saturationUpperBound) : ceiling;
+    const richnessCeiling = isColored
+      ? input.measure === 'richness'
+        ? Math.min(margin, saturationUpperBound)
+        : margin
+      : Number.POSITIVE_INFINITY;
+    let cap = Math.min(targetCap, chromaCeiling);
     for (let retry = 0; retry <= CEILING_RETRIES; retry += 1) {
       /** @param {number} lightness */
       const chromaAt = (lightness) => Math.min(model(lightness), cap);
@@ -110,6 +166,7 @@ export function solveSyntaxPigments(input) {
         canvasLightness,
         chromaAt,
         hue: hue ?? 0,
+        measureContrast,
         owner,
         pigment,
         target,
@@ -117,8 +174,9 @@ export function solveSyntaxPigments(input) {
       const chroma = chromaAt(lightness);
       const renderedHex = oklchToHex({ C: chroma, L: lightness, h: hue ?? 0 });
       const rendered = hexToOklch(renderedHex);
-      const richnessOk = !checkRichness || gamutRelativeRichness(renderedHex) <= margin;
-      if (rendered.C <= ceiling && richnessOk) return [lightness, chroma];
+      const richnessOk =
+        !Number.isFinite(richnessCeiling) || gamutRelativeRichness(renderedHex) <= richnessCeiling;
+      if (rendered.C <= chromaCeiling && richnessOk) return [lightness, chroma];
       cap = Math.min(cap, chroma) * CEILING_RETRY_FACTOR;
     }
     throw new Error(`${owner} syntax pigment '${pigment}' cannot render under its chroma ceiling.`);
@@ -129,23 +187,30 @@ export function solveSyntaxPigments(input) {
   const [lead, ...lowerTiers] = hierarchy;
   if (!lead) throw new Error(`${owner} syntax hierarchy has no lead tier.`);
   for (const pigment of lead.pigments) {
-    solved[pigment] = solve(pigment, tierTarget(targets, lead.tier, owner), Infinity);
+    solved[pigment] = solve(pigment, tierTarget(targets, lead.tier, owner));
   }
-  const ceilings = syntaxChromaCeilings(
+  const targetCeilings = syntaxChromaCeilings(
     hierarchy,
     (pigment) => renderedChroma(pigment, solved, input),
     input.measure === 'chroma' ? targets.saturation : undefined
   );
+  const contractCeilings = syntaxChromaCeilings(
+    hierarchy,
+    (pigment) => renderedChroma(pigment, solved, input),
+    input.measure === 'chroma' ? saturationUpperBound : undefined
+  );
   for (const { tier, pigments } of lowerTiers) {
     for (const pigment of pigments) {
-      solved[pigment] = solve(
-        pigment,
-        tierTarget(targets, tier, owner),
-        coloredPigments.has(pigment) ? (ceilings.get(pigment) ?? Infinity) : Infinity
-      );
+      const colored = coloredPigments.has(pigment);
+      solved[pigment] = solve(pigment, tierTarget(targets, tier, owner), {
+        ceiling: colored ? (contractCeilings.get(pigment) ?? Number.POSITIVE_INFINITY) : Infinity,
+        targetCap: colored ? (targetCeilings.get(pigment) ?? Number.POSITIVE_INFINITY) : Infinity,
+      });
     }
   }
-  solved[plainPigment] = solve(plainPigment, tierTarget(targets, PLAIN_TARGET, owner), Infinity);
+  solved[plainPigment] = solve(plainPigment, tierTarget(targets, PLAIN_TARGET, owner), {
+    measureContrast: apcaContrast,
+  });
   return solved;
 }
 
@@ -214,6 +279,7 @@ function chromaModel(pigment, { hue: hueOf, targets, coloredPigments, measure, m
  *   canvasLightness: number;
  *   chromaAt: (lightness: number) => number;
  *   hue: number;
+ *   measureContrast: (text: string, background: string) => number;
  *   owner: string;
  *   pigment: string;
  *   target: number;
@@ -225,13 +291,14 @@ function solveLightness({
   canvasLightness,
   chromaAt,
   hue,
+  measureContrast,
   owner,
   pigment,
   target,
 }) {
   /** @param {number} lightness */
   const contrast = (lightness) =>
-    Math.abs(hkApcaContrast(oklchToHex({ C: chromaAt(lightness), L: lightness, h: hue }), canvas));
+    measureContrast(oklchToHex({ C: chromaAt(lightness), L: lightness, h: hue }), canvas);
   let near = canvasLightness;
   let far = appearance === 'dark' ? 1 : 0;
   if (contrast(far) < target) {
