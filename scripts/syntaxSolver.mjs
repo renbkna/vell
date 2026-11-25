@@ -59,8 +59,6 @@ const CEILING_RETRY_FACTOR = 0.995;
 const CEILING_RETRIES = 200;
 /** The contrast target key for plain text, beside the hierarchy tier names. */
 export const PLAIN_TARGET = 'plain';
-/** The contrast target key for bright neutral secondary ink on minimalist branches. */
-export const SECONDARY_INK_TARGET = 'secondaryInk';
 
 /**
  * Effective sRGB gamut share for colored syntax pigments: a band's optional
@@ -79,7 +77,6 @@ export function effectiveGamutMargin(maximumRichness) {
  *   targets: SyntaxTargets;
  *   hierarchy: readonly SyntaxHierarchyTier[];
  *   plainPigment: string;
- *   secondaryInkPigments?: ReadonlySet<string>;
  *   coloredPigments: ReadonlySet<string>;
  *   measure: SaturationMeasure;
  *   maximumRichness?: number;
@@ -88,16 +85,7 @@ export function effectiveGamutMargin(maximumRichness) {
  * @returns {Record<string, [number, number]>}
  */
 export function solveSyntaxPigments(input) {
-  const {
-    canvas,
-    appearance,
-    targets,
-    hierarchy,
-    plainPigment,
-    secondaryInkPigments = new Set(),
-    coloredPigments,
-    owner,
-  } = input;
+  const { canvas, appearance, targets, hierarchy, plainPigment, coloredPigments, owner } = input;
   const canvasLightness = hexToOklch(canvas).L;
 
   const margin = effectiveGamutMargin(input.maximumRichness);
@@ -150,16 +138,12 @@ export function solveSyntaxPigments(input) {
   );
   for (const { tier, pigments } of lowerTiers) {
     for (const pigment of pigments) {
-      if (secondaryInkPigments.has(pigment)) continue;
       solved[pigment] = solve(
         pigment,
         tierTarget(targets, tier, owner),
         coloredPigments.has(pigment) ? (ceilings.get(pigment) ?? Infinity) : Infinity
       );
     }
-  }
-  for (const pigment of secondaryInkPigments) {
-    solved[pigment] = solve(pigment, tierTarget(targets, SECONDARY_INK_TARGET, owner), Infinity);
   }
   solved[plainPigment] = solve(plainPigment, tierTarget(targets, PLAIN_TARGET, owner), Infinity);
   return solved;

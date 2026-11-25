@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test';
 
 import {
-  apcaContrast,
   gamutRelativeRichness,
   hexToOklch,
   hkApcaContrast,
@@ -140,33 +139,6 @@ test('chroma bands derive lower-tier ceilings from the saturation target, not a 
   expect(dataChroma).toBeGreaterThan(0.8 * leadChroma);
   expect(dataChroma).toBeGreaterThan(0.14);
   expect(dataChroma).toBeLessThanOrEqual(0.8 * 0.18);
-});
-
-test('secondaryInkPigments solve as bright neutral ink outside the chromatic tier target', () => {
-  const solved = solveSyntaxPigments({
-    appearance: 'dark',
-    canvas: '#040408',
-    coloredPigments: new Set(['syntax:control', 'syntax:function', 'syntax:string']),
-    hierarchy,
-    hue: (pigment) => hues[pigment] ?? null,
-    maximumRichness: 0.84,
-    measure: 'chroma',
-    owner: 'Fixture',
-    plainPigment: 'syntax:variable',
-    secondaryInkPigments: new Set(['syntax:data']),
-    targets: {
-      saturation: 0.185,
-      contrast: { lead: 49, support: 45.5, quiet: 31, plain: 90, secondaryInk: 62 },
-      chroma: { 'syntax:comment': 0.014, 'syntax:data': 0.011, 'syntax:variable': 0.008 },
-    },
-  });
-  const dataHex = oklchToHex({
-    L: solved['syntax:data']![0],
-    C: solved['syntax:data']![1],
-    h: hues['syntax:data']!,
-  });
-  expect(hexToOklch(dataHex).C).toBeLessThan(0.02);
-  expect(Math.abs(apcaContrast(dataHex, '#040408') - 62)).toBeLessThan(1);
 });
 
 test('an unreachable contrast target fails with the pigment named', () => {
