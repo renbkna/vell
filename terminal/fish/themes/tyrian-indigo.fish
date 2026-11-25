@@ -5,7 +5,7 @@ set -g fish_color_quote 389AC4
 set -g fish_color_redirection 56A3E8
 set -g fish_color_end 9A76D5
 set -g fish_color_error FB8B93 --bold
-set -g fish_color_param B3B4BB
+set -g fish_color_param BABBC2
 set -g fish_color_valid_path 3C9D6C --underline
 set -g fish_color_option D69A5A
 set -g fish_color_comment 75757E

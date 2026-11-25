@@ -254,7 +254,7 @@ const themeFamilyContract = {
       core: 284.076356,
       pastel: 285.419557,
       dawn: 282.281212,
-      indigo: 275,
+      indigo: 238,
     },
     'syntax:variable': {
       core: 305.798859,
