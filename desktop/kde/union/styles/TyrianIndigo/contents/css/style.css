@@ -6,11 +6,11 @@
  */
 
 :root {
-  --tyrian-background: #07070b;
+  --tyrian-background: #040408;
   --tyrian-foreground: #cbcbd3;
-  --tyrian-surface-low: #060609;
-  --tyrian-surface: #181820;
-  --tyrian-surface-high: #181820;
+  --tyrian-surface-low: #030306;
+  --tyrian-surface: #17171f;
+  --tyrian-surface-high: #17171f;
   --tyrian-border: #22222e;
   --tyrian-muted: #797982;
   --tyrian-accent: #7d74c1;
@@ -23,7 +23,7 @@
   --tyrian-neutral-bg: #eda32924;
   --tyrian-negative-bg: #fb8b9324;
   --tyrian-disabled-fg: #797982;
-  --tyrian-disabled-bg: #060609;
+  --tyrian-disabled-bg: #030306;
   --tyrian-window-bg: var(--tyrian-background);
   --tyrian-panel-bg: var(--tyrian-surface-low);
   --tyrian-panel-raised-bg: var(--tyrian-surface);

@@ -159,7 +159,7 @@ vimcmd_symbol = "[❮](fg:accent)"
 disabled = false
 
 [palettes.tyrian_indigo]
-surface = "#181820"
+surface = "#17171F"
 border = "#22222E"
 text = "#CBCBD3"
 muted = "#80808B"

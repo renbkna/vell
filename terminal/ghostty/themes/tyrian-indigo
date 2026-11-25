@@ -14,12 +14,12 @@ palette = 12=#7DBAF4
 palette = 13=#BC96EC
 palette = 14=#72C3DA
 palette = 15=#E5E6EB
-background = #07070B
+background = #040408
 foreground = #CBCBD3
 cursor-color = #9F88E3
-cursor-text = #07070B
-selection-background = #2E2B48
+cursor-text = #040408
+selection-background = #2C2946
 selection-foreground = #CBCBD3
 split-divider-color = #22222E
-window-titlebar-background = #07070B
+window-titlebar-background = #040408
 window-titlebar-foreground = #CBCBD3

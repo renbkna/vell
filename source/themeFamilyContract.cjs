@@ -184,7 +184,7 @@ const themeFamilyContract = {
       core: 321.894799,
       pastel: 311.966544,
       dawn: 320.320705,
-      indigo: 308,
+      indigo: 312,
     },
     'syntax:data': {
       core: 342,
@@ -196,7 +196,7 @@ const themeFamilyContract = {
       core: 321.894799,
       pastel: 311.966544,
       dawn: 320.320705,
-      indigo: 292,
+      indigo: 308,
     },
     'syntax:documentation': {
       core: 300.41481,
@@ -214,19 +214,19 @@ const themeFamilyContract = {
       core: 303.755862,
       pastel: 302.118963,
       dawn: 307.563456,
-      indigo: 218,
+      indigo: 210,
     },
     'syntax:function': {
       core: 262.31849,
       pastel: 262.202658,
       dawn: 258.609429,
-      indigo: 248,
+      indigo: 260,
     },
     'syntax:literal': {
       core: 58,
       pastel: 60,
       dawn: 56,
-      indigo: 354,
+      indigo: 356,
     },
     'syntax:punctuation': {
       core: 301.725534,
@@ -238,13 +238,13 @@ const themeFamilyContract = {
       core: 146.106106,
       pastel: 147.478834,
       dawn: 145.766092,
-      indigo: 176,
+      indigo: 174,
     },
     'syntax:type': {
       core: 284.076356,
       pastel: 285.419557,
       dawn: 282.281212,
-      indigo: 274,
+      indigo: 238,
     },
     'syntax:variable': {
       core: 305.798859,
