@@ -141,6 +141,7 @@ const themeFamilyContract = {
           'syntax:literal',
           'syntax:file',
           'syntax:emphasis',
+          'syntax:declaration',
         ],
       },
     },
@@ -205,7 +206,7 @@ const themeFamilyContract = {
       core: 321.894799,
       pastel: 311.966544,
       dawn: 320.320705,
-      indigo: 284,
+      indigo: 298,
     },
     'syntax:documentation': {
       core: 300.41481,

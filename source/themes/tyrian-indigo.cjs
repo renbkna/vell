@@ -15,7 +15,6 @@ const recipe = {
       'syntax:variable': 0.008,
       'syntax:type': 0.011,
       'syntax:data': 0.011,
-      'syntax:declaration': 0.014,
       'syntax:comment': 0.014,
       'syntax:documentation': 0.014,
       'syntax:punctuation': 0.014,

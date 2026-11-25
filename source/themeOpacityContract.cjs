@@ -4,7 +4,7 @@ const themeOpacityContract = {
     'ui:search.match.active': '70',
     'ui:search.match.passive': '3D',
     'ui:editor.highlight': '1F',
-    'ui:editor.hintBackground': '20',
+    'ui:editor.hintBackground': '60',
     'ui:editor.activeLine': '14',
     'ui:selection.primary': '5C',
     'ui:editor.reference.read': '1A',
@@ -54,7 +54,7 @@ const themeOpacityContract = {
     light: {
       'terminal:selection': '45',
       'ui:border.tab': '00',
-      'ui:editor.hintBackground': '18',
+      'ui:editor.hintBackground': '50',
       'ui:search.match.active': '4F',
       'ui:search.match.passive': '34',
       'ui:selection.primary': '45',

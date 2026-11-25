@@ -54,7 +54,7 @@ const themeColorBindings = {
     'ui:editor.bracket.matchBackground': 'ui:accent.primary',
     'ui:editor.bracket.matchBorder': 'ui:accent.glow',
     'ui:editor.highlight': 'ui:accent.primary',
-    'ui:editor.hintBackground': 'ui:status.success',
+    'ui:editor.hintBackground': 'ui:surface.hover',
     'ui:editor.predictive.background': 'ui:surface.hover',
     'ui:editor.reference.read': 'ui:accent.primary',
     'ui:editor.reference.write': 'ui:accent.primary',

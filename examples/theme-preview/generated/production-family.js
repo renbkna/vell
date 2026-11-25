@@ -149,7 +149,7 @@ window.TYRIAN_PRODUCTION_FAMILY = Object.freeze([
       "accent": "#4F6ADB",
       "glow": "#6C89EF",
       "control": "#9F71ED",
-      "declaration": "#8A8A93",
+      "declaration": "#8B6CC8",
       "function": "#5C8FEE",
       "type": "#B2B4BB",
       "data": "#B3B4BB",

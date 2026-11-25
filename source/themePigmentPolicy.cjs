@@ -7,7 +7,6 @@ const themePigmentPolicy = {
       maximum: 205,
       allowedRoles: [
         'ui:editor.hint',
-        'ui:editor.hintBackground',
         'ui:status.success',
         'ui:status.successBackground',
         'syntax:string',
