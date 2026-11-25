@@ -5,7 +5,6 @@ const recipe = {
     saturation: 0.185,
     contrast: {
       plain: 90,
-      secondaryInk: 66,
       lead: 49,
       support: 45.5,
       structure: 40.5,
@@ -13,8 +12,6 @@ const recipe = {
     },
     chroma: {
       'syntax:variable': 0.008,
-      'syntax:type': 0.032,
-      'syntax:data': 0.011,
       'syntax:comment': 0.014,
       'syntax:documentation': 0.014,
       'syntax:punctuation': 0.014,

@@ -127,22 +127,12 @@ const themeFamilyContract = {
     'tyrian-indigo': {
       hueProfile: 'indigo',
       kind: 'cool-shift',
-      maximumSemanticHueDistance: 160,
-      secondaryInkPigments: ['syntax:type', 'syntax:data'],
+      maximumSemanticHueDistance: 60,
       syntaxSaturation: {
         measure: 'chroma',
         minimum: 0.16,
         maximum: 0.19,
         maximumRichness: 0.84,
-        pigments: [
-          'syntax:control',
-          'syntax:function',
-          'syntax:string',
-          'syntax:literal',
-          'syntax:file',
-          'syntax:emphasis',
-          'syntax:declaration',
-        ],
       },
     },
   },
@@ -200,7 +190,7 @@ const themeFamilyContract = {
       core: 342,
       pastel: 342,
       dawn: 342,
-      indigo: 284,
+      indigo: 328,
     },
     'syntax:declaration': {
       core: 321.894799,
@@ -224,7 +214,7 @@ const themeFamilyContract = {
       core: 303.755862,
       pastel: 302.118963,
       dawn: 307.563456,
-      indigo: 216,
+      indigo: 212,
     },
     'syntax:function': {
       core: 262.31849,
@@ -236,7 +226,7 @@ const themeFamilyContract = {
       core: 58,
       pastel: 60,
       dawn: 56,
-      indigo: 206,
+      indigo: 78,
     },
     'syntax:punctuation': {
       core: 301.725534,
@@ -248,13 +238,13 @@ const themeFamilyContract = {
       core: 146.106106,
       pastel: 147.478834,
       dawn: 145.766092,
-      indigo: 230,
+      indigo: 170,
     },
     'syntax:type': {
       core: 284.076356,
       pastel: 285.419557,
       dawn: 282.281212,
-      indigo: 238,
+      indigo: 230,
     },
     'syntax:variable': {
       core: 305.798859,
