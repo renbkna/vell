@@ -93,7 +93,10 @@ test('VS Code status and validation foregrounds bind to primary text', () => {
 
 test('all editor projections share the current semantic bindings', () => {
   const family = buildZedThemeFamily() as {
-    themes: Array<{ name: string; style: { syntax: Record<string, { color: string }> } }>;
+    themes: Array<{
+      name: string;
+      style: { syntax: Record<string, { color: string; font_style?: string }> };
+    }>;
   };
   const current = family.themes.find(({ name }) => name === 'Tyrian Nocturne')!;
   const light = family.themes.find(({ name }) => name === 'Tyrian Dawn')!;
@@ -125,7 +128,12 @@ test('all editor projections share the current semantic bindings', () => {
     expect(zed.style.syntax.operator.color).toBe(secondary);
     expect(grammarColor(vscode, 'keyword.operator')).toBe(secondary);
     expect(zed.style.syntax['keyword.control']!.color).toBe(control);
+    expect(zed.style.syntax['keyword.control']!.font_style).toBe('italic');
     expect(grammarColor(vscode, 'keyword.control')).toBe(control);
+    expect(
+      vscode.tokenColors.find((token) => token.scope.includes('keyword.control'))!.settings
+        .fontStyle
+    ).toBe('italic');
     expect(zed.style.syntax.keyword.color).toBe(declaration);
     for (const scope of ['keyword', 'keyword.control.import', 'keyword.operator.expression']) {
       expect(grammarColor(vscode, scope)).toBe(declaration);

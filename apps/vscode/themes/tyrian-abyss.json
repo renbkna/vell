@@ -814,7 +814,8 @@
         "keyword.operator.expression.of"
       ],
       "settings": {
-        "foreground": "#DC4BF3"
+        "foreground": "#DC4BF3",
+        "fontStyle": "italic"
       }
     },
     {

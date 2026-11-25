@@ -286,7 +286,7 @@ function buildSyntax(theme) {
     hint: ui('text.hint', { italic: true }),
     'invalid.deprecated': syntax('data'),
     keyword: syntax('declaration'),
-    'keyword.control': syntax('control'),
+    'keyword.control': syntax('control', { italic: true }),
     label: syntax('type'),
     link_text: syntax('file'),
     link_uri: syntax('file'),

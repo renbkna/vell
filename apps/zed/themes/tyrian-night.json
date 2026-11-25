@@ -204,7 +204,8 @@
             "color": "#A774AF"
           },
           "keyword.control": {
-            "color": "#C981D4"
+            "color": "#C981D4",
+            "font_style": "italic"
           },
           "label": {
             "color": "#9090CF"
@@ -634,7 +635,8 @@
             "color": "#AE65B9"
           },
           "keyword.control": {
-            "color": "#D36CE3"
+            "color": "#D36CE3",
+            "font_style": "italic"
           },
           "label": {
             "color": "#8C88E1"
@@ -1064,7 +1066,8 @@
             "color": "#B69BC8"
           },
           "keyword.control": {
-            "color": "#D7B0F0"
+            "color": "#D7B0F0",
+            "font_style": "italic"
           },
           "label": {
             "color": "#B4B3EA"
@@ -1494,7 +1497,8 @@
             "color": "#B451C5"
           },
           "keyword.control": {
-            "color": "#DC4BF3"
+            "color": "#DC4BF3",
+            "font_style": "italic"
           },
           "label": {
             "color": "#887FF2"
@@ -1924,7 +1928,8 @@
             "color": "#8B6CC8"
           },
           "keyword.control": {
-            "color": "#9F71ED"
+            "color": "#9F71ED",
+            "font_style": "italic"
           },
           "label": {
             "color": "#A8BECC"
@@ -2354,7 +2359,8 @@
             "color": "#A76BB5"
           },
           "keyword.control": {
-            "color": "#7E2A8F"
+            "color": "#7E2A8F",
+            "font_style": "italic"
           },
           "label": {
             "color": "#605DB5"

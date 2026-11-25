@@ -851,6 +851,7 @@ const vscodeColors = {
     {
       scope: ['keyword.control', 'keyword.operator.expression.of'],
       role: 'syntax:control',
+      fontStyle: 'italic',
     },
     {
       scope: [
