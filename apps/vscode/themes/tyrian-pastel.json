@@ -97,6 +97,9 @@
     "selfTypeKeyword": {
       "foreground": "#B9B8EF"
     },
+    "namespace": {
+      "foreground": "#BDB3C6"
+    },
     "*.mutable": {
       "underline": true
     },
@@ -863,7 +866,6 @@
     {
       "scope": [
         "entity.name.type",
-        "entity.name.namespace",
         "entity.name.label",
         "support.type",
         "support.class",
@@ -879,6 +881,14 @@
       ],
       "settings": {
         "foreground": "#B9B8EF"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.namespace"
+      ],
+      "settings": {
+        "foreground": "#BDB3C6"
       }
     },
     {
@@ -1020,12 +1030,19 @@
         "meta.delimiter",
         "punctuation.separator",
         "punctuation.terminator",
-        "punctuation.definition.tag",
+        "punctuation.definition.tag"
+      ],
+      "settings": {
+        "foreground": "#9B929F"
+      }
+    },
+    {
+      "scope": [
         "keyword.operator",
         "storage.type.function.arrow"
       ],
       "settings": {
-        "foreground": "#9B929F"
+        "foreground": "#BDB3C6"
       }
     },
     {

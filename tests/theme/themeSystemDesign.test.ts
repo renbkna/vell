@@ -113,7 +113,7 @@ test('all editor projections share the current semantic bindings', () => {
     [light, lightVscode, lightTheme],
   ] as const) {
     const literal = themeColor(theme, 'syntax:literal');
-    const punctuation = themeColor(theme, 'syntax:punctuation');
+    const secondary = themeColor(theme, 'ui:text.secondary');
     const control = themeColor(theme, 'syntax:control');
     const declaration = themeColor(theme, 'syntax:declaration');
     for (const capture of ['constant.builtin', 'boolean', 'number', 'string.regex']) {
@@ -122,8 +122,8 @@ test('all editor projections share the current semantic bindings', () => {
     for (const scope of ['constant.language', 'constant.numeric', 'string.regexp']) {
       expect(grammarColor(vscode, scope)).toBe(literal);
     }
-    expect(zed.style.syntax.operator.color).toBe(punctuation);
-    expect(grammarColor(vscode, 'keyword.operator')).toBe(punctuation);
+    expect(zed.style.syntax.operator.color).toBe(secondary);
+    expect(grammarColor(vscode, 'keyword.operator')).toBe(secondary);
     expect(zed.style.syntax['keyword.control']!.color).toBe(control);
     expect(grammarColor(vscode, 'keyword.control')).toBe(control);
     expect(zed.style.syntax.keyword.color).toBe(declaration);
@@ -138,7 +138,7 @@ test('all editor projections share the current semantic bindings', () => {
       ['keyword.control.directive', 'preproc', 'syntax:declaration'],
       ['support.type.property-name.json', 'property.json_key', 'syntax:variable'],
       ['string.other.link', 'link_text', 'syntax:file'],
-      ['entity.name.namespace', 'namespace', 'syntax:type'],
+      ['entity.name.namespace', 'namespace', 'ui:text.secondary'],
       ['meta.decorator', 'function.decorator', 'syntax:type'],
     ];
     for (const [scope, capture, role] of parity) {

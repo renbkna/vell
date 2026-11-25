@@ -829,6 +829,7 @@ const vscodeColors = {
     { selector: 'variable.constant', role: 'syntax:data' },
     { selector: 'selfKeyword', role: 'syntax:data', italic: true },
     { selector: 'selfTypeKeyword', role: 'syntax:type' },
+    { selector: 'namespace', role: 'ui:text.secondary' },
     { selector: '*.mutable', underline: true },
     { selector: '*.deprecated', strikethrough: true },
   ],
@@ -892,7 +893,6 @@ const vscodeColors = {
     {
       scope: [
         'entity.name.type',
-        'entity.name.namespace',
         'entity.name.label',
         'support.type',
         'support.class',
@@ -907,6 +907,10 @@ const vscodeColors = {
         'storage.type.uintptr.go',
       ],
       role: 'syntax:type',
+    },
+    {
+      scope: ['entity.name.namespace'],
+      role: 'ui:text.secondary',
     },
     {
       scope: [
@@ -1026,10 +1030,12 @@ const vscodeColors = {
         'punctuation.separator',
         'punctuation.terminator',
         'punctuation.definition.tag',
-        'keyword.operator',
-        'storage.type.function.arrow',
       ],
       role: 'syntax:punctuation',
+    },
+    {
+      scope: ['keyword.operator', 'storage.type.function.arrow'],
+      role: 'ui:text.secondary',
     },
     {
       scope: ['entity.name.function.decorator', 'meta.decorator', 'punctuation.decorator'],
