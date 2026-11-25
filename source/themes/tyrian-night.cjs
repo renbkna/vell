@@ -2,7 +2,7 @@
 const recipe = {
   name: 'Tyrian Night',
   syntax: {
-    saturation: 0.528,
+    saturation: 41,
     contrast: {
       plain: 71,
       lead: 55.5,

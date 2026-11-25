@@ -5,6 +5,7 @@ import path from 'node:path';
 import {
   APCA_FLOOR_RANGE,
   apcaContrast,
+  cam16Colorfulness,
   colorMetrics,
   compareColors,
   contrastRatio,
@@ -186,6 +187,7 @@ export function reportThemeColorDiagnostics(theme, themeSlug, contract) {
       const metrics = colorMetrics(color, background);
       return {
         apca: quantizeDiagnosticNumber(apcaContrast(color, background)),
+        colorfulness: quantizeDiagnosticNumber(cam16Colorfulness(color, background)),
         contrast: quantizeDiagnosticNumber(/** @type {number} */ (metrics.contrast)),
         hex: color,
         hkApca: quantizeDiagnosticNumber(hkApcaContrast(color, background)),

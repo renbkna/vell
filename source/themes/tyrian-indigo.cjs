@@ -2,7 +2,7 @@
 const recipe = {
   name: 'Tyrian Indigo',
   syntax: {
-    saturation: 0.185,
+    saturation: 55,
     contrast: {
       plain: 90,
       lead: 49,

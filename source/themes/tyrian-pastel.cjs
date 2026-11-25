@@ -2,7 +2,7 @@
 const recipe = {
   name: 'Tyrian Pastel',
   syntax: {
-    saturation: 0.098,
+    saturation: 34,
     contrast: {
       plain: 72,
       lead: 70,

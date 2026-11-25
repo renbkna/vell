@@ -6,14 +6,10 @@ import {
   APCA_MAXIMUM_LC,
   oklchToHex,
   SRGB_MAXIMUM_CHROMA,
+  SRGB_MAXIMUM_COLORFULNESS,
 } from './colorScience.mjs';
 import { loadSourceModule } from './sourceModule.mjs';
-import {
-  GAMUT_MARGIN,
-  PLAIN_TARGET,
-  SATURATION_MEASURES,
-  solveSyntaxPigments,
-} from './syntaxSolver.mjs';
+import { GAMUT_MARGIN, PLAIN_TARGET, solveSyntaxPigments } from './syntaxSolver.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 
@@ -53,13 +49,10 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
 /** @typedef {OklchThemeRecipe} ThemeRecipe */
 /** @typedef {{ maximum: number; minimum: number }} NumericRange */
 /**
- * A theme's syntax saturation band. `richness` is the share of the sRGB chroma
- * available at each pigment's own lightness and hue, so every hue is equally
- * vivid for what it can reach; `chroma` is absolute OKLCH chroma, so every hue
- * is equally colorful (with an optional `maximumRichness` matte gamut ceiling
- * so narrow-gamut hues stop before neon clipping).
+ * A theme's syntax colorfulness band in CIE 248:2022 CAM16 M against its editor
+ * canvas, with an optional `maximumRichness` matte sRGB gamut ceiling so
+ * narrow-gamut hues stop before neon clipping.
  * @typedef {NumericRange & {
- *   measure: import('./syntaxSolver.mjs').SaturationMeasure;
  *   maximumRichness?: number;
  * }} SaturationBand
  */
@@ -67,25 +60,23 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
 /**
  * Every colored syntax pigment of a maintained theme sits in the band's relative
  * width below its effective maximum: the band maximum, lowered to its tier's
- * colorfulness ceiling when that ceiling is smaller.
+ * colorfulness ceiling or matte gamut bound when smaller.
  * @typedef {{ pigments: string[] }} SyntaxSaturationContract
  */
 /**
  * One syntax weight tier. Tiers run from most to least prominent, measured as
- * APCA lightness contrast (absolute Lc) against `ui:surface.canvas` so dark and
- * light appearances share one rule: the weakest pigment of a tier must exceed
- * the strongest pigment of the next tier by `minimumStepOverNext` Lc points.
- * Only the last tier omits it. Readability floors live in the safety contract.
- * Lightness alone does not set prominence: a vivid color reads louder than its
- * contrast. `maximumChromaShareOfLead` caps every colored pigment of a lower
- * tier at that share of the tier reference chroma: the most colorful lead
- * pigment's rendered OKLCH chroma on `richness` bands, or the band's chroma
- * reference on `chroma` bands so narrow-gamut leads do not throttle lower tiers.
+ * Hellwig 2022 H-K APCA lightness contrast (Lc) against `ui:surface.canvas` so
+ * dark and light appearances share one rule: the weakest pigment of a tier must
+ * exceed the strongest pigment of the next tier by `minimumStepOverNext` Lc
+ * points. Only the last tier omits it. Readability floors live in the safety
+ * contract. Lightness alone does not set prominence: a vivid color reads louder
+ * than its contrast. `maximumColorfulnessShareOfLead` caps every colored
+ * pigment of a lower tier at that share of the theme's CAM16 colorfulness M.
  * @typedef {{
  *   tier: string;
  *   pigments: string[];
  *   minimumStepOverNext?: number;
- *   maximumChromaShareOfLead?: number;
+ *   maximumColorfulnessShareOfLead?: number;
  * }} SyntaxHierarchyTier
  */
 /**
@@ -255,9 +246,16 @@ function validateSyntaxTargets(targets, classification, sourceName, familyContra
     owner,
     'syntax target fields'
   );
-  const { ceiling } = SATURATION_MEASURES[classification.syntaxSaturation.measure];
-  if (!(targets.saturation > 0 && targets.saturation <= ceiling)) {
-    throw new Error(`${owner} saturation must be within 0 (exclusive) and ${ceiling}.`);
+  if (
+    !(
+      Number.isFinite(targets.saturation) &&
+      targets.saturation > 0 &&
+      targets.saturation <= SRGB_MAXIMUM_COLORFULNESS
+    )
+  ) {
+    throw new Error(
+      `${owner} saturation must be within 0 (exclusive) and ${SRGB_MAXIMUM_COLORFULNESS}.`
+    );
   }
   const expectedContrastKeys = [
     ...familyContract.syntaxHierarchy.map(({ tier }) => tier),
@@ -325,7 +323,6 @@ export function resolveThemeRecipe(recipe, sourceName, context) {
     hierarchy: family.syntaxHierarchy,
     hue,
     maximumRichness: classification.syntaxSaturation.maximumRichness,
-    measure: classification.syntaxSaturation.measure,
     owner: `Theme recipe '${sourceName}'`,
     plainPigment: family.plainSyntaxPigment,
     targets: recipe.syntax,
@@ -526,7 +523,7 @@ function validateThemeFamilyContract(contract, requiredPigments) {
   );
   for (const [
     index,
-    { tier, pigments, minimumStepOverNext, maximumChromaShareOfLead },
+    { tier, pigments, minimumStepOverNext, maximumColorfulnessShareOfLead },
   ] of syntaxHierarchy.entries()) {
     if (pigments.length === 0) {
       throw new Error(`Theme family syntax hierarchy tier '${tier}' must not be empty.`);
@@ -553,11 +550,11 @@ function validateThemeFamilyContract(contract, requiredPigments) {
       );
     }
     if (
-      maximumChromaShareOfLead !== undefined &&
-      (index === 0 || !(maximumChromaShareOfLead > 0 && maximumChromaShareOfLead <= 1))
+      maximumColorfulnessShareOfLead !== undefined &&
+      (index === 0 || !(maximumColorfulnessShareOfLead > 0 && maximumColorfulnessShareOfLead <= 1))
     ) {
       throw new Error(
-        `Theme family syntax hierarchy tier '${tier}' chroma share of the lead must be within 0 (exclusive) and 1, below the lead tier.`
+        `Theme family syntax hierarchy tier '${tier}' colorfulness share of the lead must be within 0 (exclusive) and 1, below the lead tier.`
       );
     }
   }
@@ -650,13 +647,13 @@ function validateThemeFamilyContract(contract, requiredPigments) {
     requireSaturationBand(variant.syntaxSaturation, `Theme family energy variant '${slug}'`);
   }
   // The energy line steps down from the deepest canvas: each lighter variant's
-  // saturation band sits wholly below the previous one, in the same measure.
+  // colorfulness band sits wholly below the previous one.
   for (const [index, slug] of energyLine.canvasLightnessOrder.slice(1).entries()) {
     const deeper = energyLine.variants[energyLine.canvasLightnessOrder[index]].syntaxSaturation;
     const lighter = energyLine.variants[slug].syntaxSaturation;
-    if (lighter.measure !== deeper.measure || !(lighter.maximum < deeper.minimum)) {
+    if (!(lighter.maximum < deeper.minimum)) {
       throw new Error(
-        `Theme family energy variant '${slug}' must have a lower saturation band, in the same measure, than the variant before it in canvas lightness order.`
+        `Theme family energy variant '${slug}' must have a lower saturation band than the variant before it in canvas lightness order.`
       );
     }
   }
@@ -776,16 +773,8 @@ function requireRange(range, owner, ceiling) {
 /** @param {SaturationBand} band @param {string} owner */
 function requireSaturationBand(band, owner) {
   if (!band) throw new Error(`${owner} must define a syntax saturation band.`);
-  if (!Object.hasOwn(SATURATION_MEASURES, band.measure)) {
-    throw new Error(`${owner} syntax saturation measure '${band.measure}' is unsupported.`);
-  }
-  requireRange(band, `${owner} syntax saturation band`, SATURATION_MEASURES[band.measure].ceiling);
+  requireRange(band, `${owner} syntax saturation band`, SRGB_MAXIMUM_COLORFULNESS);
   if (band.maximumRichness !== undefined) {
-    if (band.measure !== 'chroma') {
-      throw new Error(
-        `${owner} syntax saturation maximumRichness is only supported with the 'chroma' measure.`
-      );
-    }
     if (
       !Number.isFinite(band.maximumRichness) ||
       band.maximumRichness <= 0 ||

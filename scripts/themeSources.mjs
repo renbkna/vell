@@ -2,7 +2,13 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { gamutRelativeRichness, hexToOklch, hkApcaContrast, hueDistance } from './colorScience.mjs';
+import {
+  cam16Colorfulness,
+  gamutRelativeRichness,
+  hexToOklch,
+  hkApcaContrast,
+  hueDistance,
+} from './colorScience.mjs';
 import {
   CANVAS_ROLE,
   loadThemeDefinitionContext,
@@ -14,7 +20,7 @@ import {
 import { auditThemePigmentPolicy, readThemePigmentPolicy } from './themePigmentPolicy.mjs';
 import { auditThemeSafety, readThemeSafetyContract } from './themeSafety.mjs';
 import { loadSourceModule } from './sourceModule.mjs';
-import { evaluateSyntaxSaturationBand, syntaxChromaCeilings } from './syntaxSolver.mjs';
+import { evaluateSyntaxSaturationBand, syntaxColorfulnessCeilings } from './syntaxSolver.mjs';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 
@@ -288,16 +294,10 @@ function validateThemeFamilyRelationships(sources, themes, definition) {
     /** @param {readonly string[]} pigments */
     const contrasts = (pigments) =>
       pigments.map((pigment) => hkApcaContrast(themeColor(theme, pigment), canvas));
-    /** @param {string} pigment */
-    const chroma = (pigment) => hexToOklch(themeColor(theme, pigment)).C;
     const band = themeFamilyClassification(definition, slug).syntaxSaturation;
     // The syntax solver keeps every capped pigment under its ceiling; the band
     // floor below is measured relative to that ceiling.
-    const chromaCeilings = syntaxChromaCeilings(
-      hierarchy,
-      chroma,
-      band.measure === 'chroma' ? band.maximum : undefined
-    );
+    const colorfulnessCeilings = syntaxColorfulnessCeilings(hierarchy, band.maximum);
     for (const [index, upper] of hierarchy.slice(0, -1).entries()) {
       const lower = hierarchy[index + 1];
       requireMetricRange(
@@ -327,13 +327,14 @@ function validateThemeFamilyRelationships(sources, themes, definition) {
     for (const pigment of family.syntaxSaturation.pigments) {
       const { value, minimum, maximum } = evaluateSyntaxSaturationBand(
         themeColor(theme, pigment),
+        canvas,
         band,
-        chromaCeilings.get(pigment)
+        colorfulnessCeilings.get(pigment)
       );
       requireMetricRange(
         value,
         { minimum, maximum },
-        `Theme '${slug}' syntax pigment '${pigment}' ${band.measure}`
+        `Theme '${slug}' syntax pigment '${pigment}' colorfulness`
       );
     }
   }
@@ -369,8 +370,11 @@ function validateThemeFamilyRelationships(sources, themes, definition) {
  * @param {import('./themeDefinition.mjs').ThemeDefinition} theme
  * @param {readonly string[]} semanticPigments
  */
-export function meanSemanticChroma(theme, semanticPigments) {
-  return mean(semanticPigments.map((pigment) => hexToOklch(themeColor(theme, pigment)).C));
+export function meanSemanticColorfulness(theme, semanticPigments) {
+  const canvas = themeColor(theme, CANVAS_ROLE);
+  return mean(
+    semanticPigments.map((pigment) => cam16Colorfulness(themeColor(theme, pigment), canvas))
+  );
 }
 
 /**

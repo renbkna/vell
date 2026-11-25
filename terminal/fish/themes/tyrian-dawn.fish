@@ -1,11 +1,11 @@
 set -g fish_color_normal 2D2332
-set -g fish_color_command 1F5099
-set -g fish_color_keyword 7E2A8F
+set -g fish_color_command 205098
+set -g fish_color_keyword 7D2B8E
 set -g fish_color_quote 2D7536
 set -g fish_color_redirection 2C5C98
 set -g fish_color_end 784296
 set -g fish_color_error B71434 --bold
-set -g fish_color_param 9F4781
+set -g fish_color_param 994C7F
 set -g fish_color_valid_path 2F6933 --underline
 set -g fish_color_option 745114
 set -g fish_color_comment A69AAD

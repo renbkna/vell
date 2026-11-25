@@ -6,7 +6,7 @@ import { syncGeneratedAssets } from './generatedAssets.mjs';
 import { CANVAS_ROLE, themeColor, themeFamilyClassification } from './themeDefinition.mjs';
 import {
   loadThemeRepository,
-  meanSemanticChroma,
+  meanSemanticColorfulness,
   meanSemanticContrast,
   readSourceTheme,
 } from './themeSources.mjs';
@@ -27,7 +27,7 @@ export function buildProductionFamilyPreview(repoRoot = defaultRepoRoot) {
     const theme = readSourceTheme(source, repository);
     const { position } = themeFamilyClassification(repository.definition, source.slug);
     const canvas = themeColor(theme, CANVAS_ROLE);
-    const semanticChroma = meanSemanticChroma(theme, family.semanticPigments);
+    const semanticColorfulness = meanSemanticColorfulness(theme, family.semanticPigments);
     const semanticContrast = meanSemanticContrast(theme, family.semanticPigments);
     const classification = source.isDefault
       ? 'canonical family center'
@@ -40,7 +40,7 @@ export function buildProductionFamilyPreview(repoRoot = defaultRepoRoot) {
       name: theme.name,
       energy: classification,
       description:
-        `${classification}; mean semantic chroma ${semanticChroma.toFixed(3)}, ` +
+        `${classification}; mean semantic CAM16 M ${semanticColorfulness.toFixed(1)}, ` +
         `mean semantic H-K APCA Lc ${semanticContrast.toFixed(1)}.`,
       palette: {
         canvas,

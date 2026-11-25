@@ -580,35 +580,28 @@ test('production source reads keep the validated snapshot when editable files ch
 
 test('family relationship validation rejects syntax saturation drift', () => {
   const cases: Array<[(family: any) => void, string]> = [
-    // Gamut-share band: Night's control flow is more vivid than a 0.45 ceiling allows.
+    // Night's control flow is more colorful in CAM16 M than a 36 ceiling allows.
     [
       (family) => {
         family.energyLine.variants['tyrian-night'].syntaxSaturation = {
-          measure: 'richness',
-          minimum: 0.4,
-          maximum: 0.45,
+          minimum: 30,
+          maximum: 36,
         };
       },
-      "Theme 'tyrian-night' syntax pigment 'syntax:control' richness",
+      "Theme 'tyrian-night' syntax pigment 'syntax:control' colorfulness",
     ],
-    // Absolute-chroma band: Pastel's tints are more colorful than a 0.085 ceiling allows.
+    // Pastel's tints are more colorful in CAM16 M than a 32 ceiling allows.
     [
       (family) => {
-        family.branches['tyrian-pastel'].syntaxSaturation.maximum = 0.085;
+        family.branches['tyrian-pastel'].syntaxSaturation.maximum = 32;
       },
-      "Theme 'tyrian-pastel' syntax pigment 'syntax:control' chroma",
+      "Theme 'tyrian-pastel' syntax pigment 'syntax:control' colorfulness",
     ],
     [
       (family) => {
         delete family.branches['tyrian-dawn'].syntaxSaturation;
       },
       "Theme family branch 'tyrian-dawn' must define a syntax saturation band.",
-    ],
-    [
-      (family) => {
-        family.branches['tyrian-dawn'].syntaxSaturation.maximumRichness = 0.84;
-      },
-      "Theme family branch 'tyrian-dawn' syntax saturation maximumRichness is only supported with the 'chroma' measure.",
     ],
     [
       (family) => {
@@ -619,7 +612,6 @@ test('family relationship validation rejects syntax saturation drift', () => {
     [
       (family) => {
         family.branches['tyrian-pastel'].syntaxSaturation = {
-          measure: 'chroma',
           minimum: 0,
           maximum: 0,
         };
@@ -729,7 +721,7 @@ test('family classification rejects absent and overlapping recipe classification
           hueProfile: 'core',
           kind: 'soft-focus',
           maximumSemanticHueDistance: 0,
-          syntaxSaturation: { measure: 'richness', minimum: 0, maximum: 1 },
+          syntaxSaturation: { minimum: 0, maximum: 120 },
         };
       },
       'Theme family classifications must not overlap.',
@@ -1042,7 +1034,7 @@ function definitionFor(identity: { name: string }, appearance: 'dark' | 'light')
   );
   return {
     ...identity,
-    syntax: { saturation: 0.02, contrast, chroma },
+    syntax: { saturation: 12, contrast, chroma },
     oklch,
   };
 }
@@ -1061,8 +1053,8 @@ function copyThemeContracts(root: string) {
   family.canonical = 'tyrian-test-dark';
   // Fixture pigments share one low chroma; saturation relationships are proved on real recipes.
   family.diagnostics.minimumRichness = 0.01;
-  for (const tier of family.syntaxHierarchy) delete tier.maximumChromaShareOfLead;
-  const anySaturation = { measure: 'chroma', minimum: 0, maximum: 0.4 };
+  for (const tier of family.syntaxHierarchy) delete tier.maximumColorfulnessShareOfLead;
+  const anySaturation = { minimum: 0, maximum: 120 };
   family.energyLine = {
     hueProfile: 'core',
     canvasLightnessOrder: ['tyrian-test-dark'],

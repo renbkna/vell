@@ -2,10 +2,12 @@ import { expect, test } from 'bun:test';
 
 import {
   apcaContrast,
+  cam16Colorfulness,
   colorMetrics,
   compareColors,
   contrastRatio,
   gamutRelativeRichness,
+  hexToCam16,
   hexToOklab,
   hexToOklch,
   hkApcaContrast,
@@ -86,23 +88,31 @@ test('APCA contrast reproduces the APCA-W3 0.0.98G-4g reference values in both p
   expect(apcaContrast('#777777', '#777777')).toBe(0);
 });
 
-test('H-K APCA reduces to APCA on achromatic and light-mode text, and boosts dark-mode blue/violet', () => {
+test('H-K APCA reduces to APCA on achromatic and light-mode text, and follows Hellwig 2022 hue sensitivity', () => {
   expect(hkApcaContrast('#AAAAAA', '#040408')).toBe(apcaContrast('#AAAAAA', '#040408'));
   expect(hkApcaContrast('#2A4896', '#F6F4FD')).toBe(apcaContrast('#2A4896', '#F6F4FD'));
   // Dark-on-light polarity in APCA luminance must reduce to APCA even when OKLab L is higher.
   expect(hkApcaContrast('#2F1BF7', '#585858')).toBe(apcaContrast('#2F1BF7', '#585858'));
-  // Fairchild–Pirrotta hue sensitivity: minimum near yellow (100°), maximum near blue/indigo (280°).
+  // Hellwig & Fairchild (2022) H-K hue sensitivity: minimum near yellow (~90° CAM16 / ~100° OKLCH),
+  // strongest in cool blues/cyans and violets.
   const boostAt = (h: number) => {
     const color = oklchToHex({ L: 0.65, C: 0.1, h });
     return hkApcaContrast(color, '#040408') - apcaContrast(color, '#040408');
   };
-  const yellowBoost = boostAt(100);
+  const yellowBoost = boostAt(90);
   const greenBoost = boostAt(146);
-  const blueBoost = boostAt(280);
-  const magentaBoost = boostAt(340);
+  const blueBoost = boostAt(240);
+  const violetBoost = boostAt(280);
   expect(greenBoost).toBeGreaterThan(yellowBoost);
-  expect(blueBoost).toBeGreaterThan(magentaBoost);
-  expect(blueBoost).toBeGreaterThan(yellowBoost * 2);
+  expect(blueBoost).toBeGreaterThan(yellowBoost * 3);
+  expect(violetBoost).toBeGreaterThan(yellowBoost * 2.5);
+
+  // CAM16 appearance correlates report zero colorfulness for achromatic grays and positive M for pigments.
+  const grayCam = hexToCam16('#808080', '#040408');
+  expect(grayCam.C).toBe(0);
+  expect(grayCam.M).toBe(0);
+  expect(grayCam.h).toBeNaN();
+  expect(cam16Colorfulness('#A66CFF', '#040408')).toBeGreaterThan(50);
 });
 
 test('translucent observations require the owning backdrop', () => {

@@ -27,13 +27,13 @@ const themeFamilyContract = {
         'syntax:file',
       ],
       minimumStepOverNext: 4.5,
-      maximumChromaShareOfLead: 0.8,
+      maximumColorfulnessShareOfLead: 0.8,
     },
     {
       tier: 'structure',
       pigments: ['syntax:declaration'],
       minimumStepOverNext: 6,
-      maximumChromaShareOfLead: 0.75,
+      maximumColorfulnessShareOfLead: 0.75,
     },
     {
       tier: 'quiet',
@@ -82,23 +82,23 @@ const themeFamilyContract = {
     variants: {
       'tyrian-night': {
         syntaxSaturation: {
-          measure: 'richness',
-          minimum: 0.48,
-          maximum: 0.56,
+          minimum: 38,
+          maximum: 44,
+          maximumRichness: 0.55,
         },
       },
       'tyrian-nocturne': {
         syntaxSaturation: {
-          measure: 'richness',
-          minimum: 0.66,
-          maximum: 0.74,
+          minimum: 50,
+          maximum: 58,
+          maximumRichness: 0.72,
         },
       },
       'tyrian-abyss': {
         syntaxSaturation: {
-          measure: 'richness',
-          minimum: 0.85,
-          maximum: 0.9,
+          minimum: 64,
+          maximum: 72,
+          maximumRichness: 0.88,
         },
       },
     },
@@ -109,9 +109,9 @@ const themeFamilyContract = {
       kind: 'soft-focus',
       maximumSemanticHueDistance: 12,
       syntaxSaturation: {
-        measure: 'chroma',
-        minimum: 0.08,
-        maximum: 0.1,
+        minimum: 30,
+        maximum: 36,
+        maximumRichness: 0.9,
       },
     },
     'tyrian-dawn': {
@@ -119,9 +119,9 @@ const themeFamilyContract = {
       kind: 'light-counterpart',
       maximumSemanticHueDistance: 12,
       syntaxSaturation: {
-        measure: 'richness',
-        minimum: 0.75,
-        maximum: 0.8,
+        minimum: 44,
+        maximum: 52,
+        maximumRichness: 0.78,
       },
     },
     'tyrian-indigo': {
@@ -129,9 +129,8 @@ const themeFamilyContract = {
       kind: 'cool-shift',
       maximumSemanticHueDistance: 60,
       syntaxSaturation: {
-        measure: 'chroma',
-        minimum: 0.16,
-        maximum: 0.19,
+        minimum: 50,
+        maximum: 58,
         maximumRichness: 0.84,
       },
     },

@@ -6,6 +6,8 @@ import { opaqueHex, parseHexColor, toHexByte } from './colorUtils.mjs';
 export const ACHROMATIC_CHROMA = 0.000004;
 /** OKLCH chroma beyond this lies outside sRGB at every lightness and hue. */
 export const SRGB_MAXIMUM_CHROMA = 0.4;
+/** CAM16 colorfulness (M) beyond this lies outside sRGB under editor viewing conditions. */
+export const SRGB_MAXIMUM_COLORFULNESS = 120;
 /** Polarity-agnostic APCA-W3 0.0.98G-4g contrast floor range (black-on-white max is 106.04). */
 export const APCA_FLOOR_RANGE = Object.freeze(/** @type {const} */ ([15, 106]));
 /** Upper bound of APCA-W3 0.0.98G-4g contrast (white-on-black max is 107.88). */
@@ -13,12 +15,14 @@ export const APCA_MAXIMUM_LC = 108;
 const GAMUT_EPSILON = 1e-7;
 const GAMUT_BISECTION_ITERATIONS = 32;
 const DIAGNOSTIC_SIGNIFICANT_DIGITS = 9;
+const ACHROMATIC_CAM16_CHROMA = 1e-4;
+const CAM16_CACHE_LIMIT = 64;
 /**
- * Small-field (code glyph) Helmholtz–Kohlrausch brightness scale calibrated
- * against Fairchild & Pirrotta (1991) hue sensitivity: ~35% of full large-patch
- * VAC, keeping deep saturated blues/violets from washing out under achromatic Y.
+ * Small-field (code glyph) Helmholtz–Kohlrausch scale applied to Hellwig &
+ * Fairchild (2022) J_HK: 35% of full large-patch H-K, keeping deep saturated
+ * blues, cyans, and violets from washing out under achromatic APCA Y.
  */
-const HK_GLYPH_SCALE = 3.5;
+const HK_GLYPH_SCALE = 0.35;
 
 /**
  * Ottosson OKLab forward matrices (single source of truth). Inverse matrices
@@ -45,9 +49,47 @@ const OKLAB_FROM_LMS_ROOT = Object.freeze(
 const RGB_FROM_OKLAB_LMS = invert3x3(OKLAB_LMS_FROM_RGB);
 const LMS_ROOT_FROM_OKLAB = invert3x3(OKLAB_FROM_LMS_ROOT);
 
+/** CIE D65 reference white tristimulus (Y = 100). */
+const D65_WHITE_XYZ = Object.freeze(/** @type {const} */ ([95.047, 100, 108.883]));
+/** Linear sRGB [0, 1] -> CIE XYZ (Y in [0, 100]). @type {Matrix3x3} */
+const XYZ_FROM_SRGB = Object.freeze(
+  /** @type {const} */ ([
+    Object.freeze(/** @type {const} */ ([41.24564, 35.75761, 18.04375])),
+    Object.freeze(/** @type {const} */ ([21.26729, 71.51522, 7.2175])),
+    Object.freeze(/** @type {const} */ ([1.93339, 11.9192, 95.03041])),
+  ])
+);
+/** CIE 248:2022 CAM16 sharpened cone matrix M_16. @type {Matrix3x3} */
+const CAM16_M16 = Object.freeze(
+  /** @type {const} */ ([
+    Object.freeze(/** @type {const} */ ([0.401288, 0.650173, -0.051461])),
+    Object.freeze(/** @type {const} */ ([-0.250268, 1.204414, 0.045854])),
+    Object.freeze(/** @type {const} */ ([-0.002079, 0.048952, 0.953127])),
+  ])
+);
+const CAM16_SURROUNDS = Object.freeze({
+  average: Object.freeze({ Nc: 1, c: 0.69 }),
+  dark: Object.freeze({ Nc: 0.8, c: 0.525 }),
+  dim: Object.freeze({ Nc: 0.9, c: 0.59 }),
+});
+
 /**
  * @typedef {{ L: number; a: number; b: number }} Oklab
  * @typedef {{ C: number; L: number; h: number }} Oklch
+ * @typedef {{ C: number; J: number; Jhk: number; M: number; h: number; s: number }} Cam16
+ * @typedef {{
+ *   Aw: number;
+ *   Db: number;
+ *   Dg: number;
+ *   Dr: number;
+ *   Fl: number;
+ *   Nbb: number;
+ *   Nc: number;
+ *   c: number;
+ *   linW: number;
+ *   n: number;
+ *   z: number;
+ * }} Cam16ViewingConditions
  * @typedef {{ background?: string; left: string; right: string }} ColorComparisonInput
  * @typedef {{
  *   contrastLeft?: number;
@@ -59,6 +101,9 @@ const LMS_ROOT_FROM_OKLAB = invert3x3(OKLAB_FROM_LMS_ROOT);
  *   oklch: Oklch;
  * }} ColorMetrics
  */
+
+/** @type {Map<string, Cam16ViewingConditions>} */
+const cam16ViewingCache = new Map();
 
 /**
  * Policy-free observations for one rendered sRGB color. Translucent colors
@@ -113,10 +158,10 @@ export function apcaContrast(text, background) {
 
 /**
  * Helmholtz–Kohlrausch-compensated APCA contrast for chromatic code on dark
- * backgrounds, using Fairchild & Pirrotta (1991) hue sensitivity (minimum at
- * OKLCH yellow 100°, maximum at blue/indigo 280°) anchored on the text color's
- * actual APCA luminance rather than OKLab L^3. Reduces identically to
- * `apcaContrast` for achromatic text and dark-on-light polarity.
+ * backgrounds, using CIE 248:2022 CAM16 viewing conditions for the background
+ * and Hellwig & Fairchild (2022) H-K lightness lift anchored on actual APCA
+ * luminance. Reduces identically to `apcaContrast` for achromatic text and
+ * dark-on-light polarity.
  * @param {string} text
  * @param {string} background
  */
@@ -127,14 +172,170 @@ export function hkApcaContrast(text, background) {
   const textY = apcaSoftClamp(rawTextLuminance);
   const backgroundY = apcaLuminance(opaqueBackground);
   const raw = apcaContrastFromLuminance(textY, backgroundY);
-  const textOklch = hexToOklch(opaqueText);
-  if (textOklch.C === 0 || !Number.isFinite(textOklch.h) || textY <= backgroundY) {
-    return raw;
+  if (textY <= backgroundY) return raw;
+
+  const vc = cam16ViewingConditions(opaqueBackground);
+  const cam = cam16FromLinearRgb(hexToLinearRgb(opaqueText), vc);
+  if (cam.C === 0 || !Number.isFinite(cam.h) || cam.J <= 0) return raw;
+
+  const deltaJ = cam.Jhk - cam.J;
+  if (deltaJ <= 0) return raw;
+  const baseAchromaticY = cam16AchromaticLuminance(cam.J, vc);
+  const boostedAchromaticY = cam16AchromaticLuminance(Math.min(100, cam.J + deltaJ), vc);
+  const effectiveLuminance =
+    baseAchromaticY > 0
+      ? Math.min(1, rawTextLuminance * (boostedAchromaticY / baseAchromaticY))
+      : rawTextLuminance;
+  return apcaContrastFromLuminance(apcaSoftClamp(effectiveLuminance), backgroundY);
+}
+
+/**
+ * CIE 248:2022 CAM16 + Hellwig & Fairchild (2022) appearance correlates for an
+ * opaque color viewed against `background`.
+ * @param {string} color
+ * @param {string} background
+ * @returns {Cam16}
+ */
+export function hexToCam16(color, background) {
+  return cam16FromLinearRgb(
+    hexToLinearRgb(opaqueHex(color)),
+    cam16ViewingConditions(opaqueHex(background))
+  );
+}
+
+/**
+ * CAM16 perceptual colorfulness `M` of an opaque color viewed on `background`.
+ * @param {string} color
+ * @param {string} background
+ */
+export function cam16Colorfulness(color, background) {
+  return hexToCam16(color, background).M;
+}
+
+/**
+ * Continuous CAM16 perceptual colorfulness `M` at an OKLCH coordinate on
+ * `background` (without 8-bit hex quantization).
+ * @param {Oklch} color
+ * @param {string} background
+ */
+export function cam16ColorfulnessAtOklch(color, background) {
+  const linear = oklchToLinearRgb(color).map((channel) => Math.min(1, Math.max(0, channel)));
+  return cam16FromLinearRgb(
+    /** @type {[number, number, number]} */ (linear),
+    cam16ViewingConditions(opaqueHex(background))
+  ).M;
+}
+
+/**
+ * Builds and caches CIE 248:2022 CAM16 viewing conditions for one opaque canvas.
+ * @param {string} background
+ * @returns {Cam16ViewingConditions}
+ */
+function cam16ViewingConditions(background) {
+  const cached = cam16ViewingCache.get(background);
+  if (cached) return cached;
+
+  const [, bgY] = multiply3x3(XYZ_FROM_SRGB, hexToLinearRgb(background));
+  // Near-black displays still have ~1.5% ambient flare floor; avoids Nbb singularity at Yb = 0.
+  const Yb = Math.max(1.5, Math.min(98, bgY));
+  const surround =
+    bgY >= 50 ? CAM16_SURROUNDS.average : bgY < 2 ? CAM16_SURROUNDS.dark : CAM16_SURROUNDS.dim;
+  const La = bgY >= 50 ? 64 : bgY < 2 ? 12 : 20;
+  const [Rw, Gw, Bw] = multiply3x3(CAM16_M16, D65_WHITE_XYZ);
+  // Self-luminous sRGB display white is the viewer's adapted white (discounting the illuminant,
+  // D = 1), so neutral sRGB grays are strictly achromatic (a = b = C = M = 0).
+  const Dr = 100 / Rw;
+  const Dg = 100 / Gw;
+  const Db = 100 / Bw;
+  const k = 1 / (5 * La + 1);
+  const k4 = k ** 4;
+  const Fl = 0.2 * k4 * (5 * La) + 0.1 * (1 - k4) ** 2 * (5 * La) ** (1 / 3);
+  const n = Yb / D65_WHITE_XYZ[1];
+  const z = 1.48 + Math.sqrt(n);
+  const Nbb = 0.725 * n ** -0.2;
+  const Aw =
+    (2 * cam16Compress(Dr * Rw, Fl) +
+      cam16Compress(Dg * Gw, Fl) +
+      0.05 * cam16Compress(Db * Bw, Fl)) *
+    Nbb;
+  const RaW = (20 * Aw) / (61 * Nbb);
+  const linW = (100 / Fl) * ((27.13 * RaW) / (400 - RaW)) ** (1 / 0.42);
+  const vc = {
+    Aw,
+    Db,
+    Dg,
+    Dr,
+    Fl,
+    Nbb,
+    Nc: surround.Nc,
+    c: surround.c,
+    linW,
+    n,
+    z,
+  };
+  if (cam16ViewingCache.size >= CAM16_CACHE_LIMIT) cam16ViewingCache.clear();
+  cam16ViewingCache.set(background, vc);
+  return vc;
+}
+
+/**
+ * @param {readonly [number, number, number]} linearRgb
+ * @param {Cam16ViewingConditions} vc
+ * @returns {Cam16}
+ */
+function cam16FromLinearRgb(linearRgb, vc) {
+  const [R, G, B] = multiply3x3(CAM16_M16, multiply3x3(XYZ_FROM_SRGB, linearRgb));
+  const Ra = cam16Compress(vc.Dr * R, vc.Fl);
+  const Ga = cam16Compress(vc.Dg * G, vc.Fl);
+  const Ba = cam16Compress(vc.Db * B, vc.Fl);
+  const a = Ra - (12 * Ga) / 11 + Ba / 11;
+  const b = (Ra + Ga - 2 * Ba) / 9;
+  const u = (20 * Ra + 20 * Ga + 21 * Ba) / 20;
+  const A = ((40 * Ra + 20 * Ga + Ba) / 20) * vc.Nbb;
+  const J = A <= 0 ? 0 : 100 * (A / vc.Aw) ** (vc.c * vc.z);
+  const hue = (radiansToDegrees(Math.atan2(b, a)) + 360) % 360;
+  const hPrime = hue < 20.14 ? hue + 360 : hue;
+  const eT = 0.25 * (Math.cos(degreesToRadians(hPrime) + 2) + 3.8);
+  const t =
+    u + 0.305 <= 0 ? 0 : ((50000 / 13) * vc.Nc * vc.Nbb * eT * Math.hypot(a, b)) / (u + 0.305);
+  const alpha = t ** 0.9 * (1.64 - 0.29 ** vc.n) ** 0.73;
+  const chroma = alpha * Math.sqrt(J / 100);
+  if (chroma <= ACHROMATIC_CAM16_CHROMA) {
+    return { C: 0, J, Jhk: J, M: 0, h: Number.NaN, s: 0 };
   }
-  const baseL = Math.cbrt(rawTextLuminance);
-  const hueFactor = 0.085 + 0.116 * Math.abs(Math.sin(((textOklch.h - 100) * Math.PI) / 360));
-  const effectiveL = Math.min(1, baseL + (1 - baseL) * HK_GLYPH_SCALE * hueFactor * textOklch.C);
-  return apcaContrastFromLuminance(apcaSoftClamp(effectiveL ** 3), backgroundY);
+  const M = chroma * vc.Fl ** 0.25;
+  const s = J > 0 ? 50 * Math.sqrt((alpha * vc.c) / (vc.Aw + 4)) : 0;
+  const Jhk = J + HK_GLYPH_SCALE * hellwigHkHueFactor(hue) * chroma ** 0.587;
+  return { C: chroma, J, Jhk, M, h: hue >= 360 ? 0 : hue, s };
+}
+
+/** Hellwig & Fairchild (2022) H-K hue-angle dependency f_HK(h) (CAM16 hue degrees). @param {number} hue */
+function hellwigHkHueFactor(hue) {
+  const radians = degreesToRadians(hue);
+  return (
+    -0.16 * Math.cos(radians) +
+    0.132 * Math.cos(2 * radians) -
+    0.405 * Math.sin(radians) +
+    0.08 * Math.sin(2 * radians) +
+    0.792
+  );
+}
+
+/** @param {number} value @param {number} Fl */
+function cam16Compress(value, Fl) {
+  const p = ((Fl * Math.abs(value)) / 100) ** 0.42;
+  return (Math.sign(value) * 400 * p) / (p + 27.13);
+}
+
+/** Relative luminance [0, 1] of an achromatic D65 stimulus with CAM16 lightness `J`. @param {number} J @param {Cam16ViewingConditions} vc */
+function cam16AchromaticLuminance(J, vc) {
+  if (J <= 0) return 0;
+  if (J >= 100) return 1;
+  const A = vc.Aw * (J / 100) ** (1 / (vc.c * vc.z));
+  const Ra = (20 * A) / (61 * vc.Nbb);
+  if (Ra >= 400) return 1;
+  const lin = (100 / vc.Fl) * ((27.13 * Ra) / (400 - Ra)) ** (1 / 0.42);
+  return Math.min(1, Math.max(0, lin / vc.linW));
 }
 
 /** @param {number} textY @param {number} backgroundY */

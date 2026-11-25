@@ -2,7 +2,7 @@
 const recipe = {
   name: 'Tyrian Abyss',
   syntax: {
-    saturation: 0.88,
+    saturation: 68,
     contrast: {
       plain: 77,
       lead: 55.5,
