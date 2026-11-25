@@ -1,7 +1,7 @@
 // @ts-check
 
 import path from 'node:path';
-import { apcaContrast, contrastRatio } from './colorScience.mjs';
+import { measureContrast } from './colorScience.mjs';
 import { opaqueHex } from './colorUtils.mjs';
 import { syncGeneratedAssets } from './generatedAssets.mjs';
 import { loadThemeRepository, readSourceTheme } from './themeSources.mjs';
@@ -64,10 +64,7 @@ function enforceContrastContract(colors, pairs, themeName) {
     const backdrop = pair.backdrop ? opaqueHex(colors[pair.backdrop]) : undefined;
     const background = opaqueHex(colors[pair.background], backdrop);
     const foreground = opaqueHex(colors[pair.foreground], background);
-    const actual =
-      pair.metric === 'apca'
-        ? apcaContrast(foreground, background)
-        : contrastRatio(foreground, background);
+    const actual = measureContrast(pair.metric ?? 'wcag', foreground, background);
     if (actual < pair.minimum) {
       throw new Error(
         `VS Code contrast contract failed for '${themeName}' at ` +

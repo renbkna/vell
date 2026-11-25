@@ -7,7 +7,7 @@ import {
 import { expect, test } from 'bun:test';
 
 import { hexToOklch, hueDistance } from '../../scripts/colorScience.mjs';
-import { readSourceTheme } from '../../scripts/themeSources.mjs';
+import { meanSemanticColorfulness, readSourceTheme } from '../../scripts/themeSources.mjs';
 import { themeColor } from '../../scripts/themeDefinition.mjs';
 import { buildVscodeTheme } from '../../scripts/vscodeThemes.mjs';
 import { buildZedThemeFamily } from '../../scripts/zedTheme.mjs';
@@ -52,10 +52,6 @@ test('the family contract fixes hue identity and proves each declared energy tie
     const theme = themes[slug];
     return family.semanticPigments.map((pigment) => themeColor(theme, pigment));
   };
-  const semanticChroma = (slug: string) => {
-    const colors = semanticColors(slug);
-    return colors.reduce((sum, color) => sum + hexToOklch(color).C, 0) / colors.length;
-  };
   // The loader bounds the contract hues; the rendered branch colors must stay inside the
   // same limit. (Energy variants share the canonical hue profile, and their rendered hue
   // drifts with 8-bit quantization at low chroma, so rendered hue cannot prove them.)
@@ -67,10 +63,12 @@ test('the family contract fixes hue identity and proves each declared energy tie
     expect(Math.max(...hueDistances)).toBeLessThan(branch.maximumSemanticHueDistance);
   }
 
-  // The loader enforces the band and canvas order; the rendered chroma must follow it.
+  // The loader enforces the band and canvas order; mean semantic CAM16 colorfulness must follow it.
   const energyOrder = family.energyLine.canvasLightnessOrder;
   for (const [index, lighter] of energyOrder.slice(1).entries()) {
-    expect(semanticChroma(lighter)).toBeLessThan(semanticChroma(energyOrder[index]));
+    expect(meanSemanticColorfulness(themes[lighter]!, family.semanticPigments)).toBeLessThan(
+      meanSemanticColorfulness(themes[energyOrder[index]!]!, family.semanticPigments)
+    );
   }
 });
 

@@ -3,7 +3,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { apcaContrast, hexToOklch, maximumSrgbChroma, oklchToHex } from './colorScience.mjs';
+import {
+  apcaContrast,
+  hexToOklch,
+  maximumSrgbChroma,
+  oklchToHex,
+  signedApcaContrast,
+} from './colorScience.mjs';
 import { opaqueHex, withHexAlpha } from './colorUtils.mjs';
 import { syncGeneratedAssets } from './generatedAssets.mjs';
 import { GAMUT_MARGIN } from './syntaxSolver.mjs';
@@ -396,17 +402,19 @@ const DIM_BISECTION_ITERATIONS = 32;
  */
 function dimTerminalColor(color, background, mutedApca) {
   const opaqueColor = opaqueHex(color, background);
-  const normalApca = apcaContrast(opaqueColor, background);
+  const normalSigned = signedApcaContrast(opaqueColor, background);
+  const normalApca = Math.abs(normalSigned);
 
   if (normalApca < DIM_READABLE_APCA_FLOOR) {
     return opaqueColor;
   }
 
+  const polaritySign = Math.sign(normalSigned);
   const targetApca = Math.min(mutedApca, normalApca * DIM_RELATIVE_APCA_FACTOR);
   const source = hexToOklch(opaqueColor);
   const backdropL = hexToOklch(background).L;
   const hasHue = Number.isFinite(source.h);
-  const hue = hasHue ? source.h : 0;
+  const hue = hasHue ? source.h : Number.NaN;
 
   /** @param {number} factor */
   const atFactor = (factor) => {
@@ -419,7 +427,7 @@ function dimTerminalColor(color, background, mutedApca) {
   let high = 1;
   for (let iteration = 0; iteration < DIM_BISECTION_ITERATIONS; iteration += 1) {
     const mid = (low + high) / 2;
-    if (apcaContrast(atFactor(mid), background) >= targetApca) high = mid;
+    if (polaritySign * signedApcaContrast(atFactor(mid), background) >= targetApca) high = mid;
     else low = mid;
   }
 

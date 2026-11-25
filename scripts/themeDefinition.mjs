@@ -2,7 +2,6 @@
 
 import path from 'node:path';
 import {
-  ACHROMATIC_CHROMA,
   APCA_MAXIMUM_LC,
   oklchToHex,
   SRGB_MAXIMUM_CHROMA,
@@ -317,12 +316,11 @@ export function resolveThemeRecipe(recipe, sourceName, context) {
   );
   const solved = solveSyntaxPigments({
     appearance: classification.appearance,
-    bandMaximum: classification.syntaxSaturation.maximum,
+    band: classification.syntaxSaturation,
     canvas: /** @type {string} */ (resolvedPigments[CANVAS_ROLE]),
     coloredPigments: new Set(family.syntaxSaturation.pigments),
     hierarchy: family.syntaxHierarchy,
     hue,
-    maximumRichness: classification.syntaxSaturation.maximumRichness,
     owner: `Theme recipe '${sourceName}'`,
     plainPigment: family.plainSyntaxPigment,
     targets: recipe.syntax,
@@ -462,7 +460,7 @@ export function isKnownThemeRole(qualifiedRole, requiredThemeRoles) {
  * @param {number} chroma
  */
 function hasUnownedChroma(familyContract, pigment, hueProfile, chroma) {
-  return familyContract.pigmentHues[pigment]?.[hueProfile] === null && chroma > ACHROMATIC_CHROMA;
+  return familyContract.pigmentHues[pigment]?.[hueProfile] === null && chroma > 0;
 }
 
 /** @param {ThemeColorBinding} binding */
@@ -569,11 +567,31 @@ function validateThemeFamilyContract(contract, requiredPigments) {
       'Theme family plain syntax pigment must be a recipe-owned syntax pigment outside the hierarchy.'
     );
   }
+  const requiredSyntaxAndBracketPigments = requiredPigments.filter((pigment) =>
+    isRoleInNamespace(pigment, ['syntax', 'brackets'])
+  );
+  requireSameMembers(
+    [...tierPigments, contract.plainSyntaxPigment],
+    requiredSyntaxAndBracketPigments,
+    'Theme family solved syntax and bracket pigments',
+    'recipe-owned syntax and bracket pigments'
+  );
   requireUnique(syntaxSaturation.pigments, 'Theme family syntax saturation');
+  const coloredPigmentSet = new Set(syntaxSaturation.pigments);
   for (const pigment of syntaxSaturation.pigments) {
     if (!tierPigments.has(pigment)) {
       throw new Error(
         `Theme family syntax saturation pigment '${pigment}' is not in a syntax hierarchy tier.`
+      );
+    }
+  }
+  for (const { tier, pigments, maximumColorfulnessShareOfLead } of syntaxHierarchy) {
+    if (
+      maximumColorfulnessShareOfLead !== undefined &&
+      !pigments.some((pigment) => coloredPigmentSet.has(pigment))
+    ) {
+      throw new Error(
+        `Theme family syntax hierarchy tier '${tier}' sets a colorfulness share without any colored pigment.`
       );
     }
   }
@@ -614,6 +632,11 @@ function validateThemeFamilyContract(contract, requiredPigments) {
     'Theme family pigment hues',
     'current theme pigments'
   );
+  const hueRequiredPigments = new Set([
+    ...semanticPigments,
+    ...syntaxSaturation.pigments,
+    ...diagnostics.pigments,
+  ]);
   for (const [pigment, hues] of Object.entries(pigmentHues)) {
     requireSameMembers(
       Object.keys(hues),
@@ -625,8 +648,8 @@ function validateThemeFamilyContract(contract, requiredPigments) {
       if (hue !== null && (!Number.isFinite(hue) || hue < 0 || hue >= 360)) {
         throw new Error(`Theme family pigment '${pigment}' has an invalid '${profile}' hue.`);
       }
-      if (hue === null && semanticPigments.includes(pigment)) {
-        throw new Error(`Theme family semantic pigment '${pigment}' must define every hue.`);
+      if (hue === null && hueRequiredPigments.has(pigment)) {
+        throw new Error(`Theme family chromatic pigment '${pigment}' must define every hue.`);
       }
     }
   }
@@ -712,7 +735,7 @@ function validateOklchMap(values, requiredPigments, hueProfile, sourceName, fami
       lightness < 0 ||
       lightness > 1 ||
       chroma < 0 ||
-      chroma > 0.5
+      chroma > SRGB_MAXIMUM_CHROMA
     ) {
       throw new Error(`Theme recipe '${sourceName}' has invalid oklch value '${pigment}'.`);
     }
@@ -733,7 +756,7 @@ function validateOklchMap(values, requiredPigments, hueProfile, sourceName, fami
  */
 function resolveOklchColor(lightness, chroma, hue, pigment, sourceName) {
   try {
-    return oklchToHex({ C: chroma, L: lightness, h: hue ?? 0 });
+    return oklchToHex({ C: chroma, L: lightness, h: hue ?? Number.NaN });
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     throw new Error(`Theme recipe '${sourceName}' has invalid oklch value '${pigment}': ${detail}`);

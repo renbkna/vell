@@ -631,9 +631,9 @@
     "statusBarItem.prominentHoverBackground": "#6C89EF",
     "statusBarItem.remoteHoverBackground": "#6C89EF",
     "commandCenter.activeBorder": "#4F6ADB",
-    "symbolIcon.arrayForeground": "#9A7ED2",
-    "symbolIcon.colorForeground": "#9A7ED2",
-    "terminalSymbolIcon.inlineSuggestionForeground": "#9A7ED2",
+    "symbolIcon.arrayForeground": "#9A7FD1",
+    "symbolIcon.colorForeground": "#9A7FD1",
+    "terminalSymbolIcon.inlineSuggestionForeground": "#9A7FD1",
     "symbolIcon.booleanForeground": "#BA76B8",
     "symbolIcon.nullForeground": "#BA76B8",
     "symbolIcon.constantForeground": "#BA76B8",
@@ -1080,7 +1080,7 @@
         "markup.italic"
       ],
       "settings": {
-        "foreground": "#9A7ED2",
+        "foreground": "#9A7FD1",
         "fontStyle": "italic"
       }
     },

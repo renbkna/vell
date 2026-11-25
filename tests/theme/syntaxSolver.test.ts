@@ -9,7 +9,11 @@ import {
   maximumSrgbChroma,
   oklchToHex,
 } from '../../scripts/colorScience.mjs';
-import { GAMUT_MARGIN, solveSyntaxPigments } from '../../scripts/syntaxSolver.mjs';
+import {
+  evaluateSyntaxSaturationBand,
+  GAMUT_MARGIN,
+  solveSyntaxPigments,
+} from '../../scripts/syntaxSolver.mjs';
 
 const hierarchy = [
   { tier: 'lead', pigments: ['syntax:control', 'syntax:function'], minimumStepOverNext: 4 },
@@ -35,17 +39,15 @@ function solve(
   canvas: string,
   appearance: 'dark' | 'light',
   saturation: number,
-  maximumRichness?: number,
-  bandMaximum?: number
+  band?: import('../../scripts/themeDefinition.mjs').SaturationBand
 ) {
   const solved = solveSyntaxPigments({
     appearance,
-    bandMaximum,
+    band,
     canvas,
     coloredPigments: new Set(['syntax:control', 'syntax:function', 'syntax:data', 'syntax:string']),
     hierarchy,
     hue: (pigment) => hues[pigment] ?? null,
-    maximumRichness,
     owner: 'Fixture',
     plainPigment: 'syntax:variable',
     targets: {
@@ -57,7 +59,7 @@ function solve(
   return Object.fromEntries(
     Object.entries(solved).map(([pigment, [L, C]]) => [
       pigment,
-      oklchToHex({ L, C, h: hues[pigment] ?? 0 }),
+      oklchToHex({ L, C, h: hues[pigment] ?? Number.NaN }),
     ])
   ) as Record<string, string>;
 }
@@ -72,7 +74,11 @@ test('solved syntax colors meet their H-K APCA targets and plain text meets stan
     ['#010004', 'dark'],
     ['#F6F4FD', 'light'],
   ] as const) {
-    const colors = solve(canvas, appearance, appearance === 'dark' ? 68 : 48, 0.88);
+    const colors = solve(canvas, appearance, appearance === 'dark' ? 68 : 48, {
+      minimum: appearance === 'dark' ? 64 : 44,
+      maximum: appearance === 'dark' ? 72 : 52,
+      maximumRichness: 0.88,
+    });
     for (const [pigment, color] of Object.entries(colors)) {
       const actual =
         pigment === 'syntax:variable' ? apcaContrast(color, canvas) : hkApcaContrast(color, canvas);
@@ -81,11 +87,11 @@ test('solved syntax colors meet their H-K APCA targets and plain text meets stan
   }
 });
 
-test('lower tiers cap perceptual colorfulness M at their share of the saturation target', () => {
+test('lower tiers cap perceptual colorfulness M at their share of the saturation target even when band.maximum is higher', () => {
   const canvas = '#010004';
-  const colors = solve(canvas, 'dark', 68, 0.88);
+  const colors = solve(canvas, 'dark', 68, { minimum: 64, maximum: 72, maximumRichness: 0.88 });
   const ceiling = 0.8 * 68;
-  // Support pigments stay under 80% of the lead colorfulness M without a gamut-capped blue lead throttling them.
+  // Support pigments stay under 80% of the theme saturation target even with a wider band maximum.
   for (const pigment of ['syntax:data', 'syntax:string']) {
     const m = cam16Colorfulness(colors[pigment]!, canvas);
     expect(m).toBeLessThanOrEqual(ceiling);
@@ -109,16 +115,27 @@ test('narrow-gamut hues stay inside sRGB and respect GAMUT_MARGIN even without m
 
 test('maximumRichness caps narrow-gamut hues at a matte ceiling instead of neon gamut edge', () => {
   const uncapped = solve('#040408', 'dark', 60);
-  const matte = solve('#040408', 'dark', 60, 0.84);
+  const matte = solve('#040408', 'dark', 60, { minimum: 50, maximum: 64, maximumRichness: 0.84 });
   expect(gamutRelativeRichness(uncapped['syntax:function']!)).toBeGreaterThan(0.9);
   expect(gamutRelativeRichness(matte['syntax:function']!)).toBeLessThanOrEqual(0.84);
   expect(gamutRelativeRichness(matte['syntax:function']!)).toBeGreaterThan(0.8);
 });
 
-test('8-bit quantization never pushes rendered colorfulness M past bandMaximum', () => {
+test('8-bit quantization stays inside the declared band at both band.minimum and band.maximum', () => {
   const canvas = '#010004';
-  const colors = solve(canvas, 'dark', 72, 0.9, 72);
-  expect(cam16Colorfulness(colors['syntax:control']!, canvas)).toBeLessThanOrEqual(72);
+  const band = { minimum: 64, maximum: 72, maximumRichness: 0.88 };
+  for (const saturation of [band.minimum, band.maximum]) {
+    const colors = solve(canvas, 'dark', saturation, band);
+    for (const [pigment, ceiling] of [
+      ['syntax:control', Number.POSITIVE_INFINITY],
+      ['syntax:data', 0.8 * band.maximum],
+      ['syntax:string', 0.8 * band.maximum],
+    ] as const) {
+      const evaluated = evaluateSyntaxSaturationBand(colors[pigment]!, canvas, band, ceiling);
+      expect(evaluated.value).toBeGreaterThanOrEqual(evaluated.minimum);
+      expect(evaluated.value).toBeLessThanOrEqual(evaluated.maximum);
+    }
+  }
 });
 
 test('an unreachable contrast target fails with the pigment named', () => {

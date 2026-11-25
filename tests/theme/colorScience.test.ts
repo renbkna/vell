@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import {
   apcaContrast,
   cam16Colorfulness,
+  cam16ColorfulnessAtOklch,
   colorMetrics,
   compareColors,
   contrastRatio,
@@ -11,12 +12,16 @@ import {
   hexToOklab,
   hexToOklch,
   hkApcaContrast,
+  hueInsideRange,
   maximumSrgbChroma,
+  measureContrast,
   oklabDelta,
   oklabToOklr,
   oklchToHex,
   oklrToOklab,
   quantizeDiagnosticNumber,
+  signedApcaContrast,
+  signedHkApcaContrast,
 } from '../../scripts/colorScience.mjs';
 import { opaqueHex } from '../../scripts/colorUtils.mjs';
 
@@ -94,6 +99,20 @@ test('APCA contrast reproduces the APCA-W3 0.0.98G-4g reference values in both p
   expect(apcaContrast('#000000', '#AAAAAA')).toBeCloseTo(58.146, 2);
   expect(apcaContrast('#AAAAAA', '#000000')).toBeCloseTo(56.24, 1);
   expect(apcaContrast('#777777', '#777777')).toBe(0);
+  // Signed APCA-W3 0.0.98G-4g: positive for dark-on-light (BoW), negative for light-on-dark (WoB).
+  expect(signedApcaContrast('#888888', '#FFFFFF')).toBeCloseTo(63.056, 2);
+  expect(signedApcaContrast('#FFFFFF', '#888888')).toBeCloseTo(-68.541, 2);
+  expect(signedHkApcaContrast('#A66CFF', '#040408')).toBeLessThan(
+    signedApcaContrast('#A66CFF', '#040408')
+  );
+  expect(measureContrast('apca', '#FFFFFF', '#040408')).toBe(apcaContrast('#FFFFFF', '#040408'));
+  expect(measureContrast('hk-apca', '#A66CFF', '#040408')).toBe(
+    hkApcaContrast('#A66CFF', '#040408')
+  );
+  expect(measureContrast('wcag', '#FFFFFF', '#000000')).toBeCloseTo(21, 5);
+  expect(() => measureContrast('unknown' as any, '#FFFFFF', '#000000')).toThrow(
+    "Unsupported contrast metric 'unknown'"
+  );
 });
 
 test('H-K APCA reduces to APCA on achromatic and light-mode text, and follows Hellwig 2022 hue sensitivity', () => {
@@ -115,18 +134,45 @@ test('H-K APCA reduces to APCA on achromatic and light-mode text, and follows He
   expect(blueBoost).toBeGreaterThan(yellowBoost * 3);
   expect(violetBoost).toBeGreaterThan(yellowBoost * 2.5);
 
-  // CAM16 appearance correlates report zero colorfulness for achromatic grays and positive M for pigments.
+  // CAM16 appearance correlates map D65 white to exact J = 100, achromatic grays to M = 0,
+  // and full-scale Hellwig, Stolitzka & Fairchild (2022) J_HK (unscaled by glyph factor).
+  for (const bg of ['#040408', '#F6F4FD']) {
+    const whiteCam = hexToCam16('#FFFFFF', bg);
+    expect(whiteCam.J).toBe(100);
+    expect(whiteCam.C).toBe(0);
+    expect(whiteCam.M).toBe(0);
+  }
   const grayCam = hexToCam16('#808080', '#040408');
   expect(grayCam.C).toBe(0);
   expect(grayCam.M).toBe(0);
   expect(grayCam.h).toBeNaN();
-  expect(cam16Colorfulness('#A66CFF', '#040408')).toBeGreaterThan(50);
+  const purpleCam = hexToCam16('#A66CFF', '#040408');
+  expect(purpleCam.M).toBeGreaterThan(50);
+  expect(purpleCam.Jhk - purpleCam.J).toBeGreaterThan(10);
+
+  // CAM16 viewing conditions vary continuously with canvas luminance (no step jump at bgY = 2 or 50).
+  expect(
+    Math.abs(cam16Colorfulness('#A66CFF', '#272727') - cam16Colorfulness('#A66CFF', '#262626'))
+  ).toBeLessThan(1);
+  expect(
+    Math.abs(cam16Colorfulness('#A66CFF', '#BCBCBC') - cam16Colorfulness('#A66CFF', '#BBBBBB'))
+  ).toBeLessThan(1);
+  // Out-of-gamut OKLCH coordinates are rejected rather than silently clipped.
+  expect(() => cam16ColorfulnessAtOklch({ L: 0.7, C: 0.4, h: 262 }, '#010004')).toThrow(
+    'outside the sRGB gamut'
+  );
+  // Hue range checks normalize finite hues and reject invalid bounds.
+  expect(hueInsideRange(370, 0, 20)).toBe(true);
+  expect(hueInsideRange(-10, 340, 20)).toBe(true);
+  expect(hueInsideRange(Number.NaN, 100, 200)).toBe(false);
+  expect(() => hueInsideRange(10, -1, 20)).toThrow('Hue minimum');
 });
 
 test('translucent observations require the owning backdrop', () => {
   expect(opaqueHex('#FFFFFF80', '#000000')).toBe('#808080');
   expect(() => opaqueHex('#FFFFFF80')).toThrow('requires an explicit opaque background');
   expect(() => opaqueHex('#FFFFFF80', '#00000080')).toThrow("Backdrop '#00000080' must be opaque");
+  expect(() => opaqueHex('#FFFFFF', '#00000080')).toThrow("Backdrop '#00000080' must be opaque");
   expect(() => contrastRatio('#FFFFFF80', '#000000')).toThrow(
     'requires an explicit opaque background'
   );

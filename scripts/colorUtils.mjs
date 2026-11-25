@@ -57,19 +57,18 @@ export function opaqueHexDigits(color) {
  */
 export function opaqueHex(color, background) {
   const foreground = parseHexColor(color);
+  const backdrop = background === undefined ? undefined : parseHexColor(background);
+
+  if (backdrop !== undefined && backdrop.alpha !== 255) {
+    throw new Error(`Backdrop '${background}' must be opaque`);
+  }
 
   if (foreground.alpha === 255) {
     return `#${foreground.hex}`;
   }
 
-  if (background === undefined) {
+  if (backdrop === undefined) {
     throw new Error(`Translucent color '${color}' requires an explicit opaque background`);
-  }
-
-  const backdrop = parseHexColor(background);
-
-  if (backdrop.alpha !== 255) {
-    throw new Error(`Backdrop '${background}' must be opaque`);
   }
 
   const alpha = foreground.alpha / 255;

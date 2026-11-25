@@ -348,6 +348,29 @@ test('theme recipe validation rejects incomplete or out-of-gamut color authority
   expect(() => resolveThemeRecipe(outOfGamut, source!.slug, DEFAULT_DEFINITION)).toThrow(
     'outside the sRGB gamut'
   );
+
+  // Any positive chroma on a pigment without an owned hue is rejected, even below ACHROMATIC_CHROMA.
+  const dawnRecipe = readDefaultThemeRecipe({ slug: 'tyrian-dawn' });
+  const unownedChroma = structuredClone(dawnRecipe);
+  unownedChroma.oklch['ui:text.onAccent'] = [1, 0.000002];
+  expect(() => validateThemeRecipe(unownedChroma, 'tyrian-dawn', DEFAULT_DEFINITION)).toThrow(
+    "pigment 'ui:text.onAccent' has chroma without an owned hue."
+  );
+
+  // Colored syntax and diagnostic pigments must own a hue in every hue profile.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-chromatic-hue-'));
+  try {
+    fs.cpSync('source', path.join(root, 'source'), { recursive: true });
+    const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
+    const family = readSourceData<any>(familyPath);
+    family.pigmentHues['syntax:file'].core = null;
+    writeSourceData(familyPath, family);
+    expect(() => loadThemeDefinitionContext(root)).toThrow(
+      "Theme family chromatic pigment 'syntax:file' must define every hue."
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('production snapshots reject unreadable palettes while inspection snapshots preserve the violation', () => {

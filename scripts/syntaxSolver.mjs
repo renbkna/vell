@@ -1,14 +1,14 @@
 // @ts-check
 
 import {
-  apcaContrast,
   cam16Colorfulness,
   cam16ColorfulnessAtOklch,
   gamutRelativeRichness,
   hexToOklch,
-  hkApcaContrast,
   maximumSrgbChroma,
   oklchToHex,
+  signedApcaContrast,
+  signedHkApcaContrast,
 } from './colorScience.mjs';
 
 /**
@@ -75,6 +75,7 @@ export function evaluateSyntaxSaturationBand(
     : Number.POSITIVE_INFINITY;
   const maximum = Math.min(band.maximum, ceiling, gamutBound);
   return {
+    gamutBound,
     maximum,
     minimum: (maximum * band.minimum) / band.maximum,
     value,
@@ -112,46 +113,48 @@ export function syntaxColorfulnessCeilings(hierarchy, referenceColorfulness) {
  *   hierarchy: readonly SyntaxHierarchyTier[];
  *   plainPigment: string;
  *   coloredPigments: ReadonlySet<string>;
- *   bandMaximum?: number;
- *   maximumRichness?: number;
+ *   band?: SaturationBand;
  *   owner: string;
  * }} input
  * @returns {Record<string, [number, number]>}
  */
 export function solveSyntaxPigments(input) {
-  const { canvas, appearance, targets, hierarchy, plainPigment, coloredPigments, owner } = input;
+  const { band, canvas, appearance, targets, hierarchy, plainPigment, coloredPigments, owner } =
+    input;
   const canvasLightness = hexToOklch(canvas).L;
-  const margin = effectiveGamutMargin(input.maximumRichness);
-  // Allow 8-bit quantization up to the band's upper bound without ever clamping
-  // an out-of-band recipe target down to pass family validation.
-  const colorfulnessUpperBound = Math.max(
-    targets.saturation,
-    input.bandMaximum ?? targets.saturation
-  );
+  const margin = effectiveGamutMargin(band?.maximumRichness);
+  const inBand =
+    band !== undefined && targets.saturation >= band.minimum && targets.saturation <= band.maximum;
 
   /**
    * @param {string} pigment
    * @param {number} target
    * @param {{
    *   targetM?: number;
-   *   ceilingM?: number;
-   *   measureContrast?: (text: string, background: string) => number;
+   *   tierCeilingM?: number;
+   *   bandCeilingM?: number;
+   *   measureSignedContrast?: (text: string, background: string) => number;
    * }} [options]
    * @returns {[number, number]}
    */
   const solve = (pigment, target, options = {}) => {
     const {
       targetM = targets.saturation,
-      ceilingM = Number.POSITIVE_INFINITY,
-      measureContrast = hkApcaContrast,
+      tierCeilingM = Number.POSITIVE_INFINITY,
+      bandCeilingM = Number.POSITIVE_INFINITY,
+      measureSignedContrast = signedHkApcaContrast,
     } = options;
     const hue = input.hue(pigment);
     const isColored = coloredPigments.has(pigment);
-    const effectiveCeilingM = isColored ? Math.min(ceilingM, colorfulnessUpperBound) : Infinity;
-    const effectiveRichnessCeiling = isColored ? margin : Infinity;
+    // Out-of-band recipes keep their authored target so family validation
+    // rejects drift rather than seeing a silently clamped palette.
+    const strictUpperM = isColored
+      ? Math.min(tierCeilingM, inBand && band ? band.maximum : Number.POSITIVE_INFINITY)
+      : Number.POSITIVE_INFINITY;
 
-    let capM = Math.min(targetM, effectiveCeilingM);
+    let capM = Math.min(targetM, strictUpperM);
     let gamutCap = margin;
+    let relaxedTierCap = false;
     for (let retry = 0; retry <= CEILING_RETRIES; retry += 1) {
       const chromaAt = buildChromaModel({
         canvas,
@@ -167,21 +170,39 @@ export function solveSyntaxPigments(input) {
         canvas,
         canvasLightness,
         chromaAt,
-        hue: hue ?? 0,
-        measureContrast,
+        hue: hue ?? Number.NaN,
+        measureSignedContrast,
         owner,
         pigment,
         target,
       });
       const chroma = chromaAt(lightness);
-      const renderedHex = oklchToHex({ C: chroma, L: lightness, h: hue ?? 0 });
-      const renderedM = isColored ? cam16Colorfulness(renderedHex, canvas) : 0;
-      const richnessOk =
-        !Number.isFinite(effectiveRichnessCeiling) ||
-        gamutRelativeRichness(renderedHex) <= effectiveRichnessCeiling;
-      if (renderedM <= effectiveCeilingM && richnessOk) return [lightness, chroma];
-      if (!richnessOk) gamutCap *= CEILING_RETRY_FACTOR;
-      if (renderedM > effectiveCeilingM) capM = Math.min(capM, renderedM) * CEILING_RETRY_FACTOR;
+      if (!isColored) return [lightness, chroma];
+      const renderedHex = oklchToHex({ C: chroma, L: lightness, h: hue ?? Number.NaN });
+      const richnessOk = gamutRelativeRichness(renderedHex) <= margin;
+      if (band === undefined) {
+        const renderedM = cam16Colorfulness(renderedHex, canvas);
+        if (richnessOk && renderedM <= strictUpperM) return [lightness, chroma];
+        if (!richnessOk) gamutCap *= CEILING_RETRY_FACTOR;
+        if (renderedM > strictUpperM) capM *= CEILING_RETRY_FACTOR;
+        continue;
+      }
+
+      const evaluated = evaluateSyntaxSaturationBand(renderedHex, canvas, band, bandCeilingM);
+      const upperBoundM = inBand ? evaluated.maximum : evaluated.gamutBound;
+      const upperCeilingM = relaxedTierCap ? upperBoundM : Math.min(strictUpperM, upperBoundM);
+      const upperOk = evaluated.value <= upperCeilingM;
+      const floorOk = !inBand || evaluated.value >= evaluated.minimum;
+      if (richnessOk && upperOk && floorOk) return [lightness, chroma];
+      if (!richnessOk || !upperOk) {
+        if (!richnessOk) gamutCap *= CEILING_RETRY_FACTOR;
+        if (!upperOk) capM *= CEILING_RETRY_FACTOR;
+      } else {
+        // When targets.saturation sits at band.minimum, 8-bit quantization can
+        // round just below the band floor; nudge upward inside the band.
+        relaxedTierCap = true;
+        capM /= CEILING_RETRY_FACTOR;
+      }
     }
     throw new Error(
       `${owner} syntax pigment '${pigment}' cannot render under its colorfulness ceiling.`
@@ -196,18 +217,21 @@ export function solveSyntaxPigments(input) {
     solved[pigment] = solve(pigment, tierTarget(targets, lead.tier, owner));
   }
   const targetCeilings = syntaxColorfulnessCeilings(hierarchy, targets.saturation);
-  const contractCeilings = syntaxColorfulnessCeilings(hierarchy, colorfulnessUpperBound);
+  const bandCeilings =
+    band === undefined ? new Map() : syntaxColorfulnessCeilings(hierarchy, band.maximum);
   for (const { tier, pigments } of lowerTiers) {
     for (const pigment of pigments) {
       const colored = coloredPigments.has(pigment);
+      const tierCeiling = targetCeilings.get(pigment);
       solved[pigment] = solve(pigment, tierTarget(targets, tier, owner), {
-        ceilingM: colored ? (contractCeilings.get(pigment) ?? Number.POSITIVE_INFINITY) : Infinity,
-        targetM: colored ? (targetCeilings.get(pigment) ?? targets.saturation) : 0,
+        bandCeilingM: colored ? (bandCeilings.get(pigment) ?? Number.POSITIVE_INFINITY) : Infinity,
+        targetM: colored ? (tierCeiling ?? targets.saturation) : 0,
+        tierCeilingM: colored ? (tierCeiling ?? Number.POSITIVE_INFINITY) : Infinity,
       });
     }
   }
   solved[plainPigment] = solve(plainPigment, tierTarget(targets, PLAIN_TARGET, owner), {
-    measureContrast: apcaContrast,
+    measureSignedContrast: signedApcaContrast,
   });
   return solved;
 }
@@ -255,14 +279,15 @@ function buildChromaModel({ canvas, capM, colored, gamutCap, hue, pigment, targe
 
 /**
  * Bisects lightness between the canvas and the far end of the text's
- * direction; APCA contrast rises monotonically along that path.
+ * direction; directed signed APCA contrast rises monotonically in the target
+ * polarity (wrong-polarity candidates evaluate <= 0).
  * @param {{
  *   appearance: ThemeAppearance;
  *   canvas: string;
  *   canvasLightness: number;
  *   chromaAt: (lightness: number) => number;
  *   hue: number;
- *   measureContrast: (text: string, background: string) => number;
+ *   measureSignedContrast: (text: string, background: string) => number;
  *   owner: string;
  *   pigment: string;
  *   target: number;
@@ -274,14 +299,16 @@ function solveLightness({
   canvasLightness,
   chromaAt,
   hue,
-  measureContrast,
+  measureSignedContrast,
   owner,
   pigment,
   target,
 }) {
+  const polaritySign = appearance === 'dark' ? -1 : 1;
   /** @param {number} lightness */
   const contrast = (lightness) =>
-    measureContrast(oklchToHex({ C: chromaAt(lightness), L: lightness, h: hue }), canvas);
+    polaritySign *
+    measureSignedContrast(oklchToHex({ C: chromaAt(lightness), L: lightness, h: hue }), canvas);
   let near = canvasLightness;
   let far = appearance === 'dark' ? 1 : 0;
   if (contrast(far) < target) {

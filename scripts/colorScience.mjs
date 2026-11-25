@@ -53,15 +53,26 @@ const OKLAB_FROM_LMS_ROOT = Object.freeze(
 const RGB_FROM_OKLAB_LMS = invert3x3(OKLAB_LMS_FROM_RGB);
 const LMS_ROOT_FROM_OKLAB = invert3x3(OKLAB_FROM_LMS_ROOT);
 
-/** CIE D65 reference white tristimulus (Y = 100). */
-const D65_WHITE_XYZ = Object.freeze(/** @type {const} */ ([95.047, 100, 108.883]));
-/** Linear sRGB [0, 1] -> CIE XYZ (Y in [0, 100]). @type {Matrix3x3} */
+/**
+ * Linear sRGB [0, 1] -> CIE XYZ (Y in [0, 100]), derived to full IEEE-754
+ * precision from IEC 61966-2-1 primaries R(0.64,0.33), G(0.30,0.60),
+ * B(0.15,0.06) and CIE D65 white (0.3127, 0.3290) so Y sums to exact 100.
+ * @type {Matrix3x3}
+ */
 const XYZ_FROM_SRGB = Object.freeze(
   /** @type {const} */ ([
-    Object.freeze(/** @type {const} */ ([41.24564, 35.75761, 18.04375])),
-    Object.freeze(/** @type {const} */ ([21.26729, 71.51522, 7.2175])),
-    Object.freeze(/** @type {const} */ ([1.93339, 11.9192, 95.03041])),
+    Object.freeze(
+      /** @type {const} */ ([41.239079926595934, 35.7584339383878, 18.048078840183422])
+    ),
+    Object.freeze(/** @type {const} */ ([21.263900587151028, 71.5168678767756, 7.21923153607337])),
+    Object.freeze(
+      /** @type {const} */ ([1.9330818715591822, 11.919477979462597, 95.05321522496605])
+    ),
   ])
+);
+/** CIE D65 reference white tristimulus derived from `XYZ_FROM_SRGB` (single source of truth). */
+const D65_WHITE_XYZ = Object.freeze(
+  /** @type {readonly [number, number, number]} */ (multiply3x3(XYZ_FROM_SRGB, [1, 1, 1]))
 );
 /** CIE 248:2022 CAM16 sharpened cone matrix M_16. @type {Matrix3x3} */
 const CAM16_M16 = Object.freeze(
@@ -71,13 +82,19 @@ const CAM16_M16 = Object.freeze(
     Object.freeze(/** @type {const} */ ([-0.002079, 0.048952, 0.953127])),
   ])
 );
-const CAM16_SURROUNDS = Object.freeze({
-  average: Object.freeze({ Nc: 1, c: 0.69 }),
-  dark: Object.freeze({ Nc: 0.8, c: 0.525 }),
-  dim: Object.freeze({ Nc: 0.9, c: 0.59 }),
+/**
+ * CIE 248:2022 CAM16 surround anchors (dark, dim, average) paired with their
+ * background luminance (`Yb`) and adapting-field luminance (`La`, cd/m²)
+ * knots. Interpolating continuously in log(Yb) avoids step jumps in M and J.
+ */
+const CAM16_ANCHORS = Object.freeze({
+  dark: Object.freeze({ La: 12, Nc: 0.8, Yb: 1.5, c: 0.525 }),
+  dim: Object.freeze({ La: 20, Nc: 0.9, Yb: 20, c: 0.59 }),
+  average: Object.freeze({ La: 64, Nc: 1, Yb: 50, c: 0.69 }),
 });
 
 /**
+ * @typedef {'apca' | 'hk-apca' | 'wcag'} ContrastMetric
  * @typedef {{ L: number; a: number; b: number }} Oklab
  * @typedef {{ C: number; L: number; h: number }} Oklch
  * @typedef {{ C: number; J: number; Jhk: number; M: number; h: number; s: number }} Cam16
@@ -147,6 +164,32 @@ export function contrastRatio(foreground, background) {
 }
 
 /**
+ * Single owner of contrast metric dispatch across safety contracts and
+ * consumer projections.
+ * @param {ContrastMetric} metric
+ * @param {string} foreground
+ * @param {string} background
+ */
+export function measureContrast(metric, foreground, background) {
+  if (metric === 'apca') return apcaContrast(foreground, background);
+  if (metric === 'hk-apca') return hkApcaContrast(foreground, background);
+  if (metric === 'wcag') return contrastRatio(foreground, background);
+  throw new Error(`Unsupported contrast metric '${String(metric)}'.`);
+}
+
+/**
+ * Signed APCA-W3 0.0.98G-4g lightness contrast (Lc): positive for dark text on
+ * a light background (BoW), negative for light text on a dark background (WoB).
+ * @param {string} text
+ * @param {string} background
+ */
+export function signedApcaContrast(text, background) {
+  const textY = apcaLuminance(opaqueHex(text));
+  const backgroundY = apcaLuminance(opaqueHex(background));
+  return signedApcaContrastFromLuminance(textY, backgroundY);
+}
+
+/**
  * APCA-W3 0.0.98G-4g lightness contrast (Lc) of text on its background, as an
  * absolute value: dark-on-light and light-on-dark text both report a positive
  * Lc. WCAG 2 ratios overrate light text on dark backgrounds; Lc tracks
@@ -155,34 +198,32 @@ export function contrastRatio(foreground, background) {
  * @param {string} background
  */
 export function apcaContrast(text, background) {
-  const textY = apcaLuminance(opaqueHex(text));
-  const backgroundY = apcaLuminance(opaqueHex(background));
-  return apcaContrastFromLuminance(textY, backgroundY);
+  return Math.abs(signedApcaContrast(text, background));
 }
 
 /**
- * Helmholtz–Kohlrausch-compensated APCA contrast for chromatic code on dark
- * backgrounds, using CIE 248:2022 CAM16 viewing conditions for the background
- * and Hellwig & Fairchild (2022) H-K lightness lift anchored on actual APCA
- * luminance. Reduces identically to `apcaContrast` for achromatic text and
+ * Signed Helmholtz–Kohlrausch-compensated APCA contrast: negative for light
+ * chromatic text on dark backgrounds (with Hellwig, Stolitzka & Fairchild 2022
+ * H-K lightness lift scaled for code glyphs and anchored on actual APCA
+ * luminance), and identical to `signedApcaContrast` for achromatic text and
  * dark-on-light polarity.
  * @param {string} text
  * @param {string} background
  */
-export function hkApcaContrast(text, background) {
+export function signedHkApcaContrast(text, background) {
   const opaqueText = opaqueHex(text);
   const opaqueBackground = opaqueHex(background);
   const rawTextLuminance = apcaUnclampedLuminance(opaqueText);
   const textY = apcaSoftClamp(rawTextLuminance);
   const backgroundY = apcaLuminance(opaqueBackground);
-  const raw = apcaContrastFromLuminance(textY, backgroundY);
+  const raw = signedApcaContrastFromLuminance(textY, backgroundY);
   if (textY <= backgroundY) return raw;
 
   const vc = cam16ViewingConditions(opaqueBackground);
   const cam = cam16FromLinearRgb(hexToLinearRgb(opaqueText), vc);
   if (cam.C === 0 || !Number.isFinite(cam.h) || cam.J <= 0) return raw;
 
-  const deltaJ = cam.Jhk - cam.J;
+  const deltaJ = HK_GLYPH_SCALE * (cam.Jhk - cam.J);
   if (deltaJ <= 0) return raw;
   const baseAchromaticY = cam16AchromaticLuminance(cam.J, vc);
   const boostedAchromaticY = cam16AchromaticLuminance(Math.min(100, cam.J + deltaJ), vc);
@@ -190,7 +231,18 @@ export function hkApcaContrast(text, background) {
     baseAchromaticY > 0
       ? Math.min(1, rawTextLuminance * (boostedAchromaticY / baseAchromaticY))
       : rawTextLuminance;
-  return apcaContrastFromLuminance(apcaSoftClamp(effectiveLuminance), backgroundY);
+  return signedApcaContrastFromLuminance(apcaSoftClamp(effectiveLuminance), backgroundY);
+}
+
+/**
+ * Unsigned Helmholtz–Kohlrausch-compensated APCA contrast for chromatic code on
+ * dark backgrounds. Reduces identically to `apcaContrast` for achromatic text
+ * and dark-on-light polarity.
+ * @param {string} text
+ * @param {string} background
+ */
+export function hkApcaContrast(text, background) {
+  return Math.abs(signedHkApcaContrast(text, background));
 }
 
 /**
@@ -223,11 +275,28 @@ export function cam16Colorfulness(color, background) {
  * @param {string} background
  */
 export function cam16ColorfulnessAtOklch(color, background) {
-  const linear = oklchToLinearRgb(color).map((channel) => Math.min(1, Math.max(0, channel)));
   return cam16FromLinearRgb(
-    /** @type {[number, number, number]} */ (linear),
+    oklchToInGamutLinearRgb(color),
     cam16ViewingConditions(opaqueHex(background))
   ).M;
+}
+
+/**
+ * Interpolates CIE 248:2022 surround (`c`, `Nc`) and adapting luminance (`La`)
+ * continuously in `log(Yb)` between the dark, dim, and average display anchors.
+ * @param {number} Yb
+ */
+function interpolateCam16Anchor(Yb) {
+  const { dark, dim, average } = CAM16_ANCHORS;
+  if (Yb <= dark.Yb) return { La: dark.La, Nc: dark.Nc, c: dark.c };
+  if (Yb >= average.Yb) return { La: average.La, Nc: average.Nc, c: average.c };
+  const [low, high] = Yb < dim.Yb ? [dark, dim] : [dim, average];
+  const t = (Math.log(Yb) - Math.log(low.Yb)) / (Math.log(high.Yb) - Math.log(low.Yb));
+  return {
+    La: Math.exp(Math.log(low.La) + (Math.log(high.La) - Math.log(low.La)) * t),
+    Nc: low.Nc + (high.Nc - low.Nc) * t,
+    c: low.c + (high.c - low.c) * t,
+  };
 }
 
 /**
@@ -241,10 +310,8 @@ function cam16ViewingConditions(background) {
 
   const [, bgY] = multiply3x3(XYZ_FROM_SRGB, hexToLinearRgb(background));
   // Near-black displays still have ~1.5% ambient flare floor; avoids Nbb singularity at Yb = 0.
-  const Yb = Math.max(1.5, Math.min(98, bgY));
-  const surround =
-    bgY >= 50 ? CAM16_SURROUNDS.average : bgY < 2 ? CAM16_SURROUNDS.dark : CAM16_SURROUNDS.dim;
-  const La = bgY >= 50 ? 64 : bgY < 2 ? 12 : 20;
+  const Yb = Math.max(CAM16_ANCHORS.dark.Yb, Math.min(98, bgY));
+  const { La, Nc, c } = interpolateCam16Anchor(Yb);
   const [Rw, Gw, Bw] = multiply3x3(CAM16_M16, D65_WHITE_XYZ);
   // Self-luminous sRGB display white is the viewer's adapted white (discounting the illuminant,
   // D = 1), so neutral sRGB grays are strictly achromatic (a = b = C = M = 0).
@@ -271,8 +338,8 @@ function cam16ViewingConditions(background) {
     Dr,
     Fl,
     Nbb,
-    Nc: surround.Nc,
-    c: surround.c,
+    Nc,
+    c,
     linW,
     n,
     z,
@@ -298,8 +365,7 @@ function cam16FromLinearRgb(linearRgb, vc) {
   const A = ((40 * Ra + 20 * Ga + Ba) / 20) * vc.Nbb;
   const J = A <= 0 ? 0 : 100 * (A / vc.Aw) ** (vc.c * vc.z);
   const hue = (radiansToDegrees(Math.atan2(b, a)) + 360) % 360;
-  const hPrime = hue < 20.14 ? hue + 360 : hue;
-  const eT = 0.25 * (Math.cos(degreesToRadians(hPrime) + 2) + 3.8);
+  const eT = 0.25 * (Math.cos(degreesToRadians(hue) + 2) + 3.8);
   const t =
     u + 0.305 <= 0 ? 0 : ((50000 / 13) * vc.Nc * vc.Nbb * eT * Math.hypot(a, b)) / (u + 0.305);
   const alpha = t ** 0.9 * (1.64 - 0.29 ** vc.n) ** 0.73;
@@ -309,7 +375,7 @@ function cam16FromLinearRgb(linearRgb, vc) {
   }
   const M = chroma * vc.Fl ** 0.25;
   const s = J > 0 ? 50 * Math.sqrt((alpha * vc.c) / (vc.Aw + 4)) : 0;
-  const Jhk = J + HK_GLYPH_SCALE * hellwigHkHueFactor(hue) * chroma ** 0.587;
+  const Jhk = J + hellwigHkHueFactor(hue) * chroma ** 0.587;
   return { C: chroma, J, Jhk, M, h: hue >= 360 ? 0 : hue, s };
 }
 
@@ -343,13 +409,15 @@ function cam16AchromaticLuminance(J, vc) {
 }
 
 /** @param {number} textY @param {number} backgroundY */
-function apcaContrastFromLuminance(textY, backgroundY) {
+function signedApcaContrastFromLuminance(textY, backgroundY) {
   if (Math.abs(backgroundY - textY) < 0.0005) return 0;
-  const strength =
-    backgroundY > textY
-      ? (backgroundY ** 0.56 - textY ** 0.57) * 1.14
-      : (textY ** 0.62 - backgroundY ** 0.65) * 1.14;
-  return strength < 0.1 ? 0 : (strength - 0.027) * 100;
+  const darkOnLight = backgroundY > textY;
+  const strength = darkOnLight
+    ? (backgroundY ** 0.56 - textY ** 0.57) * 1.14
+    : (textY ** 0.62 - backgroundY ** 0.65) * 1.14;
+  if (strength < 0.1) return 0;
+  const magnitude = (strength - 0.027) * 100;
+  return darkOnLight ? magnitude : -magnitude;
 }
 
 /** APCA screen luminance with its soft black clamp. @param {string} color */
@@ -397,14 +465,8 @@ export function hexToOklch(color) {
 
 /** @param {Oklch} color @returns {string} */
 export function oklchToHex(color) {
-  const channels = oklchToLinearRgb(color);
-  if (channels.some((channel) => channel < -GAMUT_EPSILON || channel > 1 + GAMUT_EPSILON)) {
-    throw new Error(`OKLCH color ${JSON.stringify(color)} is outside the sRGB gamut.`);
-  }
-
-  return `#${channels
-    .map((channel) => toHexByte(linearToSrgbChannel(Math.min(1, Math.max(0, channel))) * 255))
-    .join('')}`;
+  const channels = oklchToInGamutLinearRgb(color);
+  return `#${channels.map((channel) => toHexByte(linearToSrgbChannel(channel) * 255)).join('')}`;
 }
 
 /**
@@ -469,7 +531,13 @@ export function hueDistance(left, right) {
 
 /** @param {number} hue @param {number} minimum @param {number} maximum */
 export function hueInsideRange(hue, minimum, maximum) {
-  return minimum <= maximum ? hue >= minimum && hue <= maximum : hue >= minimum || hue <= maximum;
+  requireFiniteRange(minimum, 0, 360, 'Hue minimum', true);
+  requireFiniteRange(maximum, 0, 360, 'Hue maximum', true);
+  if (!Number.isFinite(hue)) return false;
+  const normalized = ((hue % 360) + 360) % 360;
+  return minimum <= maximum
+    ? normalized >= minimum && normalized <= maximum
+    : normalized >= minimum || normalized <= maximum;
 }
 
 /**
@@ -483,7 +551,7 @@ export function maximumSrgbChroma(lightness, hue) {
   requireFiniteRange(hue, 0, 360, 'OKLCH hue', true);
   if (lightness === 0 || lightness === 1) return 0;
   let lower = 0;
-  let upper = 0.5;
+  let upper = SRGB_MAXIMUM_CHROMA;
   for (let index = 0; index < GAMUT_BISECTION_ITERATIONS; index += 1) {
     const middle = (lower + upper) / 2;
     if (isOklchStrictlyInSrgbGamut({ C: middle, L: lightness, h: hue })) lower = middle;
@@ -497,10 +565,30 @@ function isOklchStrictlyInSrgbGamut(color) {
   return oklchToLinearRgb(color).every((channel) => channel >= 0 && channel <= 1);
 }
 
+/**
+ * Converts an OKLCH coordinate to linear sRGB inside `[0, 1]`, rejecting
+ * colors outside the sRGB gamut beyond floating-point epsilon.
+ * @param {Oklch} color
+ * @returns {[number, number, number]}
+ */
+function oklchToInGamutLinearRgb(color) {
+  const channels = oklchToLinearRgb(color);
+  if (channels.some((channel) => channel < -GAMUT_EPSILON || channel > 1 + GAMUT_EPSILON)) {
+    throw new Error(`OKLCH color ${JSON.stringify(color)} is outside the sRGB gamut.`);
+  }
+  return [
+    Math.min(1, Math.max(0, channels[0])),
+    Math.min(1, Math.max(0, channels[1])),
+    Math.min(1, Math.max(0, channels[2])),
+  ];
+}
+
 /** @param {Oklch} color @returns {[number, number, number]} */
 function oklchToLinearRgb(color) {
   requireUnit(color.L, 'OKLCH lightness');
-  requireFiniteRange(color.C, 0, 0.5, 'OKLCH chroma');
+  if (!Number.isFinite(color.C) || color.C < 0) {
+    throw new Error('OKLCH chroma must be finite and non-negative.');
+  }
   if (color.C === 0) {
     if (!Number.isNaN(color.h)) requireFiniteRange(color.h, 0, 360, 'OKLCH hue', true);
     const gray = color.L ** 3;

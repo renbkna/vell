@@ -8,9 +8,9 @@ import {
   cam16Colorfulness,
   colorMetrics,
   compareColors,
-  contrastRatio,
   gamutRelativeRichness,
   hkApcaContrast,
+  measureContrast,
   quantizeDiagnosticNumber,
 } from './colorScience.mjs';
 import { opaqueHex } from './colorUtils.mjs';
@@ -20,11 +20,12 @@ import {
   isKnownThemeRole,
   loadThemeDefinitionContext,
   POLICY_ID_PATTERN,
+  qualifyRole,
   themeColor,
 } from './themeDefinition.mjs';
 import { loadSourceModule } from './sourceModule.mjs';
 
-/** @typedef {'apca' | 'hk-apca' | 'wcag'} SafetyContrastMetric */
+/** @typedef {import('./colorScience.mjs').ContrastMetric} SafetyContrastMetric */
 /** @typedef {{ id: string; metric: SafetyContrastMetric; minimum: number; roles: string[] }} SafetyContrast */
 /** @typedef {{ background: string; foreground: string; id: string; metric: SafetyContrastMetric; minimum: number }} SafetyContrastPair */
 /** @typedef {{ id: string; pairing: 'adjacent' | 'all'; roles: string[] }} SafetyStateComparison */
@@ -101,6 +102,23 @@ export function validateThemeSafetyContract(contract, definition) {
   for (const entry of contract.stateComparisons) {
     requireId(entry.id, ids);
     requireRoles(entry.id, entry.roles, 2, definition);
+  }
+  const contrastGuardedRoles = new Set(contract.contrast.flatMap(({ roles }) => roles));
+  const { familyContract, requiredThemeRoles } = definition;
+  for (const pigment of [
+    ...familyContract.syntaxHierarchy.flatMap(({ pigments }) => pigments),
+    familyContract.plainSyntaxPigment,
+    ...familyContract.diagnostics.pigments,
+  ]) {
+    invariant(contrastGuardedRoles.has(pigment), `contrast must guard family pigment '${pigment}'`);
+  }
+  const stateComparisonRoles = new Set(contract.stateComparisons.flatMap(({ roles }) => roles));
+  for (const role of requiredThemeRoles.brackets) {
+    const qualified = qualifyRole('brackets', role);
+    invariant(
+      stateComparisonRoles.has(qualified),
+      `stateComparisons must guard bracket role '${qualified}'`
+    );
   }
   return contract;
 }
@@ -246,17 +264,6 @@ function pairContrast(theme, pair, canvas) {
   const background = opaqueHex(themeColor(theme, pair.background), canvas);
   const foreground = opaqueHex(themeColor(theme, pair.foreground), background);
   return measureContrast(pair.metric, foreground, background);
-}
-
-/**
- * @param {SafetyContrastMetric} metric
- * @param {string} foreground
- * @param {string} background
- */
-function measureContrast(metric, foreground, background) {
-  if (metric === 'apca') return apcaContrast(foreground, background);
-  if (metric === 'hk-apca') return hkApcaContrast(foreground, background);
-  return contrastRatio(foreground, background);
 }
 
 /** @param {string[]} roles @param {SafetyStateComparison['pairing']} pairing @returns {Array<[string, string]>} */

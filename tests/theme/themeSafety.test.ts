@@ -77,6 +77,23 @@ describe('theme safety authority', () => {
     expect(() => validateThemeSafetyContract(badPair, definition)).toThrow(
       'apca minimum must be within 15..106'
     );
+
+    // Every family syntax/diagnostic pigment and bracket depth must stay guarded by the safety contract.
+    const unguardedSyntax = structuredClone(contract);
+    const codeRule = unguardedSyntax.contrast.find(({ id }) => id === 'readable-code')!;
+    codeRule.roles = codeRule.roles.filter((role) => role !== 'syntax:file');
+    expect(() => validateThemeSafetyContract(unguardedSyntax, definition)).toThrow(
+      "contrast must guard family pigment 'syntax:file'"
+    );
+
+    const unguardedBracket = structuredClone(contract);
+    const bracketRule = unguardedBracket.stateComparisons.find(
+      ({ id }) => id === 'bracket-depths'
+    )!;
+    bracketRule.roles = bracketRule.roles.filter((role) => role !== 'brackets:depth6');
+    expect(() => validateThemeSafetyContract(unguardedBracket, definition)).toThrow(
+      "stateComparisons must guard bracket role 'brackets:depth6'"
+    );
   });
 
   test('supporting UI text below its WCAG floor fails', () => {

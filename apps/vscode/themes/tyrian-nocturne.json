@@ -671,16 +671,16 @@
     "symbolIcon.textForeground": "#CEC7D8",
     "symbolIcon.variableForeground": "#CEC7D8",
     "debugTokenExpression.name": "#CEC7D8",
-    "symbolIcon.fileForeground": "#A984D6",
-    "terminalSymbolIcon.symbolicLinkFileForeground": "#A984D6",
-    "terminalSymbolIcon.fileForeground": "#A984D6",
+    "symbolIcon.fileForeground": "#A885D6",
+    "terminalSymbolIcon.symbolicLinkFileForeground": "#A885D6",
+    "terminalSymbolIcon.fileForeground": "#A885D6",
     "symbolIcon.functionForeground": "#799EE4",
     "symbolIcon.methodForeground": "#799EE4",
     "terminalSymbolIcon.methodForeground": "#799EE4",
     "terminalSymbolIcon.aliasForeground": "#799EE4",
-    "symbolIcon.snippetForeground": "#5EA664",
-    "symbolIcon.stringForeground": "#5EA664",
-    "debugTokenExpression.string": "#5EA664",
+    "symbolIcon.snippetForeground": "#5EA665",
+    "symbolIcon.stringForeground": "#5EA665",
+    "debugTokenExpression.string": "#5EA665",
     "terminal.background": "#03020A",
     "terminal.foreground": "#D0C8DA",
     "terminal.selectionBackground": "#AE55D955",
@@ -850,7 +850,7 @@
         "meta.import"
       ],
       "settings": {
-        "foreground": "#AD75B5"
+        "foreground": "#AC76B5"
       }
     },
     {
@@ -967,7 +967,7 @@
         "storage.type.string.python"
       ],
       "settings": {
-        "foreground": "#5EA664"
+        "foreground": "#5EA665"
       }
     },
     {
@@ -1098,7 +1098,7 @@
         "string.other.link"
       ],
       "settings": {
-        "foreground": "#A984D6"
+        "foreground": "#A885D6"
       }
     },
     {
@@ -1106,7 +1106,7 @@
         "markup.quote"
       ],
       "settings": {
-        "foreground": "#5EA664",
+        "foreground": "#5EA665",
         "fontStyle": "italic"
       }
     },
