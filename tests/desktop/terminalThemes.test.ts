@@ -12,6 +12,7 @@ import {
   hueDistance,
 } from '../../scripts/colorScience.mjs';
 import { opaqueHex, opaqueHexDigits } from '../../scripts/colorUtils.mjs';
+import { FETCH_ART } from '../../scripts/fetchArt.mjs';
 import {
   FASTFETCH_LOGO_ASSET_PATH,
   buildTerminalThemeAssets,
@@ -416,32 +417,47 @@ test('Starship prompts select their own variant palette backed by neutral roles'
   }
 });
 
-test('Fastfetch greetings are the logo with a caption under it', () => {
+test('Fastfetch greetings are the ASCII portrait with the info block centred beside it', () => {
+  const logo = requiredAsset(FASTFETCH_LOGO_ASSET_PATH).trimEnd();
+
+  // Without its colour markers the logo is the art, glyph for glyph.
+  expect(logo.replace(/\$(\$|[1-3])/gu, (_, kept) => (kept === '$' ? '$' : ''))).toBe(FETCH_ART);
+  // Light marks, letters and heavy glyphs take the first, second and third colour.
+  expect(logo).toMatch(/\$1[^$]*_/u);
+  expect(logo).toMatch(/\$2[^$]*z/u);
+  expect(logo).toMatch(/\$3[^$]*%/u);
+
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);
     const config = JSON.parse(requiredAsset(`terminal/fastfetch/${source.slug}.jsonc`));
     const muted = themeColor(theme, 'ui:text.muted');
-    const [lead, who, memory, disk, ...rest] = config.modules;
+    const types = config.modules.map((module: string | { type: string }) =>
+      typeof module === 'string' ? module : module.type
+    );
+    const info = ['command', 'command', 'command', 'break', 'memory', 'disk'];
+    const lead = Math.floor((FETCH_ART.split('\n').length - info.length) / 2);
 
     expect(config.display.color.output).toBe(themeColor(theme, 'terminal:foreground'));
     expect(config.display.bar.color.elapsed).toBe(themeColor(theme, 'terminal:ansi.magenta'));
     expect(config.logo.source).toBeUndefined();
-    expect(config.logo).toMatchObject({ type: 'kitty', position: 'top', cache: true });
+    expect(config.logo.type).toBe('file');
+    expect(config.logo.color).toEqual({
+      1: themeColor(theme, 'terminal:ansi.magenta'),
+      2: themeColor(theme, 'terminal:ansi.brightCyan'),
+      3: themeColor(theme, 'terminal:ansi.brightWhite'),
+    });
     expect(config.display.key).toEqual({ type: 'none' });
-    expect(rest).toEqual([]);
-    expect(lead).toBe('break');
-    expect(who.type).toBe('command');
-    expect(who.text).toContain(
+    // The info block starts where it is centred on the portrait's height.
+    expect(types).toEqual([...Array.from({ length: lead }, () => 'break'), ...info]);
+    expect(config.modules[lead + 1].text).toContain(
       `38;2;${[1, 3, 5].map((at) => Number.parseInt(muted.slice(at, at + 2), 16)).join(';')}m`
     );
-    expect(memory).toMatchObject({
-      type: 'memory',
-      format: ` {#${muted}}mem   {percentage-bar}{#${muted}}  {used} / {total}{#}`,
-    });
-    expect(disk).toMatchObject({
-      type: 'disk',
+    expect(config.modules.at(-2).format).toBe(
+      `{#${muted}}mem   {percentage-bar}{#${muted}}  {used} / {total}{#}`
+    );
+    expect(config.modules.at(-1)).toMatchObject({
       folders: '/',
-      format: ` {#${muted}}disk  {size-percentage-bar}{#${muted}}  {size-used} / {size-total}{#}`,
+      format: `{#${muted}}disk  {size-percentage-bar}{#${muted}}  {size-used} / {size-total}{#}`,
     });
   }
 });

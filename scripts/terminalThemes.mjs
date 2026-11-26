@@ -4,13 +4,16 @@ import path from 'node:path';
 
 import { contrastRatio, hexToOklch, maximumSrgbChroma, oklchToHex } from './colorScience.mjs';
 import { opaqueHex, opaqueHexDigits, parseHexColor, toHexByte } from './colorUtils.mjs';
+import { FETCH_ART } from './fetchArt.mjs';
 import { syncGeneratedAssets } from './generatedAssets.mjs';
 import { themeColor as requireThemeColor, TERMINAL_ANSI_ROLES } from './themeDefinition.mjs';
 import { loadThemeRepository, readSourceTheme } from './themeSources.mjs';
 
 const defaultRepoRoot = path.resolve(import.meta.dirname, '..');
-// The fish greeting passes this checkout-relative logo to fastfetch, so the image is read in place.
-export const FASTFETCH_LOGO_ASSET_PATH = 'assets/tyrian-fetch.webp';
+// The fish greeting passes this checkout-relative logo to fastfetch, so it is read in place.
+export const FASTFETCH_LOGO_ASSET_PATH = 'terminal/fastfetch/tyrian-fetch.txt';
+// Glyphs from the least ink to the most; the portrait's tones follow a glyph's place in it.
+const FASTFETCH_INK = ' .\'`^",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$';
 const GHOSTTY_THEMES_DIRECTORY = 'terminal/ghostty/themes';
 const FOOT_THEMES_DIRECTORY = 'terminal/foot/themes';
 // foot's [csd] section is global, not per color theme, so title-bar colors are a separate include.
@@ -24,8 +27,6 @@ const FISH_GREETING_ASSET_PATH = 'terminal/fish/functions/fish_greeting.fish';
 const FASTFETCH_CONFIG_DIRECTORY = 'terminal/fastfetch';
 const STARSHIP_CONFIG_DIRECTORY = 'terminal/starship';
 const ATUIN_THEMES_DIRECTORY = 'terminal/atuin/themes';
-// The greeting's logo height in terminal rows.
-const FASTFETCH_LOGO_ROWS = 9;
 
 /**
  * Starship toolchain modules in prompt order: the Nerd Font logo, the colour its brand uses,
@@ -69,6 +70,7 @@ const TERMINAL_GENERATED_OWNERSHIP = [
   { directory: STARSHIP_CONFIG_DIRECTORY, match: /^tyrian-[^/]+\.toml$/u },
   { directory: ATUIN_THEMES_DIRECTORY },
   { file: FISH_GREETING_ASSET_PATH },
+  { file: FASTFETCH_LOGO_ASSET_PATH },
 ];
 
 /**
@@ -106,7 +108,7 @@ export function buildTerminalThemeAssets(repoRoot = defaultRepoRoot) {
       },
       {
         path: `${FASTFETCH_CONFIG_DIRECTORY}/${source.slug}.jsonc`,
-        content: buildFastfetchConfig(theme),
+        content: buildFastfetchConfig(theme, FETCH_ART.split('\n').length),
       },
       {
         path: `${STARSHIP_CONFIG_DIRECTORY}/${source.slug}.toml`,
@@ -120,6 +122,10 @@ export function buildTerminalThemeAssets(repoRoot = defaultRepoRoot) {
     {
       path: FISH_GREETING_ASSET_PATH,
       content: buildFishGreetingFunction(),
+    },
+    {
+      path: FASTFETCH_LOGO_ASSET_PATH,
+      content: `${buildFastfetchLogo(FETCH_ART)}\n`,
     },
   ];
 }
@@ -349,30 +355,88 @@ function buildFishGreetingFunction() {
 }
 
 /**
- * The greeting is the logo with a caption under it: who and where on one line, then memory and
- * disk. Nothing is printed beside the logo.
+ * The portrait as fastfetch reads it: the art with a colour marker ($1 to $3) before each run of
+ * glyphs of one tone, and each literal $ doubled. A glyph's tone is its third of FASTFETCH_INK,
+ * so marks that carry little ink take the first colour and the heaviest take the third.
  *
- * @param {ThemeDefinition} theme
+ * @param {string} art
  * @returns {string}
  */
-function buildFastfetchConfig(theme) {
+function buildFastfetchLogo(art) {
+  const toneOf = (/** @type {string} */ glyph) => {
+    const ink = FASTFETCH_INK.indexOf(glyph);
+    return ink < 0 ? 2 : Math.min(3, 1 + Math.floor((3 * ink) / FASTFETCH_INK.length));
+  };
+
+  return art
+    .split('\n')
+    .map((line) => {
+      let tone = 0;
+      return [...line]
+        .map((glyph) => {
+          if (glyph === ' ') return glyph;
+          const marker = toneOf(glyph) === tone ? '' : `$${toneOf(glyph)}`;
+          tone = toneOf(glyph);
+          return `${marker}${glyph === '$' ? '$$' : glyph}`;
+        })
+        .join('');
+    })
+    .join('\n');
+}
+
+/**
+ * The greeting is the ASCII portrait with the info block centred beside it: the user, then os,
+ * session and shell, then uptime, a gap, and memory and disk.
+ *
+ * @param {ThemeDefinition} theme
+ * @param {number} artRows
+ * @returns {string}
+ */
+function buildFastfetchConfig(theme, artRows) {
   const text = opaqueRoleColor(theme, 'terminal:foreground');
   const muted = opaqueRoleColor(theme, 'ui:text.muted');
+  const mutedSgr = `\\033[38;2;${rgbTriplet(muted)}m`;
+  const info = [
+    // Lines no single module prints, so each is a command.
+    { type: 'command', key: ' ', text: `printf '\\033[1m%s' "$USER"` },
+    {
+      type: 'command',
+      key: ' ',
+      text: `. /etc/os-release; printf '${mutedSgr}%s · %s · %s' "$ID" "\${XDG_CURRENT_DESKTOP:-tty}" "\${SHELL##*/}"`,
+    },
+    {
+      type: 'command',
+      key: ' ',
+      text: `awk '{printf "${mutedSgr}up %dh %dm", $1/3600, $1%3600/60}' /proc/uptime`,
+    },
+    'break',
+    // fastfetch resets the colour after a bar, so each format sets it again for the numbers.
+    {
+      type: 'memory',
+      key: ' ',
+      format: `{#${muted}}mem   {percentage-bar}{#${muted}}  {used} / {total}{#}`,
+    },
+    {
+      type: 'disk',
+      key: ' ',
+      folders: '/',
+      format: `{#${muted}}disk  {size-percentage-bar}{#${muted}}  {size-used} / {size-total}{#}`,
+    },
+  ];
   const config = {
     $schema: 'https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json',
     logo: {
-      type: 'kitty',
-      width: 18,
-      height: FASTFETCH_LOGO_ROWS,
-      preserveAspectRatio: true,
+      type: 'file',
+      color: {
+        1: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
+        2: opaqueRoleColor(theme, 'terminal:ansi.brightCyan'),
+        3: opaqueRoleColor(theme, 'terminal:ansi.brightWhite'),
+      },
       padding: {
         top: 0,
         left: 1,
-        right: 0,
+        right: 4,
       },
-      printRemaining: true,
-      cache: true,
-      position: 'top',
     },
     display: {
       separator: '',
@@ -402,28 +466,10 @@ function buildFastfetchConfig(theme) {
         type: ['bar'],
       },
     },
+    // Empty rows above the info block put it at the middle of the portrait's height.
     modules: [
-      // With the logo on top, fastfetch starts the first module beside the logo's last row.
-      'break',
-      // One line no single module prints: the user in bold, then os, session, shell and uptime.
-      {
-        type: 'command',
-        key: ' ',
-        text: `. /etc/os-release; printf '\\033[1m%s\\033[22m\\033[38;2;${rgbTriplet(muted)}m  ·  %s  ·  %s  ·  %s  ·  %s' "$USER" "$ID" "\${XDG_CURRENT_DESKTOP:-tty}" "\${SHELL##*/}" "$(awk '{printf "up %dh %dm", $1/3600, $1%3600/60}' /proc/uptime)"`,
-        format: ' {result}',
-      },
-      // fastfetch resets the colour after a bar, so each format sets it again for the numbers.
-      {
-        type: 'memory',
-        key: ' ',
-        format: ` {#${muted}}mem   {percentage-bar}{#${muted}}  {used} / {total}{#}`,
-      },
-      {
-        type: 'disk',
-        key: ' ',
-        folders: '/',
-        format: ` {#${muted}}disk  {size-percentage-bar}{#${muted}}  {size-used} / {size-total}{#}`,
-      },
+      ...Array.from({ length: Math.floor((artRows - info.length) / 2) }, () => 'break'),
+      ...info,
     ],
   };
 

@@ -4,7 +4,7 @@ fish colours the command line (syntax, autosuggestions, pager); the terminal and
 the rest.
 
 Link one variant's startup file as `tyrian-night.fish`, plus the greeting. From the checkout root
-(rerun with another variant to switch; needs fish 3.5+ and fastfetch with Kitty graphics support):
+(rerun with another variant to switch; needs fish 3.5+ and fastfetch):
 
 ```fish
 mkdir -p ~/.config/fish/conf.d ~/.config/fish/functions
