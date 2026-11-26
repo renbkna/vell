@@ -4,6 +4,7 @@ import { expect, test } from 'bun:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 import zlib from 'node:zlib';
 
 import {
@@ -458,7 +459,7 @@ test('Fastfetch greetings are the Kitty portrait with the info block centred bes
     const types = config.modules.map((module: string | { type: string }) =>
       typeof module === 'string' ? module : module.type
     );
-    const info = ['command', 'command', 'break', 'memory', 'disk'];
+    const info = ['command', 'command', 'break', ...Array(4).fill('command'), 'break', 'disk'];
 
     // The greeting passes the variant's portrait; the config sizes it and leaves the source out.
     expect(config.logo).toMatchObject({ type: 'kitty', height: 16 });
@@ -475,15 +476,87 @@ test('Fastfetch greetings are the Kitty portrait with the info block centred bes
     );
     expect(dotted).toContain('%s  ·  %s  ·  %s  ·  \' "$ID"');
     expect(dotted).toContain('up %dh %dm');
-    expect(config.modules.at(-2).format).toBe(
-      `{#${muted}}mem   {percentage-bar}{#${muted}}  {used} / {total}{#}`
-    );
     expect(config.modules.at(-1)).toMatchObject({
       folders: '/',
       format: `{#${muted}}disk  {size-percentage-bar}{#${muted}}  {size-used} / {size-total}{#}`,
     });
   }
 });
+
+test('greeting project rows list zoxide-ranked work trees with their git state', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-greeting-projects-'));
+
+  try {
+    const git = (cwd: string, ...args: string[]) => {
+      const run = Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
+        cwd,
+        env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
+      });
+      expect(run.exitCode).toBe(0);
+    };
+    const repo = (name: string) => {
+      const dir = path.join(root, name);
+      fs.mkdirSync(dir);
+      git(dir, 'init', '-q');
+      return dir;
+    };
+    // alpha: one commit pushed, one not, two changed files; beta: clean; gamma: no commits.
+    const alpha = repo('alpha');
+    fs.writeFileSync(path.join(alpha, 'a'), '1');
+    git(alpha, 'add', 'a');
+    git(alpha, 'commit', '-qm', 'one');
+    git(root, 'clone', '-q', '--bare', alpha, 'alpha.git');
+    git(alpha, 'remote', 'add', 'origin', path.join(root, 'alpha.git'));
+    git(alpha, 'fetch', '-q', 'origin');
+    git(alpha, 'branch', '-q', '--set-upstream-to', `origin/${branchOf(alpha)}`);
+    fs.writeFileSync(path.join(alpha, 'b'), '2');
+    git(alpha, 'add', 'b');
+    git(alpha, 'commit', '-qm', 'two');
+    fs.writeFileSync(path.join(alpha, 'a'), 'changed');
+    fs.writeFileSync(path.join(alpha, 'c'), 'new');
+    const beta = repo('beta');
+    fs.writeFileSync(path.join(beta, 'a'), '1');
+    git(beta, 'add', 'a');
+    git(beta, 'commit', '-qm', 'one');
+    const gamma = repo('gamma');
+    const plain = path.join(root, 'plain');
+    fs.mkdirSync(plain);
+
+    const bin = path.join(root, 'bin');
+    fs.mkdirSync(bin);
+    fs.writeFileSync(
+      path.join(bin, 'zoxide'),
+      `#!/bin/sh\nprintf '%s\\n' '${plain}' '${alpha}' '${beta}' '${gamma}'\n`,
+      { mode: 0o755 }
+    );
+
+    const config = JSON.parse(requiredAsset('terminal/fastfetch/tyrian-indigo.jsonc'));
+    const rows = config.modules
+      .filter((module: { text?: string }) => module.text?.includes('zoxide'))
+      .map((module: { text: string }) => {
+        const run = Bun.spawnSync(['sh', '-c', module.text], {
+          env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+        });
+        expect(run.exitCode).toBe(0);
+        return stripVTControlCharacters(run.stdout.toString());
+      });
+
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toMatch(/^alpha {11}2 changed {2}· {2}1 unpushed {2}· {2}\d+ seconds? ago$/u);
+    expect(rows[1]).toMatch(/^beta {12}clean {2}· {2}\d+ seconds? ago$/u);
+    expect(rows[2]).toBe(`gamma${' '.repeat(11)}clean`);
+    // zoxide knows only three work trees, so the fourth row prints nothing and fastfetch drops it.
+    expect(rows[3]).toBe('');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+function branchOf(repository: string): string {
+  return Bun.spawnSync(['git', 'branch', '--show-current'], { cwd: repository })
+    .stdout.toString()
+    .trim();
+}
 
 test('greeting portraits recolour one image with each variant tone ramp and cut-out', () => {
   const sourceChunks = pngChunks(new Uint8Array(fs.readFileSync('scripts/fetchPortrait.png')));

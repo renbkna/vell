@@ -36,6 +36,8 @@ const PORTRAIT_RAMP = Object.freeze({ black: 0.06, accent: 0.6, white: 0.96 });
 const PORTRAIT_OPACITY = Object.freeze({ clear: 0.05, opaque: 0.45 });
 // The greeting's logo height in terminal rows; fastfetch keeps the portrait's aspect.
 const FASTFETCH_LOGO_ROWS = 16;
+// The greeting lists this many of the git work trees zoxide ranks highest.
+const GREETING_PROJECTS = 4;
 const GHOSTTY_THEMES_DIRECTORY = 'terminal/ghostty/themes';
 const FOOT_THEMES_DIRECTORY = 'terminal/foot/themes';
 // foot's [csd] section is global, not per color theme, so title-bar colors are a separate include.
@@ -424,8 +426,35 @@ function portraitPalette(theme) {
 }
 
 /**
+ * The shell command (fastfetch runs it with sh) that prints the rank-th git work tree zoxide
+ * knows, by its score: the directory name, then the changed files in the warning colour or
+ * 'clean', unpushed commits when there are any, and the age of the last commit, separated by
+ * muted dots. It prints nothing when zoxide knows fewer work trees.
+ *
+ * @param {number} rank 1 for the highest score
+ * @param {string} mutedSgr
+ * @param {string} warningSgr
+ * @returns {string}
+ */
+function greetingProject(rank, mutedSgr, warningSgr) {
+  return [
+    `M=$(printf '${mutedSgr}'); Y=$(printf '${warningSgr}')`,
+    `d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e "$p/.git" ] && printf '%s\\n' "$p"; done | sed -n '${rank}p')`,
+    '[ -n "$d" ] || exit 0',
+    `n=$(git -C "$d" status --porcelain 2>/dev/null | wc -l | tr -d ' ')`,
+    `a=$(git -C "$d" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0)`,
+    't=$(git -C "$d" log -1 --format=%cr 2>/dev/null)',
+    'if [ "$n" -gt 0 ]; then s="$Y$n changed"; else s="${M}clean"; fi',
+    'if [ "$a" -gt 0 ]; then s="$s$M  ·  $Y$a unpushed"; fi',
+    'if [ -n "$t" ]; then s="$s$M  ·  $t"; fi',
+    `printf '%-16s%s' "\${d##*/}" "$s"`,
+  ].join('; ');
+}
+
+/**
  * The greeting is the portrait with the info block centred beside it: the user, then os,
- * session, shell and uptime on one dotted line, a gap, and memory and disk.
+ * session, shell and uptime on one dotted line, a gap, the projects of greetingProject, a gap,
+ * and disk. Memory is left out: the desktop bar shows it.
  *
  * @param {ThemeDefinition} theme
  * @returns {string}
@@ -434,6 +463,7 @@ function buildFastfetchConfig(theme) {
   const text = opaqueRoleColor(theme, 'terminal:foreground');
   const muted = opaqueRoleColor(theme, 'ui:text.muted');
   const mutedSgr = `\\033[38;2;${rgbTriplet(muted)}m`;
+  const warningSgr = `\\033[38;2;${rgbTriplet(opaqueRoleColor(theme, 'terminal:ansi.yellow'))}m`;
   const info = [
     // Lines no single module prints, so each is a command.
     { type: 'command', key: ' ', text: `printf '\\033[1m%s' "$USER"` },
@@ -443,12 +473,15 @@ function buildFastfetchConfig(theme) {
       text: `. /etc/os-release; printf '${mutedSgr}%s  ·  %s  ·  %s  ·  ' "$ID" "\${XDG_CURRENT_DESKTOP:-tty}" "\${SHELL##*/}"; awk '{printf "up %dh %dm", $1/3600, $1%3600/60}' /proc/uptime`,
     },
     'break',
-    // fastfetch resets the colour after a bar, so each format sets it again for the numbers.
-    {
-      type: 'memory',
+    // One module per row: fastfetch starts a module's second output line at column 0, over the
+    // logo, and leaves out a module that prints nothing.
+    ...Array.from({ length: GREETING_PROJECTS }, (_, index) => ({
+      type: 'command',
       key: ' ',
-      format: `{#${muted}}mem   {percentage-bar}{#${muted}}  {used} / {total}{#}`,
-    },
+      text: greetingProject(index + 1, mutedSgr, warningSgr),
+    })),
+    'break',
+    // fastfetch resets the colour after a bar, so the format sets it again for the numbers.
     {
       type: 'disk',
       key: ' ',

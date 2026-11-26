@@ -42,8 +42,6 @@
     "break",
     "break",
     "break",
-    "break",
-    "break",
     {
       "type": "command",
       "key": " ",
@@ -56,10 +54,26 @@
     },
     "break",
     {
-      "type": "memory",
+      "type": "command",
       "key": " ",
-      "format": "{##7E7E87}mem   {percentage-bar}{##7E7E87}  {used} / {total}{#}"
+      "text": "M=$(printf '\\033[38;2;126;126;135m'); Y=$(printf '\\033[38;2;214;154;90m'); d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e \"$p/.git\" ] && printf '%s\\n' \"$p\"; done | sed -n '1p'); [ -n \"$d\" ] || exit 0; n=$(git -C \"$d\" status --porcelain 2>/dev/null | wc -l | tr -d ' '); a=$(git -C \"$d\" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0); t=$(git -C \"$d\" log -1 --format=%cr 2>/dev/null); if [ \"$n\" -gt 0 ]; then s=\"$Y$n changed\"; else s=\"${M}clean\"; fi; if [ \"$a\" -gt 0 ]; then s=\"$s$M  ·  $Y$a unpushed\"; fi; if [ -n \"$t\" ]; then s=\"$s$M  ·  $t\"; fi; printf '%-16s%s' \"${d##*/}\" \"$s\""
     },
+    {
+      "type": "command",
+      "key": " ",
+      "text": "M=$(printf '\\033[38;2;126;126;135m'); Y=$(printf '\\033[38;2;214;154;90m'); d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e \"$p/.git\" ] && printf '%s\\n' \"$p\"; done | sed -n '2p'); [ -n \"$d\" ] || exit 0; n=$(git -C \"$d\" status --porcelain 2>/dev/null | wc -l | tr -d ' '); a=$(git -C \"$d\" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0); t=$(git -C \"$d\" log -1 --format=%cr 2>/dev/null); if [ \"$n\" -gt 0 ]; then s=\"$Y$n changed\"; else s=\"${M}clean\"; fi; if [ \"$a\" -gt 0 ]; then s=\"$s$M  ·  $Y$a unpushed\"; fi; if [ -n \"$t\" ]; then s=\"$s$M  ·  $t\"; fi; printf '%-16s%s' \"${d##*/}\" \"$s\""
+    },
+    {
+      "type": "command",
+      "key": " ",
+      "text": "M=$(printf '\\033[38;2;126;126;135m'); Y=$(printf '\\033[38;2;214;154;90m'); d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e \"$p/.git\" ] && printf '%s\\n' \"$p\"; done | sed -n '3p'); [ -n \"$d\" ] || exit 0; n=$(git -C \"$d\" status --porcelain 2>/dev/null | wc -l | tr -d ' '); a=$(git -C \"$d\" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0); t=$(git -C \"$d\" log -1 --format=%cr 2>/dev/null); if [ \"$n\" -gt 0 ]; then s=\"$Y$n changed\"; else s=\"${M}clean\"; fi; if [ \"$a\" -gt 0 ]; then s=\"$s$M  ·  $Y$a unpushed\"; fi; if [ -n \"$t\" ]; then s=\"$s$M  ·  $t\"; fi; printf '%-16s%s' \"${d##*/}\" \"$s\""
+    },
+    {
+      "type": "command",
+      "key": " ",
+      "text": "M=$(printf '\\033[38;2;126;126;135m'); Y=$(printf '\\033[38;2;214;154;90m'); d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e \"$p/.git\" ] && printf '%s\\n' \"$p\"; done | sed -n '4p'); [ -n \"$d\" ] || exit 0; n=$(git -C \"$d\" status --porcelain 2>/dev/null | wc -l | tr -d ' '); a=$(git -C \"$d\" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0); t=$(git -C \"$d\" log -1 --format=%cr 2>/dev/null); if [ \"$n\" -gt 0 ]; then s=\"$Y$n changed\"; else s=\"${M}clean\"; fi; if [ \"$a\" -gt 0 ]; then s=\"$s$M  ·  $Y$a unpushed\"; fi; if [ -n \"$t\" ]; then s=\"$s$M  ·  $t\"; fi; printf '%-16s%s' \"${d##*/}\" \"$s\""
+    },
+    "break",
     {
       "type": "disk",
       "key": " ",
