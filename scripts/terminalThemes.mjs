@@ -23,16 +23,19 @@ const FISH_STARTUP_LINK_NAME = 'tyrian-night.fish';
 const FISH_GREETING_ASSET_PATH = 'terminal/fish/functions/fish_greeting.fish';
 const FASTFETCH_CONFIG_DIRECTORY = 'terminal/fastfetch';
 const STARSHIP_CONFIG_DIRECTORY = 'terminal/starship';
+// The greeting's logo height in terminal rows, and the rows its foot label takes.
+const FASTFETCH_LOGO_ROWS = 13;
+const FASTFETCH_LABEL_ROWS = 5;
 
-/** Starship language modules in prompt order, with their symbols. */
-const STARSHIP_LANGUAGE_SYMBOLS = Object.freeze({
-  c: '',
-  rust: '',
-  golang: '',
-  nodejs: '',
-  bun: '',
-  python: '',
-  java: '',
+/** Starship language modules in prompt order, with the word the prompt shows before the version. */
+const STARSHIP_LANGUAGE_LABELS = Object.freeze({
+  c: 'c',
+  rust: 'rust',
+  golang: 'go',
+  nodejs: 'node',
+  bun: 'bun',
+  python: 'py',
+  java: 'java',
 });
 
 /**
@@ -90,7 +93,7 @@ export function buildTerminalThemeAssets(repoRoot = defaultRepoRoot) {
       },
       {
         path: `${FASTFETCH_CONFIG_DIRECTORY}/${source.slug}.jsonc`,
-        content: buildFastfetchConfig(theme),
+        content: buildFastfetchConfig(source, theme),
       },
       {
         path: `${STARSHIP_CONFIG_DIRECTORY}/${source.slug}.toml`,
@@ -322,38 +325,40 @@ function buildFishGreetingFunction() {
 }
 
 /**
+ * The greeting is a plate: the logo, the variant's name beside its top edge, and a label at its
+ * foot. FASTFETCH_PLATE_ROWS empty rows hold the label down; they and the rows around them add
+ * up to the logo's height.
+ *
+ * @param {ThemeSource} source
  * @param {ThemeDefinition} theme
  * @returns {string}
  */
-function buildFastfetchConfig(theme) {
+function buildFastfetchConfig(source, theme) {
+  const text = opaqueRoleColor(theme, 'terminal:foreground');
+  const muted = opaqueRoleColor(theme, 'ui:text.muted');
   const config = {
     $schema: 'https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json',
     logo: {
       type: 'kitty',
-      width: 18,
-      height: 9,
+      width: 26,
+      height: FASTFETCH_LOGO_ROWS,
       preserveAspectRatio: true,
       padding: {
         top: 0,
         left: 1,
-        right: 3,
+        right: 4,
       },
       printRemaining: true,
       cache: true,
       position: 'left',
     },
     display: {
-      separator: '  ',
+      separator: '',
       color: {
-        keys: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
-        title: opaqueRoleColor(theme, 'terminal:foreground'),
-        output: opaqueRoleColor(theme, 'terminal:foreground'),
-        separator: opaqueRoleColor(theme, 'ui:text.muted'),
+        output: text,
       },
-      brightColor: true,
       key: {
-        type: 'icon',
-        width: 4,
+        type: 'none',
       },
       bar: {
         char: {
@@ -368,59 +373,34 @@ function buildFastfetchConfig(theme) {
           elapsed: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
           total: opaqueRoleColor(theme, 'ui:border.default'),
         },
-        width: 12,
+        width: 14,
       },
+      // The {…percentage-bar} placeholders draw nothing unless bars are a percent type.
       percent: {
-        type: ['bar', 'num'],
-        color: {
-          green: opaqueRoleColor(theme, 'terminal:ansi.green'),
-          yellow: opaqueRoleColor(theme, 'terminal:ansi.yellow'),
-          red: opaqueRoleColor(theme, 'terminal:ansi.red'),
-        },
+        type: ['bar'],
       },
     },
     modules: [
+      { type: 'custom', format: `{#3}{#${muted}}${source.label.toLowerCase()}{#}` },
+      ...Array.from({ length: FASTFETCH_LOGO_ROWS - FASTFETCH_LABEL_ROWS - 1 }, () => 'break'),
+      // One line no single module prints: the user in bold, then os, session and shell, muted.
       {
-        type: 'title',
+        type: 'command',
+        key: ' ',
+        text: `. /etc/os-release; printf '\\033[1m%s\\033[22m\\033[38;2;${rgbTriplet(muted)}m  ·  %s  ·  %s  ·  %s' "$USER" "$ID" "\${XDG_CURRENT_DESKTOP:-tty}" "\${SHELL##*/}"`,
       },
-      {
-        type: 'separator',
-        string: '─',
-        outputColor: opaqueRoleColor(theme, 'ui:border.default'),
-      },
-      {
-        type: 'os',
-        keyIcon: '󰣇',
-      },
-      {
-        type: 'wm',
-        keyIcon: '',
-      },
-      {
-        type: 'shell',
-        keyIcon: '',
-      },
-      {
-        type: 'uptime',
-        keyIcon: '',
-      },
+      { type: 'uptime', key: ' ', format: `{#${muted}}up {hours}h {minutes}m{#}` },
+      'break',
       {
         type: 'memory',
-        keyIcon: '',
+        key: ' ',
+        format: `{#${muted}}mem   {percentage-bar}  {used} of {total}{#}`,
       },
       {
         type: 'disk',
-        keyIcon: '',
+        key: ' ',
         folders: '/',
-        showReadOnly: true,
-      },
-      {
-        type: 'colors',
-        paddingLeft: 0,
-        symbol: 'circle',
-        block: {
-          range: [0, 7],
-        },
+        format: `{#${muted}}disk  {size-percentage-bar}  {size-used} of {size-total}{#}`,
       },
     ],
   };
@@ -440,15 +420,13 @@ function buildStarshipConfig(source, theme) {
     `palette = "${source.paletteName}"`,
     'add_newline = true',
     '',
-    // Line one: a pill holding the OS mark and the directory (plus user and host when they are
-    // not the obvious ones), then git; $fill pushes transient context to the right edge.
+    // A margin rule runs down both lines: accent beside the context, dim beside the input.
+    // $fill pushes what is only sometimes there to the right edge, as plain words.
     'format = """',
-    '[](fg:surface)\\',
-    '$os\\',
+    '[▎](fg:accent)\\',
     '$username\\',
     '$hostname\\',
     '$directory\\',
-    '[](fg:surface)\\',
     '$git_branch\\',
     '$git_status\\',
     '$fill\\',
@@ -456,57 +434,44 @@ function buildStarshipConfig(source, theme) {
     '$cmd_duration\\',
     '$jobs\\',
     '$direnv\\',
-    ...Object.keys(STARSHIP_LANGUAGE_SYMBOLS).map((module) => `$${module}\\`),
+    ...Object.keys(STARSHIP_LANGUAGE_LABELS).map((module) => `$${module}\\`),
     '$docker_context\\',
     '$line_break\\',
-    '$character"""',
-    '',
-    '[os]',
-    'disabled = false',
-    'style = "bg:surface fg:accent"',
-    'format = "[$symbol ]($style)"',
-    '',
-    '[os.symbols]',
-    'Arch = "󰣇"',
-    'CachyOS = "󰣇"',
-    'Linux = "󰌽"',
+    '[▎](fg:surface)$character"""',
     '',
     // Starship's default shows the user only for root, over SSH, or when it differs from the login.
     '[username]',
-    'style_user = "bg:surface fg:muted"',
-    'style_root = "bold bg:surface fg:danger"',
-    'format = "[$user ]($style)"',
+    'style_user = "fg:muted"',
+    'style_root = "bold fg:danger"',
+    'format = "[$user]($style)"',
     '',
     '[hostname]',
     'ssh_only = true',
-    'style = "bg:surface fg:muted"',
+    'style = "fg:muted"',
     'format = "[@$hostname ]($style)"',
     '',
     '[directory]',
-    'style = "bold bg:surface fg:text"',
+    'style = "bold fg:text"',
     'read_only = " 󰌾"',
-    'read_only_style = "bg:surface fg:danger"',
+    'read_only_style = "fg:danger"',
     'format = "[$path]($style)[$read_only]($read_only_style)"',
     'truncation_length = 3',
     'truncation_symbol = ""',
     '',
-    ...Object.entries(STARSHIP_LANGUAGE_SYMBOLS).flatMap(([module, symbol]) => [
+    ...Object.entries(STARSHIP_LANGUAGE_LABELS).flatMap(([module, label]) => [
       `[${module}]`,
-      `symbol = "${symbol}"`,
       'version_format = "${raw}"',
       'style = "fg:muted"',
-      'format = "  [$symbol](fg:language) [$version]($style)"',
+      `format = "[${label} $version]($style)  "`,
       '',
     ]),
     '[docker_context]',
-    'symbol = ""',
     'style = "fg:muted"',
-    'format = "  [$symbol](fg:container) [$context]($style)"',
+    'format = "[docker $context]($style)  "',
     '',
     '[git_branch]',
-    'symbol = ""',
-    'style = "fg:command"',
-    'format = "  [$symbol $branch]($style)"',
+    'style = "italic fg:command"',
+    'format = "[  on ](fg:muted)[$branch]($style)"',
     '',
     // Stashes are not part of the working state the prompt reports, so their marker is empty.
     '[git_status]',
@@ -522,33 +487,30 @@ function buildStarshipConfig(source, theme) {
     '',
     '[status]',
     'disabled = false',
-    'symbol = "󰅖 "',
     'style = "fg:danger"',
-    'format = "  [$symbol$status]($style)"',
+    'format = "[exit $status]($style)  "',
     '',
     '[cmd_duration]',
     'min_time = 2000',
     'style = "fg:muted"',
-    'format = "  [󱦟](fg:warning) [$duration]($style)"',
+    'format = "[$duration]($style)  "',
     '',
     '[direnv]',
     'disabled = false',
-    'symbol = "󰌪 "',
     'style = "fg:muted"',
-    'format = "  [$symbol](fg:accent)[$loaded]($style)"',
+    'format = "[direnv $loaded]($style)  "',
     '',
     '[jobs]',
-    'symbol = "✦ "',
     'style = "fg:accent"',
-    'format = "  [$symbol$number]($style)"',
+    'format = "[$number running]($style)  "',
     '',
     '[time]',
     'disabled = true',
     '',
     '[character]',
-    'success_symbol = "[❯](fg:success)"',
-    'error_symbol = "[❯](fg:danger)"',
-    'vimcmd_symbol = "[❮](fg:accent)"',
+    'success_symbol = "[ ❯](fg:success)"',
+    'error_symbol = "[ ❯](fg:danger)"',
+    'vimcmd_symbol = "[ ❮](fg:accent)"',
     '',
     '[line_break]',
     'disabled = false',
@@ -569,8 +531,6 @@ function buildStarshipPalette(paletteName, theme) {
     muted: opaqueRoleColor(theme, 'ui:text.muted'),
     accent: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
     command: opaqueRoleColor(theme, 'terminal:ansi.cyan'),
-    language: opaqueRoleColor(theme, 'terminal:ansi.blue'),
-    container: opaqueRoleColor(theme, 'syntax:data'),
     success: opaqueRoleColor(theme, 'terminal:ansi.green'),
     danger: opaqueRoleColor(theme, 'terminal:ansi.red'),
     warning: opaqueRoleColor(theme, 'terminal:ansi.yellow'),
@@ -581,6 +541,15 @@ function buildStarshipPalette(paletteName, theme) {
     ...Object.entries(palette).map(([name, value]) => `${name} = "${value}"`),
     '',
   ];
+}
+
+/**
+ * @param {string} hex '#RRGGBB'
+ * @returns {string} 'R;G;B', as an SGR truecolor parameter takes it
+ */
+function rgbTriplet(hex) {
+  const { red, green, blue } = parseHexColor(hex);
+  return `${red};${green};${blue}`;
 }
 
 /**

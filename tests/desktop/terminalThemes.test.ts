@@ -326,26 +326,19 @@ test('Starship prompts select their own variant palette backed by neutral roles'
   const starshipConfig = requiredAsset('terminal/starship/tyrian-night.toml');
 
   expect(starshipConfig).toContain('add_newline = true');
-  expect(starshipConfig).toContain('$directory\\\n[](fg:surface)\\\n$git_branch\\');
-  expect(starshipConfig).toContain('$line_break\\\n$character"""');
-  expect(starshipConfig).not.toContain('╭');
-  expect(starshipConfig).toContain('CachyOS = "󰣇"');
+  expect(starshipConfig).toContain('format = """\n[▎](fg:accent)\\\n$username\\');
+  expect(starshipConfig).toContain('$line_break\\\n[▎](fg:surface)$character"""');
+  expect(starshipConfig).not.toContain('$os');
   expect(starshipConfig).not.toContain('show_always');
+  expect(starshipConfig).toContain('format = "[  on ](fg:muted)[$branch]($style)"');
   expect(starshipConfig).toContain('stashed = ""');
-  expect(starshipConfig).toContain('style = "bg:surface fg:accent"');
-  expect(starshipConfig).toContain('style = "fg:command"');
-  expect(starshipConfig).toContain('format = "  [$symbol](fg:language) [$version]($style)"');
-  expect(starshipConfig).toContain('version_format = "${raw}"');
+  expect(starshipConfig).toContain('[python]\nversion_format = "${raw}"\nstyle = "fg:muted"');
+  expect(starshipConfig).toContain('format = "[py $version]($style)  "');
   expect(starshipConfig).toContain('[fill]\nsymbol = " "');
-  expect(starshipConfig).toContain('success_symbol = "[❯](fg:success)"');
-  expect(starshipConfig).toContain('vimcmd_symbol = "[❮](fg:accent)"');
+  expect(starshipConfig).toContain('success_symbol = "[ ❯](fg:success)"');
+  expect(starshipConfig).toContain('error_symbol = "[ ❯](fg:danger)"');
   expect(starshipConfig).toContain('[time]\ndisabled = true');
   expect(starshipConfig).toContain('[direnv]\ndisabled = false');
-  expect(starshipConfig).not.toContain('bg:surface fg:command');
-  expect(starshipConfig).not.toContain('bg:surface fg:language');
-  expect(starshipConfig).not.toContain('success_symbol = "[]');
-  expect(starshipConfig).not.toContain('🎗');
-  expect(starshipConfig).not.toContain('fg:container bg:accent');
 
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);
@@ -361,8 +354,6 @@ test('Starship prompts select their own variant palette backed by neutral roles'
       ['muted', 'ui:text.muted'],
       ['accent', 'terminal:ansi.magenta'],
       ['command', 'terminal:ansi.cyan'],
-      ['language', 'terminal:ansi.blue'],
-      ['container', 'syntax:data'],
       ['success', 'terminal:ansi.green'],
       ['danger', 'terminal:ansi.red'],
       ['warning', 'terminal:ansi.yellow'],
@@ -378,36 +369,42 @@ test('Starship prompts select their own variant palette backed by neutral roles'
         .slice(0, paletteStart)
         .flatMap((line) => [...line.matchAll(/\b(?:fg|bg):(\w+)/gu)].map(([, name]) => name))
     );
-    expect([...styleReferences].filter((name) => !paletteKeys.has(name!))).toEqual([]);
+    // Each style names a palette key, and the palette carries no key the prompt leaves unused.
+    expect([...styleReferences].sort()).toEqual([...paletteKeys].sort());
   }
 });
 
-test('Fastfetch configs use their variant colors and render the passed logo with Kitty graphics', () => {
+test('Fastfetch greetings are a plate: the logo, the variant name, and a label at its foot', () => {
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);
-    const variantConfig = JSON.parse(requiredAsset(`terminal/fastfetch/${source.slug}.jsonc`));
+    const config = JSON.parse(requiredAsset(`terminal/fastfetch/${source.slug}.jsonc`));
+    const muted = themeColor(theme, 'ui:text.muted');
 
-    expect(variantConfig.display.color.keys).toBe(themeColor(theme, 'terminal:ansi.magenta'));
-    expect(variantConfig.display.color.title).toBe(themeColor(theme, 'terminal:foreground'));
-    expect(variantConfig.display.color.separator).toBe(themeColor(theme, 'ui:text.muted'));
+    expect(config.display.color.output).toBe(themeColor(theme, 'terminal:foreground'));
+    expect(config.display.bar.color.elapsed).toBe(themeColor(theme, 'terminal:ansi.magenta'));
+    expect(config.modules[0]).toEqual({
+      type: 'custom',
+      format: `{#3}{#${muted}}${source.label.toLowerCase()}{#}`,
+    });
+    expect(config.logo.source).toBeUndefined();
+    expect(config.logo).toMatchObject({ type: 'kitty', position: 'left', cache: true });
+    expect(config.display.key).toEqual({ type: 'none' });
+    // The foot label ends on the logo's last row: every module is one row.
+    expect(config.modules.length).toBe(config.logo.height);
+    expect(
+      config.modules.map((module: string | { type: string }) =>
+        typeof module === 'string' ? module : module.type
+      )
+    ).toEqual([
+      'custom',
+      ...Array.from({ length: config.logo.height - 6 }, () => 'break'),
+      'command',
+      'uptime',
+      'break',
+      'memory',
+      'disk',
+    ]);
   }
-
-  const fastfetchConfig = JSON.parse(requiredAsset('terminal/fastfetch/tyrian-night.jsonc'));
-  expect(fastfetchConfig.logo.source).toBeUndefined();
-  expect(fastfetchConfig.logo).toMatchObject({
-    type: 'kitty',
-    width: 18,
-    height: 9,
-    preserveAspectRatio: true,
-  });
-  expect(fastfetchConfig.logo.cache).toBe(true);
-  expect(fastfetchConfig.logo.printRemaining).toBe(true);
-  expect(fastfetchConfig.display.key).toEqual({ type: 'icon', width: 4 });
-  expect(
-    fastfetchConfig.modules.map((module: string | { type: string }) =>
-      typeof module === 'string' ? module : module.type
-    )
-  ).toEqual(['title', 'separator', 'os', 'wm', 'shell', 'uptime', 'memory', 'disk', 'colors']);
 });
 
 test('fish startup snippets leave prompt init to the user config', () => {
