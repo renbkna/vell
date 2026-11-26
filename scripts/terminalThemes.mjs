@@ -427,9 +427,10 @@ function portraitPalette(theme) {
 
 /**
  * The shell command (fastfetch runs it with sh) that prints the rank-th git work tree zoxide
- * knows, by its score: the directory name, then the changed files in the warning colour or
- * 'clean', unpushed commits when there are any, and the age of the last commit, separated by
- * muted dots. It prints nothing when zoxide knows fewer work trees.
+ * knows, by its score: the directory name (cut to 15 characters), then the changed files in the
+ * warning colour or 'clean', unpushed commits as '↑N' when there are any, and the last commit's
+ * age (4m, 8h, 5d, 6w, 1y), separated by muted dots. The row stays short enough to sit beside the
+ * portrait in a half-width window. It prints nothing when zoxide knows fewer work trees.
  *
  * @param {number} rank 1 for the highest score
  * @param {string} mutedSgr
@@ -443,11 +444,11 @@ function greetingProject(rank, mutedSgr, warningSgr) {
     '[ -n "$d" ] || exit 0',
     `n=$(git -C "$d" status --porcelain 2>/dev/null | wc -l | tr -d ' ')`,
     `a=$(git -C "$d" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0)`,
-    't=$(git -C "$d" log -1 --format=%cr 2>/dev/null)',
+    't=$(git -C "$d" log -1 --format=%ct 2>/dev/null)',
     'if [ "$n" -gt 0 ]; then s="$Y$n changed"; else s="${M}clean"; fi',
-    'if [ "$a" -gt 0 ]; then s="$s$M  ·  $Y$a unpushed"; fi',
-    'if [ -n "$t" ]; then s="$s$M  ·  $t"; fi',
-    `printf '%-16s%s' "\${d##*/}" "$s"`,
+    'if [ "$a" -gt 0 ]; then s="$s$M  ·  $Y↑$a"; fi',
+    'if [ -n "$t" ]; then e=$(($(date +%s) - t)); if [ "$e" -lt 3600 ]; then t="$((e / 60))m"; elif [ "$e" -lt 86400 ]; then t="$((e / 3600))h"; elif [ "$e" -lt 604800 ]; then t="$((e / 86400))d"; elif [ "$e" -lt 31536000 ]; then t="$((e / 604800))w"; else t="$((e / 31536000))y"; fi; s="$s$M  ·  $t"; fi',
+    `printf '%-16.15s%s' "\${d##*/}" "$s"`,
   ].join('; ');
 }
 

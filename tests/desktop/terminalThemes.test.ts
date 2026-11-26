@@ -518,7 +518,7 @@ test('greeting project rows list zoxide-ranked work trees with their git state',
     fs.writeFileSync(path.join(beta, 'a'), '1');
     git(beta, 'add', 'a');
     git(beta, 'commit', '-qm', 'one');
-    const gamma = repo('gamma');
+    const gamma = repo('gamma-with-a-long-name');
     const plain = path.join(root, 'plain');
     fs.mkdirSync(plain);
 
@@ -542,9 +542,10 @@ test('greeting project rows list zoxide-ranked work trees with their git state',
       });
 
     expect(rows).toHaveLength(4);
-    expect(rows[0]).toMatch(/^alpha {11}2 changed {2}· {2}1 unpushed {2}· {2}\d+ seconds? ago$/u);
-    expect(rows[1]).toMatch(/^beta {12}clean {2}· {2}\d+ seconds? ago$/u);
-    expect(rows[2]).toBe(`gamma${' '.repeat(11)}clean`);
+    expect(rows[0]).toMatch(/^alpha {11}2 changed {2}· {2}↑1 {2}· {2}\dm$/u);
+    expect(rows[1]).toMatch(/^beta {12}clean {2}· {2}\dm$/u);
+    // Names are cut to 15 characters so a row fits beside the portrait.
+    expect(rows[2]).toBe('gamma-with-a-lo clean');
     // zoxide knows only three work trees, so the fourth row prints nothing and fastfetch drops it.
     expect(rows[3]).toBe('');
   } finally {
