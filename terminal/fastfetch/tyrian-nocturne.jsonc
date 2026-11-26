@@ -2,8 +2,8 @@
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
   "logo": {
     "type": "kitty",
-    "width": 26,
-    "height": 13,
+    "width": 18,
+    "height": 9,
     "preserveAspectRatio": true,
     "padding": {
       "top": 0,
@@ -51,10 +51,6 @@
     "break",
     "break",
     "break",
-    "break",
-    "break",
-    "break",
-    "break",
     {
       "type": "command",
       "key": " ",
@@ -69,13 +65,13 @@
     {
       "type": "memory",
       "key": " ",
-      "format": "{##887F98}mem   {percentage-bar}  {used} of {total}{#}"
+      "format": "{##887F98}mem   {percentage-bar}{##887F98}  {used} of {total}{#}"
     },
     {
       "type": "disk",
       "key": " ",
       "folders": "/",
-      "format": "{##887F98}disk  {size-percentage-bar}  {size-used} of {size-total}{#}"
+      "format": "{##887F98}disk  {size-percentage-bar}{##887F98}  {size-used} of {size-total}{#}"
     }
   ]
 }

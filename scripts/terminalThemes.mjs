@@ -24,7 +24,7 @@ const FISH_GREETING_ASSET_PATH = 'terminal/fish/functions/fish_greeting.fish';
 const FASTFETCH_CONFIG_DIRECTORY = 'terminal/fastfetch';
 const STARSHIP_CONFIG_DIRECTORY = 'terminal/starship';
 // The greeting's logo height in terminal rows, and the rows its foot label takes.
-const FASTFETCH_LOGO_ROWS = 13;
+const FASTFETCH_LOGO_ROWS = 9;
 const FASTFETCH_LABEL_ROWS = 5;
 
 /** Starship language modules in prompt order, with the word the prompt shows before the version. */
@@ -340,7 +340,7 @@ function buildFastfetchConfig(source, theme) {
     $schema: 'https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json',
     logo: {
       type: 'kitty',
-      width: 26,
+      width: 18,
       height: FASTFETCH_LOGO_ROWS,
       preserveAspectRatio: true,
       padding: {
@@ -394,13 +394,13 @@ function buildFastfetchConfig(source, theme) {
       {
         type: 'memory',
         key: ' ',
-        format: `{#${muted}}mem   {percentage-bar}  {used} of {total}{#}`,
+        format: `{#${muted}}mem   {percentage-bar}{#${muted}}  {used} of {total}{#}`,
       },
       {
         type: 'disk',
         key: ' ',
         folders: '/',
-        format: `{#${muted}}disk  {size-percentage-bar}  {size-used} of {size-total}{#}`,
+        format: `{#${muted}}disk  {size-percentage-bar}{#${muted}}  {size-used} of {size-total}{#}`,
       },
     ],
   };
