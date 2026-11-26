@@ -1,6 +1,6 @@
 # Tyrian Night for Starship
 
-`<variant>.toml` is the Tyrian prompt (a margin rule beside two lines: directory and git state with context right-aligned, then the prompt character) in that variant's palette (Nerd Font symbols).
+`<variant>.toml` is the Tyrian prompt (a margin rule beside two lines: directory, branch and git state separated by dots, with toolchain logos in their brand hues right-aligned, then the prompt character) in that variant's palette (Nerd Font symbols).
 
 Link the chosen variant as `~/.config/starship.toml` so every shell picks it up:
 

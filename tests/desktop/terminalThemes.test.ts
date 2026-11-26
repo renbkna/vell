@@ -5,7 +5,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { contrastRatio } from '../../scripts/colorScience.mjs';
+import {
+  apcaContrast,
+  contrastRatio,
+  hexToOklch,
+  hueDistance,
+} from '../../scripts/colorScience.mjs';
 import { opaqueHex, opaqueHexDigits } from '../../scripts/colorUtils.mjs';
 import {
   FASTFETCH_LOGO_ASSET_PATH,
@@ -330,10 +335,14 @@ test('Starship prompts select their own variant palette backed by neutral roles'
   expect(starshipConfig).toContain('$line_break\\\n[▎](fg:surface)$character"""');
   expect(starshipConfig).not.toContain('$os');
   expect(starshipConfig).not.toContain('show_always');
-  expect(starshipConfig).toContain('format = "[  on ](fg:muted)[$branch]($style)"');
+  expect(starshipConfig).toContain('format = "[  ·  ](fg:muted)[$symbol $branch]($style)"');
   expect(starshipConfig).toContain('stashed = ""');
-  expect(starshipConfig).toContain('[python]\nversion_format = "${raw}"\nstyle = "fg:muted"');
-  expect(starshipConfig).toContain('format = "[py $version]($style)  "');
+  expect(starshipConfig).toContain(
+    'version_format = "${raw}"\nformat = "[$symbol](fg:python) [$version](fg:muted)  "'
+  );
+  expect(starshipConfig).toContain(
+    'format = "[$symbol](fg:docker_context) [$context](fg:muted)  "'
+  );
   expect(starshipConfig).toContain('[fill]\nsymbol = " "');
   expect(starshipConfig).toContain('success_symbol = "[ ❯](fg:success)"');
   expect(starshipConfig).toContain('error_symbol = "[ ❯](fg:danger)"');
@@ -360,6 +369,30 @@ test('Starship prompts select their own variant palette backed by neutral roles'
     ] as const) {
       expect(variantConfig).toContain(`${key} = "${themeColor(theme, role)}"`);
     }
+    // Each logo keeps its brand's hue, sits at the lightness of the variant's accents, and
+    // stays readable on the variant's background.
+    const accentLightness =
+      (['magenta', 'cyan', 'green', 'red', 'yellow'] as const)
+        .map((name) => hexToOklch(themeColor(theme, `terminal:ansi.${name}`)).L)
+        .reduce((sum, lightness) => sum + lightness, 0) / 5;
+    for (const [key, brand] of [
+      ['c', '#5C6BC0'],
+      ['rust', '#DEA584'],
+      ['golang', '#00ADD8'],
+      ['nodejs', '#5FA04E'],
+      ['bun', '#FBF0DF'],
+      ['python', '#3776AB'],
+      ['java', '#EA2D2E'],
+      ['docker_context', '#2496ED'],
+    ] as const) {
+      const line = variantConfig.find((entry) => entry.startsWith(`${key} = "#`));
+      const color = /"(#[0-9A-F]{6})"/u.exec(line ?? '')?.[1] ?? '';
+      const tuned = hexToOklch(color);
+
+      expect(hueDistance(tuned.h, hexToOklch(brand).h)).toBeLessThan(6);
+      expect(Math.abs(tuned.L - accentLightness)).toBeLessThan(0.01);
+      expect(apcaContrast(color, themeColor(theme, 'terminal:background'))).toBeGreaterThan(30);
+    }
     const paletteStart = variantConfig.indexOf(`[palettes.${source.paletteName}]`);
     const paletteKeys = new Set(
       variantConfig.slice(paletteStart + 1).flatMap((line) => /^(\w+) = "#/u.exec(line)?.[1] ?? [])
@@ -374,36 +407,33 @@ test('Starship prompts select their own variant palette backed by neutral roles'
   }
 });
 
-test('Fastfetch greetings are a plate: the logo, the variant name, and a label at its foot', () => {
+test('Fastfetch greetings are the logo with a caption under it', () => {
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);
     const config = JSON.parse(requiredAsset(`terminal/fastfetch/${source.slug}.jsonc`));
     const muted = themeColor(theme, 'ui:text.muted');
+    const [lead, who, memory, disk, ...rest] = config.modules;
 
     expect(config.display.color.output).toBe(themeColor(theme, 'terminal:foreground'));
     expect(config.display.bar.color.elapsed).toBe(themeColor(theme, 'terminal:ansi.magenta'));
-    expect(config.modules[0]).toEqual({
-      type: 'custom',
-      format: `{#3}{#${muted}}${source.label.toLowerCase()}{#}`,
-    });
     expect(config.logo.source).toBeUndefined();
-    expect(config.logo).toMatchObject({ type: 'kitty', position: 'left', cache: true });
+    expect(config.logo).toMatchObject({ type: 'kitty', position: 'top', cache: true });
     expect(config.display.key).toEqual({ type: 'none' });
-    // The foot label ends on the logo's last row: every module is one row.
-    expect(config.modules.length).toBe(config.logo.height);
-    expect(
-      config.modules.map((module: string | { type: string }) =>
-        typeof module === 'string' ? module : module.type
-      )
-    ).toEqual([
-      'custom',
-      ...Array.from({ length: config.logo.height - 6 }, () => 'break'),
-      'command',
-      'uptime',
-      'break',
-      'memory',
-      'disk',
-    ]);
+    expect(rest).toEqual([]);
+    expect(lead).toBe('break');
+    expect(who.type).toBe('command');
+    expect(who.text).toContain(
+      `38;2;${[1, 3, 5].map((at) => Number.parseInt(muted.slice(at, at + 2), 16)).join(';')}m`
+    );
+    expect(memory).toMatchObject({
+      type: 'memory',
+      format: ` {#${muted}}mem   {percentage-bar}{#${muted}}  {used} / {total}{#}`,
+    });
+    expect(disk).toMatchObject({
+      type: 'disk',
+      folders: '/',
+      format: ` {#${muted}}disk  {size-percentage-bar}{#${muted}}  {size-used} / {size-total}{#}`,
+    });
   }
 });
 

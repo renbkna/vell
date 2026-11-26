@@ -2,7 +2,7 @@
 
 import path from 'node:path';
 
-import { contrastRatio } from './colorScience.mjs';
+import { contrastRatio, hexToOklch, maximumSrgbChroma, oklchToHex } from './colorScience.mjs';
 import { opaqueHex, opaqueHexDigits, parseHexColor, toHexByte } from './colorUtils.mjs';
 import { syncGeneratedAssets } from './generatedAssets.mjs';
 import { themeColor as requireThemeColor, TERMINAL_ANSI_ROLES } from './themeDefinition.mjs';
@@ -23,20 +23,31 @@ const FISH_STARTUP_LINK_NAME = 'tyrian-night.fish';
 const FISH_GREETING_ASSET_PATH = 'terminal/fish/functions/fish_greeting.fish';
 const FASTFETCH_CONFIG_DIRECTORY = 'terminal/fastfetch';
 const STARSHIP_CONFIG_DIRECTORY = 'terminal/starship';
-// The greeting's logo height in terminal rows, and the rows its foot label takes.
+// The greeting's logo height in terminal rows.
 const FASTFETCH_LOGO_ROWS = 9;
-const FASTFETCH_LABEL_ROWS = 5;
 
-/** Starship language modules in prompt order, with the word the prompt shows before the version. */
-const STARSHIP_LANGUAGE_LABELS = Object.freeze({
-  c: 'c',
-  rust: 'rust',
-  golang: 'go',
-  nodejs: 'node',
-  bun: 'bun',
-  python: 'py',
-  java: 'java',
+/**
+ * Starship toolchain modules in prompt order: the Nerd Font logo, the colour its brand uses,
+ * and the variable shown after it. The prompt shows the brand's hue only; see toolchainColor.
+ */
+const STARSHIP_TOOLCHAINS = Object.freeze({
+  c: { symbol: '', brand: '#5C6BC0', value: '$version' },
+  rust: { symbol: '', brand: '#DEA584', value: '$version' },
+  golang: { symbol: '', brand: '#00ADD8', value: '$version' },
+  nodejs: { symbol: '', brand: '#5FA04E', value: '$version' },
+  bun: { symbol: '', brand: '#FBF0DF', value: '$version' },
+  python: { symbol: '', brand: '#3776AB', value: '$version' },
+  java: { symbol: '', brand: '#EA2D2E', value: '$version' },
+  docker_context: { symbol: '', brand: '#2496ED', value: '$context' },
 });
+// The accents whose mean lightness and chroma every toolchain colour takes.
+const STARSHIP_ACCENT_ROLES = Object.freeze([
+  'terminal:ansi.magenta',
+  'terminal:ansi.cyan',
+  'terminal:ansi.green',
+  'terminal:ansi.red',
+  'terminal:ansi.yellow',
+]);
 
 /**
  * @typedef {import('./themeDefinition.mjs').ThemeDefinition} ThemeDefinition
@@ -93,7 +104,7 @@ export function buildTerminalThemeAssets(repoRoot = defaultRepoRoot) {
       },
       {
         path: `${FASTFETCH_CONFIG_DIRECTORY}/${source.slug}.jsonc`,
-        content: buildFastfetchConfig(source, theme),
+        content: buildFastfetchConfig(theme),
       },
       {
         path: `${STARSHIP_CONFIG_DIRECTORY}/${source.slug}.toml`,
@@ -325,15 +336,13 @@ function buildFishGreetingFunction() {
 }
 
 /**
- * The greeting is a plate: the logo, the variant's name beside its top edge, and a label at its
- * foot. FASTFETCH_PLATE_ROWS empty rows hold the label down; they and the rows around them add
- * up to the logo's height.
+ * The greeting is the logo with a caption under it: who and where on one line, then memory and
+ * disk. Nothing is printed beside the logo.
  *
- * @param {ThemeSource} source
  * @param {ThemeDefinition} theme
  * @returns {string}
  */
-function buildFastfetchConfig(source, theme) {
+function buildFastfetchConfig(theme) {
   const text = opaqueRoleColor(theme, 'terminal:foreground');
   const muted = opaqueRoleColor(theme, 'ui:text.muted');
   const config = {
@@ -346,11 +355,11 @@ function buildFastfetchConfig(source, theme) {
       padding: {
         top: 0,
         left: 1,
-        right: 4,
+        right: 0,
       },
       printRemaining: true,
       cache: true,
-      position: 'left',
+      position: 'top',
     },
     display: {
       separator: '',
@@ -381,26 +390,26 @@ function buildFastfetchConfig(source, theme) {
       },
     },
     modules: [
-      { type: 'custom', format: `{#3}{#${muted}}${source.label.toLowerCase()}{#}` },
-      ...Array.from({ length: FASTFETCH_LOGO_ROWS - FASTFETCH_LABEL_ROWS - 1 }, () => 'break'),
-      // One line no single module prints: the user in bold, then os, session and shell, muted.
+      // With the logo on top, fastfetch starts the first module beside the logo's last row.
+      'break',
+      // One line no single module prints: the user in bold, then os, session, shell and uptime.
       {
         type: 'command',
         key: ' ',
-        text: `. /etc/os-release; printf '\\033[1m%s\\033[22m\\033[38;2;${rgbTriplet(muted)}m  ·  %s  ·  %s  ·  %s' "$USER" "$ID" "\${XDG_CURRENT_DESKTOP:-tty}" "\${SHELL##*/}"`,
+        text: `. /etc/os-release; printf '\\033[1m%s\\033[22m\\033[38;2;${rgbTriplet(muted)}m  ·  %s  ·  %s  ·  %s  ·  %s' "$USER" "$ID" "\${XDG_CURRENT_DESKTOP:-tty}" "\${SHELL##*/}" "$(awk '{printf "up %dh %dm", $1/3600, $1%3600/60}' /proc/uptime)"`,
+        format: ' {result}',
       },
-      { type: 'uptime', key: ' ', format: `{#${muted}}up {hours}h {minutes}m{#}` },
-      'break',
+      // fastfetch resets the colour after a bar, so each format sets it again for the numbers.
       {
         type: 'memory',
         key: ' ',
-        format: `{#${muted}}mem   {percentage-bar}{#${muted}}  {used} of {total}{#}`,
+        format: ` {#${muted}}mem   {percentage-bar}{#${muted}}  {used} / {total}{#}`,
       },
       {
         type: 'disk',
         key: ' ',
         folders: '/',
-        format: `{#${muted}}disk  {size-percentage-bar}{#${muted}}  {size-used} of {size-total}{#}`,
+        format: ` {#${muted}}disk  {size-percentage-bar}{#${muted}}  {size-used} / {size-total}{#}`,
       },
     ],
   };
@@ -421,7 +430,7 @@ function buildStarshipConfig(source, theme) {
     'add_newline = true',
     '',
     // A margin rule runs down both lines: accent beside the context, dim beside the input.
-    // $fill pushes what is only sometimes there to the right edge, as plain words.
+    // $fill pushes what is only sometimes there to the right edge.
     'format = """',
     '[▎](fg:accent)\\',
     '$username\\',
@@ -434,8 +443,7 @@ function buildStarshipConfig(source, theme) {
     '$cmd_duration\\',
     '$jobs\\',
     '$direnv\\',
-    ...Object.keys(STARSHIP_LANGUAGE_LABELS).map((module) => `$${module}\\`),
-    '$docker_context\\',
+    ...Object.keys(STARSHIP_TOOLCHAINS).map((module) => `$${module}\\`),
     '$line_break\\',
     '[▎](fg:surface)$character"""',
     '',
@@ -458,25 +466,22 @@ function buildStarshipConfig(source, theme) {
     'truncation_length = 3',
     'truncation_symbol = ""',
     '',
-    ...Object.entries(STARSHIP_LANGUAGE_LABELS).flatMap(([module, label]) => [
+    ...Object.entries(STARSHIP_TOOLCHAINS).flatMap(([module, { symbol, value }]) => [
       `[${module}]`,
-      'version_format = "${raw}"',
-      'style = "fg:muted"',
-      `format = "[${label} $version]($style)  "`,
+      `symbol = "${symbol}"`,
+      ...(value === '$version' ? ['version_format = "${raw}"'] : []),
+      `format = "[$symbol](fg:${module}) [${value}](fg:muted)  "`,
       '',
     ]),
-    '[docker_context]',
-    'style = "fg:muted"',
-    'format = "[docker $context]($style)  "',
-    '',
     '[git_branch]',
-    'style = "italic fg:command"',
-    'format = "[  on ](fg:muted)[$branch]($style)"',
+    'symbol = ""',
+    'style = "fg:command"',
+    'format = "[  ·  ](fg:muted)[$symbol $branch]($style)"',
     '',
     // Stashes are not part of the working state the prompt reports, so their marker is empty.
     '[git_status]',
     'style = "fg:warning"',
-    'format = "([ $conflicted$staged$modified$renamed$deleted$untracked$ahead_behind]($style))"',
+    'format = "([  ·  ](fg:muted)[$conflicted$staged$modified$renamed$deleted$untracked$ahead_behind]($style))"',
     'stashed = ""',
     'ahead = "↑"',
     'behind = "↓"',
@@ -487,8 +492,9 @@ function buildStarshipConfig(source, theme) {
     '',
     '[status]',
     'disabled = false',
+    'symbol = "󰅖"',
     'style = "fg:danger"',
-    'format = "[exit $status]($style)  "',
+    'format = "[$symbol $status]($style)  "',
     '',
     '[cmd_duration]',
     'min_time = 2000',
@@ -534,6 +540,12 @@ function buildStarshipPalette(paletteName, theme) {
     success: opaqueRoleColor(theme, 'terminal:ansi.green'),
     danger: opaqueRoleColor(theme, 'terminal:ansi.red'),
     warning: opaqueRoleColor(theme, 'terminal:ansi.yellow'),
+    ...Object.fromEntries(
+      Object.entries(STARSHIP_TOOLCHAINS).map(([module, { brand }]) => [
+        module,
+        toolchainColor(theme, brand),
+      ])
+    ),
   };
 
   return [
@@ -541,6 +553,25 @@ function buildStarshipPalette(paletteName, theme) {
     ...Object.entries(palette).map(([name, value]) => `${name} = "${value}"`),
     '',
   ];
+}
+
+/**
+ * A brand colour tuned to the variant: the brand's hue, at the mean lightness and chroma of the
+ * variant's accents, with no more chroma than the brand has or sRGB holds there. A logo keeps
+ * the colour it is known by without being brighter or more saturated than the rest of the prompt.
+ *
+ * @param {ThemeDefinition} theme
+ * @param {string} brand '#RRGGBB'
+ * @returns {string}
+ */
+function toolchainColor(theme, brand) {
+  const accents = STARSHIP_ACCENT_ROLES.map((role) => hexToOklch(opaqueRoleColor(theme, role)));
+  const mean = (/** @type {'L' | 'C'} */ channel) =>
+    accents.reduce((sum, accent) => sum + accent[channel], 0) / accents.length;
+  const { C, h } = hexToOklch(brand);
+  const L = mean('L');
+
+  return oklchToHex({ L, C: Math.min(C, mean('C'), maximumSrgbChroma(L, h)), h }).toUpperCase();
 }
 
 /**

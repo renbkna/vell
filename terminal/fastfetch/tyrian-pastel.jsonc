@@ -8,11 +8,11 @@
     "padding": {
       "top": 0,
       "left": 1,
-      "right": 4
+      "right": 0
     },
     "printRemaining": true,
     "cache": true,
-    "position": "left"
+    "position": "top"
   },
   "display": {
     "separator": "",
@@ -44,34 +44,23 @@
     }
   },
   "modules": [
-    {
-      "type": "custom",
-      "format": "{#3}{##ACA2B4}tyrian pastel{#}"
-    },
-    "break",
-    "break",
     "break",
     {
       "type": "command",
       "key": " ",
-      "text": ". /etc/os-release; printf '\\033[1m%s\\033[22m\\033[38;2;172;162;180m  ·  %s  ·  %s  ·  %s' \"$USER\" \"$ID\" \"${XDG_CURRENT_DESKTOP:-tty}\" \"${SHELL##*/}\""
+      "text": ". /etc/os-release; printf '\\033[1m%s\\033[22m\\033[38;2;172;162;180m  ·  %s  ·  %s  ·  %s  ·  %s' \"$USER\" \"$ID\" \"${XDG_CURRENT_DESKTOP:-tty}\" \"${SHELL##*/}\" \"$(awk '{printf \"up %dh %dm\", $1/3600, $1%3600/60}' /proc/uptime)\"",
+      "format": " {result}"
     },
-    {
-      "type": "uptime",
-      "key": " ",
-      "format": "{##ACA2B4}up {hours}h {minutes}m{#}"
-    },
-    "break",
     {
       "type": "memory",
       "key": " ",
-      "format": "{##ACA2B4}mem   {percentage-bar}{##ACA2B4}  {used} of {total}{#}"
+      "format": " {##ACA2B4}mem   {percentage-bar}{##ACA2B4}  {used} / {total}{#}"
     },
     {
       "type": "disk",
       "key": " ",
       "folders": "/",
-      "format": "{##ACA2B4}disk  {size-percentage-bar}{##ACA2B4}  {size-used} of {size-total}{#}"
+      "format": " {##ACA2B4}disk  {size-percentage-bar}{##ACA2B4}  {size-used} / {size-total}{#}"
     }
   ]
 }

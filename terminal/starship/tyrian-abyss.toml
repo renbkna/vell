@@ -45,51 +45,52 @@ truncation_length = 3
 truncation_symbol = ""
 
 [c]
+symbol = ""
 version_format = "${raw}"
-style = "fg:muted"
-format = "[c $version]($style)  "
+format = "[$symbol](fg:c) [$version](fg:muted)  "
 
 [rust]
+symbol = ""
 version_format = "${raw}"
-style = "fg:muted"
-format = "[rust $version]($style)  "
+format = "[$symbol](fg:rust) [$version](fg:muted)  "
 
 [golang]
+symbol = ""
 version_format = "${raw}"
-style = "fg:muted"
-format = "[go $version]($style)  "
+format = "[$symbol](fg:golang) [$version](fg:muted)  "
 
 [nodejs]
+symbol = ""
 version_format = "${raw}"
-style = "fg:muted"
-format = "[node $version]($style)  "
+format = "[$symbol](fg:nodejs) [$version](fg:muted)  "
 
 [bun]
+symbol = ""
 version_format = "${raw}"
-style = "fg:muted"
-format = "[bun $version]($style)  "
+format = "[$symbol](fg:bun) [$version](fg:muted)  "
 
 [python]
+symbol = ""
 version_format = "${raw}"
-style = "fg:muted"
-format = "[py $version]($style)  "
+format = "[$symbol](fg:python) [$version](fg:muted)  "
 
 [java]
+symbol = ""
 version_format = "${raw}"
-style = "fg:muted"
-format = "[java $version]($style)  "
+format = "[$symbol](fg:java) [$version](fg:muted)  "
 
 [docker_context]
-style = "fg:muted"
-format = "[docker $context]($style)  "
+symbol = ""
+format = "[$symbol](fg:docker_context) [$context](fg:muted)  "
 
 [git_branch]
-style = "italic fg:command"
-format = "[  on ](fg:muted)[$branch]($style)"
+symbol = ""
+style = "fg:command"
+format = "[  ·  ](fg:muted)[$symbol $branch]($style)"
 
 [git_status]
 style = "fg:warning"
-format = "([ $conflicted$staged$modified$renamed$deleted$untracked$ahead_behind]($style))"
+format = "([  ·  ](fg:muted)[$conflicted$staged$modified$renamed$deleted$untracked$ahead_behind]($style))"
 stashed = ""
 ahead = "↑"
 behind = "↓"
@@ -100,8 +101,9 @@ symbol = " "
 
 [status]
 disabled = false
+symbol = "󰅖"
 style = "fg:danger"
-format = "[exit $status]($style)  "
+format = "[$symbol $status]($style)  "
 
 [cmd_duration]
 min_time = 2000
@@ -137,3 +139,11 @@ command = "#7875D6"
 success = "#59A961"
 danger = "#F0636F"
 warning = "#D99A31"
+c = "#7A8CE4"
+rust = "#BC8565"
+golang = "#00A3CB"
+nodejs = "#65A755"
+bun = "#9C9282"
+python = "#5A99D0"
+java = "#EA6157"
+docker_context = "#2899F0"
