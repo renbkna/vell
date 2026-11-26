@@ -3,8 +3,8 @@ name = "tyrian-night"
 
 [colors]
 Base = "#B8B3BE"
-Title = "#916DA5"
-Important = "#916DA5"
+Title = "#9A7BAE"
+Important = "#9A7BAE"
 Guidance = "#8B8694"
 Annotation = "#8B8694"
 Muted = "#8B8694"

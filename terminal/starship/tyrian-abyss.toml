@@ -116,7 +116,7 @@ style = "fg:muted"
 format = "[direnv $loaded]($style)  "
 
 [jobs]
-style = "fg:accent"
+style = "fg:focus"
 format = "[$number running]($style)  "
 
 [time]
@@ -125,7 +125,7 @@ disabled = true
 [character]
 success_symbol = "[ ❯](fg:success)"
 error_symbol = "[ ❯](fg:danger)"
-vimcmd_symbol = "[ ❮](fg:accent)"
+vimcmd_symbol = "[ ❮](fg:focus)"
 
 [line_break]
 disabled = false
@@ -135,6 +135,7 @@ surface = "#1A0E34"
 text = "#DED6E9"
 muted = "#84779B"
 accent = "#C13CFB"
+focus = "#C767F9"
 command = "#7875D6"
 success = "#59A961"
 danger = "#F0636F"

@@ -1,0 +1,34 @@
+filekinds:
+  normal: {foreground: "#2D2332"}
+  directory: {foreground: "#763D95", is_bold: true}
+  symlink: {foreground: "#4C578F"}
+  pipe: {foreground: "#6A5C6F"}
+  block_device: {foreground: "#745114"}
+  char_device: {foreground: "#745114"}
+  socket: {foreground: "#6A5C6F"}
+  special: {foreground: "#6A5C6F"}
+  executable: {foreground: "#2F6933", is_bold: true}
+  mount_point: {foreground: "#763D95", is_bold: true}
+file_type:
+  image: {foreground: "#2D2332"}
+  video: {foreground: "#2D2332"}
+  music: {foreground: "#2D2332"}
+  lossless: {foreground: "#2D2332"}
+  document: {foreground: "#2D2332"}
+  source: {foreground: "#2D2332"}
+  crypto: {foreground: "#A0323C"}
+  compressed: {foreground: "#745114"}
+  temp: {foreground: "#6A5C6F"}
+  compiled: {foreground: "#6A5C6F"}
+  build: {foreground: "#2D2332", is_bold: true, is_underline: false}
+symlink_path: {foreground: "#4C578F"}
+broken_symlink: {foreground: "#A0323C"}
+broken_path_overlay: {foreground: "#A0323C"}
+control_char: {foreground: "#A0323C"}
+punctuation: {foreground: "#6A5C6F"}
+date: {foreground: "#6A5C6F"}
+inode: {foreground: "#6A5C6F"}
+blocks: {foreground: "#6A5C6F"}
+header: {foreground: "#6A5C6F"}
+octal: {foreground: "#6A5C6F"}
+flags: {foreground: "#6A5C6F"}

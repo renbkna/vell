@@ -14,7 +14,10 @@ ln -sfn (path resolve terminal/fish/functions/fish_greeting.fish) ~/.config/fish
 
 The startup file finds the checkout through its link, sources the variant's fish theme and sets
 `STARSHIP_CONFIG` to its [prompt](../starship/README.md); `config.fish` still runs
-`starship init fish | source`. The greeting runs fastfetch in the variant's colours.
+`starship init fish | source`. The greeting runs fastfetch with the variant's portrait, cut out
+so the terminal shows through, beside the user, system, uptime, memory and disk. The portrait
+needs Kitty graphics, so the greeting runs only in Ghostty, kitty and WezTerm and prints nothing
+in other terminals.
 
 Colours only:
 

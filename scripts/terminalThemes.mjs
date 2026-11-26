@@ -1,19 +1,41 @@
 // @ts-check
 
+import fs from 'node:fs';
 import path from 'node:path';
 
-import { contrastRatio, hexToOklch, maximumSrgbChroma, oklchToHex } from './colorScience.mjs';
+import {
+  contrastRatio,
+  hexToLinearRgb,
+  hexToOklch,
+  linearToSrgbChannel,
+  maximumSrgbChroma,
+  oklchToHex,
+} from './colorScience.mjs';
 import { opaqueHex, opaqueHexDigits, parseHexColor, toHexByte } from './colorUtils.mjs';
-import { FETCH_ART } from './fetchArt.mjs';
 import { syncGeneratedAssets } from './generatedAssets.mjs';
+import { recolourGreyscalePng } from './indexedPng.mjs';
 import { themeColor as requireThemeColor, TERMINAL_ANSI_ROLES } from './themeDefinition.mjs';
 import { loadThemeRepository, readSourceTheme } from './themeSources.mjs';
 
 const defaultRepoRoot = path.resolve(import.meta.dirname, '..');
-// The fish greeting passes this checkout-relative logo to fastfetch, so it is read in place.
-export const FASTFETCH_LOGO_ASSET_PATH = 'terminal/fastfetch/tyrian-fetch.txt';
-// Glyphs from the least ink to the most; the portrait's tones follow a glyph's place in it.
-const FASTFETCH_INK = ' .\'`^",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$';
+/**
+ * The greeting portrait's tones: assets/tyrian-fetch.webp at 480x480 in greyscale, darkened
+ * towards a soft oval around the head so the cut-out has no edge. It sits beside the generator,
+ * so a build needs nothing beyond the theme sources. Made with:
+ *   magick assets/tyrian-fetch.webp -resize 480x480 -colorspace gray \
+ *     \( -size 480x480 xc:black -fx 'dd=hypot(i-w/2,j-h*0.46)/(w*0.5); xx=clamp((dd-0.50)/0.46);
+ *        yy=clamp((j/h-0.70)/0.30); (1-xx*xx*(3-2*xx))*(1-yy*yy*(3-2*yy))' \) \
+ *     -compose multiply -composite -strip -define png:color-type=0 -depth 8 -interlace none \
+ *     scripts/fetchPortrait.png
+ */
+const FETCH_PORTRAIT_SOURCE = path.join(import.meta.dirname, 'fetchPortrait.png');
+// Tone positions (0 black, 1 white) of the portrait's colour ramp. The source is a grainy
+// photocopy, so the lowest and highest tones are noise and clip to the ramp's ends.
+const PORTRAIT_RAMP = Object.freeze({ black: 0.06, accent: 0.6, white: 0.96 });
+// Opacity rises smoothly from none to full across these tones, so dark areas show the glass.
+const PORTRAIT_OPACITY = Object.freeze({ clear: 0.05, opaque: 0.45 });
+// The greeting's logo height in terminal rows; fastfetch keeps the portrait's aspect.
+const FASTFETCH_LOGO_ROWS = 16;
 const GHOSTTY_THEMES_DIRECTORY = 'terminal/ghostty/themes';
 const FOOT_THEMES_DIRECTORY = 'terminal/foot/themes';
 // foot's [csd] section is global, not per color theme, so title-bar colors are a separate include.
@@ -27,6 +49,7 @@ const FISH_GREETING_ASSET_PATH = 'terminal/fish/functions/fish_greeting.fish';
 const FASTFETCH_CONFIG_DIRECTORY = 'terminal/fastfetch';
 const STARSHIP_CONFIG_DIRECTORY = 'terminal/starship';
 const ATUIN_THEMES_DIRECTORY = 'terminal/atuin/themes';
+const EZA_THEMES_DIRECTORY = 'terminal/eza/themes';
 
 /**
  * Starship toolchain modules in prompt order: the Nerd Font logo, the colour its brand uses,
@@ -54,7 +77,7 @@ const STARSHIP_ACCENT_ROLES = Object.freeze([
 /**
  * @typedef {import('./themeDefinition.mjs').ThemeDefinition} ThemeDefinition
  * @typedef {import('./themeSources.mjs').ThemeSource} ThemeSource
- * @typedef {import('./generatedAssets.mjs').GeneratedTextAsset} GeneratedTextAsset
+ * @typedef {import('./generatedAssets.mjs').GeneratedAsset} GeneratedAsset
  */
 
 // Directories without a match (the theme directories and foot's csd/) are fully generated.
@@ -66,19 +89,20 @@ const TERMINAL_GENERATED_OWNERSHIP = [
   { directory: FOOT_CSD_DIRECTORY },
   { directory: FISH_THEMES_DIRECTORY },
   { directory: FISH_STARTUP_DIRECTORY, match: /^tyrian-[^/]+\.fish$/u },
-  { directory: FASTFETCH_CONFIG_DIRECTORY, match: /^tyrian-[^/]+\.jsonc$/u },
+  { directory: FASTFETCH_CONFIG_DIRECTORY, match: /^tyrian-[^/]+\.(?:jsonc|png)$/u },
   { directory: STARSHIP_CONFIG_DIRECTORY, match: /^tyrian-[^/]+\.toml$/u },
   { directory: ATUIN_THEMES_DIRECTORY },
+  { directory: EZA_THEMES_DIRECTORY },
   { file: FISH_GREETING_ASSET_PATH },
-  { file: FASTFETCH_LOGO_ASSET_PATH },
 ];
 
 /**
  * @param {string} [repoRoot]
- * @returns {GeneratedTextAsset[]}
+ * @returns {GeneratedAsset[]}
  */
 export function buildTerminalThemeAssets(repoRoot = defaultRepoRoot) {
   const repository = loadThemeRepository(repoRoot);
+  const portrait = fs.readFileSync(FETCH_PORTRAIT_SOURCE);
   const sourceThemes = repository.sources.map((source) => ({
     source,
     theme: readSourceTheme(source, repository),
@@ -108,7 +132,11 @@ export function buildTerminalThemeAssets(repoRoot = defaultRepoRoot) {
       },
       {
         path: `${FASTFETCH_CONFIG_DIRECTORY}/${source.slug}.jsonc`,
-        content: buildFastfetchConfig(theme, FETCH_ART.split('\n').length),
+        content: buildFastfetchConfig(theme),
+      },
+      {
+        path: `${FASTFETCH_CONFIG_DIRECTORY}/${source.slug}.png`,
+        content: recolourGreyscalePng(portrait, portraitPalette(theme)),
       },
       {
         path: `${STARSHIP_CONFIG_DIRECTORY}/${source.slug}.toml`,
@@ -118,14 +146,14 @@ export function buildTerminalThemeAssets(repoRoot = defaultRepoRoot) {
         path: `${ATUIN_THEMES_DIRECTORY}/${source.slug}.toml`,
         content: buildAtuinTheme(source, theme),
       },
+      {
+        path: `${EZA_THEMES_DIRECTORY}/${source.slug}.yml`,
+        content: buildEzaTheme(theme),
+      },
     ]),
     {
       path: FISH_GREETING_ASSET_PATH,
       content: buildFishGreetingFunction(),
-    },
-    {
-      path: FASTFETCH_LOGO_ASSET_PATH,
-      content: `${buildFastfetchLogo(FETCH_ART)}\n`,
     },
   ];
 }
@@ -339,6 +367,10 @@ function buildFishStartupConfig(source) {
 }
 
 /**
+ * The greeting needs Kitty graphics for its portrait. fastfetch cannot tell whether a terminal
+ * has them (its auto mode prints the PNG as text elsewhere), so the greeting runs only in the
+ * terminals that announce them and prints nothing in the others.
+ *
  * @returns {string}
  */
 function buildFishGreetingFunction() {
@@ -348,51 +380,57 @@ function buildFishGreetingFunction() {
     `        echo "fish_greeting: link a ${FISH_STARTUP_DIRECTORY}/tyrian-*.fish as ~/.config/fish/conf.d/${FISH_STARTUP_LINK_NAME}" >&2`,
     '        return 1',
     '    end',
-    `    fastfetch --config $TYRIAN_NIGHT_ROOT/${FASTFETCH_CONFIG_DIRECTORY}/$TYRIAN_NIGHT_THEME.jsonc --logo $TYRIAN_NIGHT_ROOT/${FASTFETCH_LOGO_ASSET_PATH}`,
+    '    contains -- "$TERM_PROGRAM" ghostty WezTerm; or test "$TERM" = xterm-kitty; or return 0',
+    `    fastfetch --config $TYRIAN_NIGHT_ROOT/${FASTFETCH_CONFIG_DIRECTORY}/$TYRIAN_NIGHT_THEME.jsonc --logo $TYRIAN_NIGHT_ROOT/${FASTFETCH_CONFIG_DIRECTORY}/$TYRIAN_NIGHT_THEME.png`,
     'end',
     '',
   ].join('\n');
 }
 
 /**
- * The portrait as fastfetch reads it: the art with a colour marker ($1 to $3) before each run of
- * glyphs of one tone, and each literal $ doubled. A glyph's tone is its third of FASTFETCH_INK,
- * so marks that carry little ink take the first colour and the heaviest take the third.
+ * The portrait's palette, one entry per grey level of FETCH_PORTRAIT_SOURCE: colour runs in
+ * linear light from the background through the identity accent to the strongest text colour,
+ * and opacity follows PORTRAIT_OPACITY. On a light variant the strongest text is dark, so the
+ * portrait reads as a negative.
  *
- * @param {string} art
- * @returns {string}
+ * @param {ThemeDefinition} theme
+ * @returns {import('./indexedPng.mjs').PaletteEntry[]}
  */
-function buildFastfetchLogo(art) {
-  const toneOf = (/** @type {string} */ glyph) => {
-    const ink = FASTFETCH_INK.indexOf(glyph);
-    return ink < 0 ? 2 : Math.min(3, 1 + Math.floor((3 * ink) / FASTFETCH_INK.length));
-  };
+function portraitPalette(theme) {
+  const [background, accent, white] = [
+    'terminal:background',
+    'ui:accent.primary',
+    'terminal:ansi.brightWhite',
+  ].map((role) => hexToLinearRgb(opaqueRoleColor(theme, role)));
+  const toByte = (/** @type {number} */ linear) => Math.round(255 * linearToSrgbChannel(linear));
+  const unit = (/** @type {number} */ value) => Math.min(1, Math.max(0, value));
 
-  return art
-    .split('\n')
-    .map((line) => {
-      let tone = 0;
-      return [...line]
-        .map((glyph) => {
-          if (glyph === ' ') return glyph;
-          const marker = toneOf(glyph) === tone ? '' : `$${toneOf(glyph)}`;
-          tone = toneOf(glyph);
-          return `${marker}${glyph === '$' ? '$$' : glyph}`;
-        })
-        .join('');
-    })
-    .join('\n');
+  return Array.from({ length: 256 }, (_, grey) => {
+    const tone = unit(
+      (grey / 255 - PORTRAIT_RAMP.black) / (PORTRAIT_RAMP.white - PORTRAIT_RAMP.black)
+    );
+    const [from, to, share] =
+      tone < PORTRAIT_RAMP.accent
+        ? [background, accent, tone / PORTRAIT_RAMP.accent]
+        : [accent, white, (tone - PORTRAIT_RAMP.accent) / (1 - PORTRAIT_RAMP.accent)];
+    const [red, green, blue] = from.map((channel, index) =>
+      toByte(channel + (to[index] - channel) * share)
+    );
+    const cover = unit(
+      (grey / 255 - PORTRAIT_OPACITY.clear) / (PORTRAIT_OPACITY.opaque - PORTRAIT_OPACITY.clear)
+    );
+    return { red, green, blue, alpha: Math.round(255 * cover * cover * (3 - 2 * cover)) };
+  });
 }
 
 /**
- * The greeting is the ASCII portrait with the info block centred beside it: the user, then os,
- * session and shell, then uptime, a gap, and memory and disk.
+ * The greeting is the portrait with the info block centred beside it: the user, then os,
+ * session, shell and uptime on one dotted line, a gap, and memory and disk.
  *
  * @param {ThemeDefinition} theme
- * @param {number} artRows
  * @returns {string}
  */
-function buildFastfetchConfig(theme, artRows) {
+function buildFastfetchConfig(theme) {
   const text = opaqueRoleColor(theme, 'terminal:foreground');
   const muted = opaqueRoleColor(theme, 'ui:text.muted');
   const mutedSgr = `\\033[38;2;${rgbTriplet(muted)}m`;
@@ -402,12 +440,7 @@ function buildFastfetchConfig(theme, artRows) {
     {
       type: 'command',
       key: ' ',
-      text: `. /etc/os-release; printf '${mutedSgr}%s · %s · %s' "$ID" "\${XDG_CURRENT_DESKTOP:-tty}" "\${SHELL##*/}"`,
-    },
-    {
-      type: 'command',
-      key: ' ',
-      text: `awk '{printf "${mutedSgr}up %dh %dm", $1/3600, $1%3600/60}' /proc/uptime`,
+      text: `. /etc/os-release; printf '${mutedSgr}%s  ·  %s  ·  %s  ·  ' "$ID" "\${XDG_CURRENT_DESKTOP:-tty}" "\${SHELL##*/}"; awk '{printf "up %dh %dm", $1/3600, $1%3600/60}' /proc/uptime`,
     },
     'break',
     // fastfetch resets the colour after a bar, so each format sets it again for the numbers.
@@ -426,16 +459,12 @@ function buildFastfetchConfig(theme, artRows) {
   const config = {
     $schema: 'https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json',
     logo: {
-      type: 'file',
-      color: {
-        1: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
-        2: opaqueRoleColor(theme, 'terminal:ansi.brightCyan'),
-        3: opaqueRoleColor(theme, 'terminal:ansi.brightWhite'),
-      },
+      type: 'kitty',
+      height: FASTFETCH_LOGO_ROWS,
       padding: {
         top: 0,
         left: 1,
-        right: 4,
+        right: 5,
       },
     },
     display: {
@@ -456,7 +485,7 @@ function buildFastfetchConfig(theme, artRows) {
           right: '',
         },
         color: {
-          elapsed: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
+          elapsed: opaqueRoleColor(theme, 'ui:accent.primary'),
           total: opaqueRoleColor(theme, 'ui:border.default'),
         },
         width: 14,
@@ -468,7 +497,7 @@ function buildFastfetchConfig(theme, artRows) {
     },
     // Empty rows above the info block put it at the middle of the portrait's height.
     modules: [
-      ...Array.from({ length: Math.floor((artRows - info.length) / 2) }, () => 'break'),
+      ...Array.from({ length: Math.floor((FASTFETCH_LOGO_ROWS - info.length) / 2) }, () => 'break'),
       ...info,
     ],
   };
@@ -488,7 +517,7 @@ function buildStarshipConfig(source, theme) {
     `palette = "${source.paletteName}"`,
     'add_newline = true',
     '',
-    // A margin rule runs down both lines: accent beside the context, dim beside the input.
+    // A margin rule runs down both lines: the identity accent beside the context, dim beside the input.
     // $fill pushes what is only sometimes there to the right edge.
     'format = """',
     '[▎](fg:accent)\\',
@@ -566,7 +595,7 @@ function buildStarshipConfig(source, theme) {
     'format = "[direnv $loaded]($style)  "',
     '',
     '[jobs]',
-    'style = "fg:accent"',
+    'style = "fg:focus"',
     'format = "[$number running]($style)  "',
     '',
     '[time]',
@@ -575,7 +604,7 @@ function buildStarshipConfig(source, theme) {
     '[character]',
     'success_symbol = "[ ❯](fg:success)"',
     'error_symbol = "[ ❯](fg:danger)"',
-    'vimcmd_symbol = "[ ❮](fg:accent)"',
+    'vimcmd_symbol = "[ ❮](fg:focus)"',
     '',
     '[line_break]',
     'disabled = false',
@@ -587,7 +616,8 @@ function buildStarshipConfig(source, theme) {
 /**
  * History commands take the roles the fish theme gives the command line, so a command looks the
  * same typed and recalled. Atuin draws the selected row in AlertError and the search match in
- * AlertWarn; they get the cursor colour and the warning colour.
+ * AlertWarn; they get the cursor colour and the warning colour. Titles take the cursor colour
+ * too: it is the identity colour that text can use.
  *
  * @param {ThemeSource} source
  * @param {ThemeDefinition} theme
@@ -597,8 +627,8 @@ function buildAtuinTheme(source, theme) {
   const muted = opaqueRoleColor(theme, 'ui:text.muted');
   const colors = {
     Base: opaqueRoleColor(theme, 'terminal:foreground'),
-    Title: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
-    Important: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
+    Title: opaqueRoleColor(theme, 'terminal:cursor'),
+    Important: opaqueRoleColor(theme, 'terminal:cursor'),
     Guidance: muted,
     Annotation: muted,
     Muted: muted,
@@ -624,6 +654,61 @@ function buildAtuinTheme(source, theme) {
 }
 
 /**
+ * eza's theme.yml for a variant. Names keep the foreground colour unless their kind matters at a
+ * glance: directories in the identity text colour, executables green, symlinks cyan, keys and
+ * certificates red, archives yellow; temporary and compiled files and the listing's metadata
+ * recede. Build files (README, Makefile, package.json) are bold, without eza's default
+ * underline. Permissions, sizes, users and git columns keep eza's ANSI colours, which follow the
+ * terminal theme.
+ *
+ * @param {ThemeDefinition} theme
+ * @returns {string}
+ */
+function buildEzaTheme(theme) {
+  const text = opaqueRoleColor(theme, 'terminal:foreground');
+  const muted = opaqueRoleColor(theme, 'ui:text.muted');
+  const identity = opaqueRoleColor(theme, 'terminal:cursor');
+  const green = opaqueRoleColor(theme, 'terminal:ansi.green');
+  const cyan = opaqueRoleColor(theme, 'terminal:ansi.cyan');
+  const red = opaqueRoleColor(theme, 'terminal:ansi.red');
+  const yellow = opaqueRoleColor(theme, 'terminal:ansi.yellow');
+  const style = (/** @type {string} */ color, /** @type {string} */ extra = '') =>
+    `{foreground: "${color}"${extra}}`;
+  const bold = ', is_bold: true';
+
+  return [
+    'filekinds:',
+    `  normal: ${style(text)}`,
+    `  directory: ${style(identity, bold)}`,
+    `  symlink: ${style(cyan)}`,
+    `  pipe: ${style(muted)}`,
+    `  block_device: ${style(yellow)}`,
+    `  char_device: ${style(yellow)}`,
+    `  socket: ${style(muted)}`,
+    `  special: ${style(muted)}`,
+    `  executable: ${style(green, bold)}`,
+    `  mount_point: ${style(identity, bold)}`,
+    'file_type:',
+    ...['image', 'video', 'music', 'lossless', 'document', 'source'].map(
+      (kind) => `  ${kind}: ${style(text)}`
+    ),
+    `  crypto: ${style(red)}`,
+    `  compressed: ${style(yellow)}`,
+    `  temp: ${style(muted)}`,
+    `  compiled: ${style(muted)}`,
+    `  build: ${style(text, `${bold}, is_underline: false`)}`,
+    `symlink_path: ${style(cyan)}`,
+    `broken_symlink: ${style(red)}`,
+    `broken_path_overlay: ${style(red)}`,
+    `control_char: ${style(red)}`,
+    ...['punctuation', 'date', 'inode', 'blocks', 'header', 'octal', 'flags'].map(
+      (part) => `${part}: ${style(muted)}`
+    ),
+    '',
+  ].join('\n');
+}
+
+/**
  * @param {string} paletteName
  * @param {ThemeDefinition} theme
  * @returns {string[]}
@@ -633,7 +718,9 @@ function buildStarshipPalette(paletteName, theme) {
     surface: opaqueRoleColor(theme, 'ui:surface.hover'),
     text: opaqueRoleColor(theme, 'terminal:foreground'),
     muted: opaqueRoleColor(theme, 'ui:text.muted'),
-    accent: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
+    // The identity accent marks; focus is the identity colour that text in it can use.
+    accent: opaqueRoleColor(theme, 'ui:accent.primary'),
+    focus: opaqueRoleColor(theme, 'terminal:cursor'),
     command: opaqueRoleColor(theme, 'terminal:ansi.cyan'),
     success: opaqueRoleColor(theme, 'terminal:ansi.green'),
     danger: opaqueRoleColor(theme, 'terminal:ansi.red'),

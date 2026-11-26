@@ -74,7 +74,7 @@ For Zed, install the extension from `apps/zed/` or follow its product README.
 
 ## Terminal and Desktop Files
 
-See [Ghostty](terminal/ghostty/README.md), [foot](terminal/foot/README.md), [fish](terminal/fish/README.md), [Starship](terminal/starship/README.md), [Atuin](terminal/atuin/README.md), [KDE Plasma](desktop/kde/README.md), [Caelestia](desktop/caelestia/README.md), [DMS](desktop/dms/README.md) and [Noctalia](desktop/noctalia/README.md). Linked files follow the checkout, so `git pull` updates them.
+See [Ghostty](terminal/ghostty/README.md), [foot](terminal/foot/README.md), [fish](terminal/fish/README.md), [Starship](terminal/starship/README.md), [Atuin](terminal/atuin/README.md), [eza](terminal/eza/README.md), [KDE Plasma](desktop/kde/README.md), [Caelestia](desktop/caelestia/README.md), [DMS](desktop/dms/README.md) and [Noctalia](desktop/noctalia/README.md). Linked files follow the checkout, so `git pull` updates them.
 
 ## Authority and Repository Layout
 

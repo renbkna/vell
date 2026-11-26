@@ -1,16 +1,12 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
   "logo": {
-    "type": "file",
-    "color": {
-      "1": "#916DA5",
-      "2": "#A7A9CF",
-      "3": "#D8D5DB"
-    },
+    "type": "kitty",
+    "height": 16,
     "padding": {
       "top": 0,
       "left": 1,
-      "right": 4
+      "right": 5
     }
   },
   "display": {
@@ -48,8 +44,6 @@
     "break",
     "break",
     "break",
-    "break",
-    "break",
     {
       "type": "command",
       "key": " ",
@@ -58,12 +52,7 @@
     {
       "type": "command",
       "key": " ",
-      "text": ". /etc/os-release; printf '\\033[38;2;139;134;148m%s · %s · %s' \"$ID\" \"${XDG_CURRENT_DESKTOP:-tty}\" \"${SHELL##*/}\""
-    },
-    {
-      "type": "command",
-      "key": " ",
-      "text": "awk '{printf \"\\033[38;2;139;134;148mup %dh %dm\", $1/3600, $1%3600/60}' /proc/uptime"
+      "text": ". /etc/os-release; printf '\\033[38;2;139;134;148m%s  ·  %s  ·  %s  ·  ' \"$ID\" \"${XDG_CURRENT_DESKTOP:-tty}\" \"${SHELL##*/}\"; awk '{printf \"up %dh %dm\", $1/3600, $1%3600/60}' /proc/uptime"
     },
     "break",
     {

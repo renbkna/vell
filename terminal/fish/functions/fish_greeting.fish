@@ -3,5 +3,6 @@ function fish_greeting
         echo "fish_greeting: link a terminal/fish/conf.d/tyrian-*.fish as ~/.config/fish/conf.d/tyrian-night.fish" >&2
         return 1
     end
-    fastfetch --config $TYRIAN_NIGHT_ROOT/terminal/fastfetch/$TYRIAN_NIGHT_THEME.jsonc --logo $TYRIAN_NIGHT_ROOT/terminal/fastfetch/tyrian-fetch.txt
+    contains -- "$TERM_PROGRAM" ghostty WezTerm; or test "$TERM" = xterm-kitty; or return 0
+    fastfetch --config $TYRIAN_NIGHT_ROOT/terminal/fastfetch/$TYRIAN_NIGHT_THEME.jsonc --logo $TYRIAN_NIGHT_ROOT/terminal/fastfetch/$TYRIAN_NIGHT_THEME.png
 end

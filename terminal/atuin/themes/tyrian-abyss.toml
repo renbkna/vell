@@ -3,8 +3,8 @@ name = "tyrian-abyss"
 
 [colors]
 Base = "#DED6E9"
-Title = "#C13CFB"
-Important = "#C13CFB"
+Title = "#C767F9"
+Important = "#C767F9"
 Guidance = "#84779B"
 Annotation = "#84779B"
 Muted = "#84779B"

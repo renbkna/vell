@@ -4,6 +4,7 @@ import { expect, test } from 'bun:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 
 import {
   apcaContrast,
@@ -12,9 +13,7 @@ import {
   hueDistance,
 } from '../../scripts/colorScience.mjs';
 import { opaqueHex, opaqueHexDigits } from '../../scripts/colorUtils.mjs';
-import { FETCH_ART } from '../../scripts/fetchArt.mjs';
 import {
-  FASTFETCH_LOGO_ASSET_PATH,
   buildTerminalThemeAssets,
   syncTerminalThemeAssets,
 } from '../../scripts/terminalThemes.mjs';
@@ -25,7 +24,7 @@ const assets = new Map(buildTerminalThemeAssets().map((asset) => [asset.path, as
 
 test('terminal theme assets match the generated neutral-role projections', () => {
   for (const [assetPath, content] of assets) {
-    expect(fs.readFileSync(assetPath, 'utf8')).toBe(content);
+    expect(Buffer.compare(fs.readFileSync(assetPath), Buffer.from(content))).toBe(0);
   }
 });
 
@@ -38,8 +37,6 @@ test('each linked fish startup file finds its checkout and wires its own variant
       fs.mkdirSync(path.dirname(path.join(checkout, assetPath)), { recursive: true });
       fs.writeFileSync(path.join(checkout, assetPath), content);
     }
-    fs.mkdirSync(path.dirname(path.join(checkout, FASTFETCH_LOGO_ASSET_PATH)), { recursive: true });
-    fs.copyFileSync(FASTFETCH_LOGO_ASSET_PATH, path.join(checkout, FASTFETCH_LOGO_ASSET_PATH));
     const resolvedCheckout = fs.realpathSync(checkout);
 
     const functionsDir = path.join(root, 'home/functions');
@@ -80,7 +77,7 @@ test('each linked fish startup file finds its checkout and wires its own variant
           startupLink,
           functionsDir,
         ],
-        { env: { ...fishEnv(), PATH: `${binDir}:${process.env.PATH}` } }
+        { env: { ...fishEnv(), TERM_PROGRAM: 'ghostty', PATH: `${binDir}:${process.env.PATH}` } }
       );
 
       const [exportedCount, commandColor, starshipConfig, ...fastfetchArgs] = fish.stdout
@@ -99,11 +96,45 @@ test('each linked fish startup file finds its checkout and wires its own variant
         '--config',
         `${resolvedCheckout}/terminal/fastfetch/${slug}.jsonc`,
         '--logo',
-        `${resolvedCheckout}/${FASTFETCH_LOGO_ASSET_PATH}`,
+        `${resolvedCheckout}/terminal/fastfetch/${slug}.png`,
       ]);
       for (const referenced of [starshipConfig, fastfetchArgs[1], fastfetchArgs[3]]) {
         expect(fs.existsSync(referenced!)).toBe(true);
       }
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('fish greeting prints nothing in a terminal without Kitty graphics', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-fish-plain-'));
+
+  try {
+    const greetingPath = path.join(root, 'fish_greeting.fish');
+    fs.writeFileSync(greetingPath, requiredAsset('terminal/fish/functions/fish_greeting.fish'));
+    // A fastfetch that would fail the test if the greeting called it.
+    fs.writeFileSync(path.join(root, 'fastfetch'), '#!/bin/sh\necho called; exit 3\n', {
+      mode: 0o755,
+    });
+    const env = Object.fromEntries(
+      Object.entries(fishEnv()).filter(([name]) => !['TERM_PROGRAM', 'TERM'].includes(name))
+    );
+    for (const terminal of [{ TERM: 'xterm-256color' }, { TERM: 'foot', TERM_PROGRAM: 'zed' }]) {
+      const fish = Bun.spawnSync(
+        [
+          'fish',
+          '--no-config',
+          '--command',
+          'set -g TYRIAN_NIGHT_ROOT /nonexistent; set -g TYRIAN_NIGHT_THEME tyrian-indigo; source $argv[1]; and fish_greeting',
+          greetingPath,
+        ],
+        { env: { ...env, ...terminal, PATH: `${root}:${process.env.PATH}` } }
+      );
+
+      expect(fish.stdout.toString()).toBe('');
+      expect(fish.stderr.toString()).toBe('');
+      expect(fish.exitCode).toBe(0);
     }
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -308,6 +339,7 @@ test('fish selected description preserves a usable color between alpha byte step
     const fish = buildTerminalThemeAssets(root).find(
       ({ path }) => path === 'terminal/fish/themes/tyrian-pastel.fish'
     )!.content;
+    if (typeof fish !== 'string') throw new Error('The fish theme is a text asset.');
     const [, color, background] = fish.match(
       /^set -g fish_pager_color_selected_description ([0-9A-F]{6}) --background=([0-9A-F]{6})$/mu
     )!;
@@ -371,7 +403,8 @@ test('Starship prompts select their own variant palette backed by neutral roles'
       ['surface', 'ui:surface.hover'],
       ['text', 'terminal:foreground'],
       ['muted', 'ui:text.muted'],
-      ['accent', 'terminal:ansi.magenta'],
+      ['accent', 'ui:accent.primary'],
+      ['focus', 'terminal:cursor'],
       ['command', 'terminal:ansi.cyan'],
       ['success', 'terminal:ansi.green'],
       ['danger', 'terminal:ansi.red'],
@@ -417,16 +450,7 @@ test('Starship prompts select their own variant palette backed by neutral roles'
   }
 });
 
-test('Fastfetch greetings are the ASCII portrait with the info block centred beside it', () => {
-  const logo = requiredAsset(FASTFETCH_LOGO_ASSET_PATH).trimEnd();
-
-  // Without its colour markers the logo is the art, glyph for glyph.
-  expect(logo.replace(/\$(\$|[1-3])/gu, (_, kept) => (kept === '$' ? '$' : ''))).toBe(FETCH_ART);
-  // Light marks, letters and heavy glyphs take the first, second and third colour.
-  expect(logo).toMatch(/\$1[^$]*_/u);
-  expect(logo).toMatch(/\$2[^$]*z/u);
-  expect(logo).toMatch(/\$3[^$]*%/u);
-
+test('Fastfetch greetings are the Kitty portrait with the info block centred beside it', () => {
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);
     const config = JSON.parse(requiredAsset(`terminal/fastfetch/${source.slug}.jsonc`));
@@ -434,24 +458,23 @@ test('Fastfetch greetings are the ASCII portrait with the info block centred bes
     const types = config.modules.map((module: string | { type: string }) =>
       typeof module === 'string' ? module : module.type
     );
-    const info = ['command', 'command', 'command', 'break', 'memory', 'disk'];
-    const lead = Math.floor((FETCH_ART.split('\n').length - info.length) / 2);
+    const info = ['command', 'command', 'break', 'memory', 'disk'];
 
-    expect(config.display.color.output).toBe(themeColor(theme, 'terminal:foreground'));
-    expect(config.display.bar.color.elapsed).toBe(themeColor(theme, 'terminal:ansi.magenta'));
+    // The greeting passes the variant's portrait; the config sizes it and leaves the source out.
+    expect(config.logo).toMatchObject({ type: 'kitty', height: 16 });
     expect(config.logo.source).toBeUndefined();
-    expect(config.logo.type).toBe('file');
-    expect(config.logo.color).toEqual({
-      1: themeColor(theme, 'terminal:ansi.magenta'),
-      2: themeColor(theme, 'terminal:ansi.brightCyan'),
-      3: themeColor(theme, 'terminal:ansi.brightWhite'),
-    });
+    expect(config.display.color.output).toBe(themeColor(theme, 'terminal:foreground'));
+    expect(config.display.bar.color.elapsed).toBe(themeColor(theme, 'ui:accent.primary'));
     expect(config.display.key).toEqual({ type: 'none' });
     // The info block starts where it is centred on the portrait's height.
+    const lead = Math.floor((config.logo.height - info.length) / 2);
     expect(types).toEqual([...Array.from({ length: lead }, () => 'break'), ...info]);
-    expect(config.modules[lead + 1].text).toContain(
+    const dotted = config.modules[lead + 1].text;
+    expect(dotted).toContain(
       `38;2;${[1, 3, 5].map((at) => Number.parseInt(muted.slice(at, at + 2), 16)).join(';')}m`
     );
+    expect(dotted).toContain('%s  ·  %s  ·  %s  ·  \' "$ID"');
+    expect(dotted).toContain('up %dh %dm');
     expect(config.modules.at(-2).format).toBe(
       `{#${muted}}mem   {percentage-bar}{#${muted}}  {used} / {total}{#}`
     );
@@ -459,6 +482,68 @@ test('Fastfetch greetings are the ASCII portrait with the info block centred bes
       folders: '/',
       format: `{#${muted}}disk  {size-percentage-bar}{#${muted}}  {size-used} / {size-total}{#}`,
     });
+  }
+});
+
+test('greeting portraits recolour one image with each variant tone ramp and cut-out', () => {
+  const sourceChunks = pngChunks(new Uint8Array(fs.readFileSync('scripts/fetchPortrait.png')));
+  const sourceImage = joinedImageData(sourceChunks);
+
+  for (const source of SOURCE_THEMES) {
+    const theme = sourceTheme(source);
+    const background = themeColor(theme, 'terminal:background');
+    const chunks = pngChunks(requiredBytes(`terminal/fastfetch/${source.slug}.png`));
+    const [header, palette, alpha] = chunks;
+
+    expect(chunks.map(({ type }) => type)).toEqual(['IHDR', 'PLTE', 'tRNS', 'IDAT', 'IEND']);
+    expect(header!.data[9]).toBe(3);
+    // The pixels are the source's grey levels, now palette indices.
+    expect(joinedImageData(chunks)).toEqual(sourceImage);
+    const entry = (grey: number) => [...palette!.data.subarray(grey * 3, grey * 3 + 3)];
+    const rgb = (role: string) => {
+      const hex = opaqueHex(themeColor(theme, role), background);
+      return [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
+    };
+    // Black is the background, the tone at 60% of the ramp the identity accent, white the
+    // strongest text colour.
+    expect(entry(0)).toEqual(rgb('terminal:background'));
+    for (const [channel, expected] of rgb('ui:accent.primary').entries()) {
+      expect(Math.abs(entry(153)[channel]! - expected)).toBeLessThanOrEqual(1);
+    }
+    expect(entry(255)).toEqual(rgb('terminal:ansi.brightWhite'));
+    // Dark tones are clear so the terminal shows through; light tones are opaque.
+    expect([...alpha!.data.subarray(0, 13)].every((value) => value === 0)).toBe(true);
+    expect([...alpha!.data.subarray(115)].every((value) => value === 255)).toBe(true);
+    expect(
+      [...alpha!.data].every((value, grey) => grey === 0 || value >= alpha!.data[grey - 1]!)
+    ).toBe(true);
+  }
+});
+
+test('eza themes give names the variant roles and quiet the metadata', () => {
+  for (const source of SOURCE_THEMES) {
+    const theme = sourceTheme(source);
+    const background = themeColor(theme, 'terminal:background');
+    const color = (role: string) => opaqueHex(themeColor(theme, role), background);
+    const eza = requiredAsset(`terminal/eza/themes/${source.slug}.yml`).split('\n');
+
+    expect(eza).toContain(`  normal: {foreground: "${color('terminal:foreground')}"}`);
+    expect(eza).toContain(
+      `  directory: {foreground: "${color('terminal:cursor')}", is_bold: true}`
+    );
+    expect(eza).toContain(
+      `  executable: {foreground: "${color('terminal:ansi.green')}", is_bold: true}`
+    );
+    expect(eza).toContain(`  symlink: {foreground: "${color('terminal:ansi.cyan')}"}`);
+    expect(eza).toContain(`  crypto: {foreground: "${color('terminal:ansi.red')}"}`);
+    expect(eza).toContain(
+      `  build: {foreground: "${color('terminal:foreground')}", is_bold: true, is_underline: false}`
+    );
+    for (const part of ['punctuation', 'date', 'header']) {
+      expect(eza).toContain(`${part}: {foreground: "${color('ui:text.muted')}"}`);
+    }
+    // Directory names are text, so their colour clears the text contrast floor.
+    expect(contrastRatio(color('terminal:cursor'), background)).toBeGreaterThanOrEqual(4.5);
   }
 });
 
@@ -483,9 +568,11 @@ test('Atuin themes highlight history like the fish command line', () => {
     ] as const) {
       expect(atuinTheme).toContain(`${meaning} = "${fishColor(fishName)}"`);
     }
-    expect(atuinTheme).toContain(
-      `AlertError = "${opaqueHex(themeColor(theme, 'terminal:cursor'), background)}"`
-    );
+    for (const meaning of ['AlertError', 'Title', 'Important']) {
+      expect(atuinTheme).toContain(
+        `${meaning} = "${opaqueHex(themeColor(theme, 'terminal:cursor'), background)}"`
+      );
+    }
     expect(atuinTheme).toContain(
       `Guidance = "${opaqueHex(themeColor(theme, 'ui:text.muted'), background)}"`
     );
@@ -508,9 +595,45 @@ function fishEnv(): Record<string, string | undefined> {
 function requiredAsset(assetPath: string): string {
   const content = assets.get(assetPath);
 
-  if (content === undefined) {
-    throw new Error(`Missing generated asset '${assetPath}'`);
+  if (typeof content !== 'string') {
+    throw new Error(`Missing generated text asset '${assetPath}'`);
   }
 
   return content;
+}
+
+function requiredBytes(assetPath: string): Uint8Array {
+  const content = assets.get(assetPath);
+
+  if (!(content instanceof Uint8Array)) {
+    throw new Error(`Missing generated binary asset '${assetPath}'`);
+  }
+
+  return content;
+}
+
+/** The chunks of a PNG, read by length alone so the check does not share the generator's reader. */
+function pngChunks(png: Uint8Array): { type: string; data: Uint8Array }[] {
+  const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+  const chunks = [];
+  for (let offset = 8; offset < png.length; ) {
+    const length = view.getUint32(offset);
+    const type = new TextDecoder().decode(png.subarray(offset + 4, offset + 8));
+    const data = png.subarray(offset + 8, offset + 8 + length);
+    expect(view.getUint32(offset + 8 + length)).toBe(
+      zlib.crc32(png.subarray(offset + 4, offset + 8 + length))
+    );
+    chunks.push({ type, data });
+    offset += 12 + length;
+  }
+  return chunks;
+}
+
+/** Decompressed image data: filter bytes and pixel rows. */
+function joinedImageData(chunks: { type: string; data: Uint8Array }[]): Uint8Array {
+  return new Uint8Array(
+    zlib.inflateSync(
+      Buffer.concat(chunks.filter(({ type }) => type === 'IDAT').map(({ data }) => data))
+    )
+  );
 }
