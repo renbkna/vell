@@ -1,0 +1,19 @@
+[theme]
+name = "tyrian-nocturne"
+
+[colors]
+Base = "#D0C8DA"
+Title = "#AE55D9"
+Important = "#AE55D9"
+Guidance = "#887F98"
+Annotation = "#887F98"
+Muted = "#887F98"
+AlertInfo = "#649B68"
+AlertWarn = "#C99546"
+AlertError = "#B873DF"
+SyntaxCommand = "#7FA3E5"
+SyntaxFlag = "#C99546"
+SyntaxString = "#61A967"
+SyntaxVariable = "#D17EB3"
+SyntaxOperator = "#AE55D9"
+SyntaxComment = "#827B91"

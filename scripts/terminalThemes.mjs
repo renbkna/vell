@@ -23,6 +23,7 @@ const FISH_STARTUP_LINK_NAME = 'tyrian-night.fish';
 const FISH_GREETING_ASSET_PATH = 'terminal/fish/functions/fish_greeting.fish';
 const FASTFETCH_CONFIG_DIRECTORY = 'terminal/fastfetch';
 const STARSHIP_CONFIG_DIRECTORY = 'terminal/starship';
+const ATUIN_THEMES_DIRECTORY = 'terminal/atuin/themes';
 // The greeting's logo height in terminal rows.
 const FASTFETCH_LOGO_ROWS = 9;
 
@@ -66,6 +67,7 @@ const TERMINAL_GENERATED_OWNERSHIP = [
   { directory: FISH_STARTUP_DIRECTORY, match: /^tyrian-[^/]+\.fish$/u },
   { directory: FASTFETCH_CONFIG_DIRECTORY, match: /^tyrian-[^/]+\.jsonc$/u },
   { directory: STARSHIP_CONFIG_DIRECTORY, match: /^tyrian-[^/]+\.toml$/u },
+  { directory: ATUIN_THEMES_DIRECTORY },
   { file: FISH_GREETING_ASSET_PATH },
 ];
 
@@ -109,6 +111,10 @@ export function buildTerminalThemeAssets(repoRoot = defaultRepoRoot) {
       {
         path: `${STARSHIP_CONFIG_DIRECTORY}/${source.slug}.toml`,
         content: buildStarshipConfig(source, theme),
+      },
+      {
+        path: `${ATUIN_THEMES_DIRECTORY}/${source.slug}.toml`,
+        content: buildAtuinTheme(source, theme),
       },
     ]),
     {
@@ -529,6 +535,45 @@ function buildStarshipConfig(source, theme) {
     'disabled = false',
     '',
     ...buildStarshipPalette(source.paletteName, theme),
+  ].join('\n');
+}
+
+/**
+ * History commands take the roles the fish theme gives the command line, so a command looks the
+ * same typed and recalled. Atuin draws the selected row in AlertError and the search match in
+ * AlertWarn; they get the cursor colour and the warning colour.
+ *
+ * @param {ThemeSource} source
+ * @param {ThemeDefinition} theme
+ * @returns {string}
+ */
+function buildAtuinTheme(source, theme) {
+  const muted = opaqueRoleColor(theme, 'ui:text.muted');
+  const colors = {
+    Base: opaqueRoleColor(theme, 'terminal:foreground'),
+    Title: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
+    Important: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
+    Guidance: muted,
+    Annotation: muted,
+    Muted: muted,
+    AlertInfo: opaqueRoleColor(theme, 'terminal:ansi.green'),
+    AlertWarn: opaqueRoleColor(theme, 'terminal:ansi.yellow'),
+    AlertError: opaqueRoleColor(theme, 'terminal:cursor'),
+    SyntaxCommand: opaqueRoleColor(theme, 'syntax:function'),
+    SyntaxFlag: opaqueRoleColor(theme, 'terminal:ansi.yellow'),
+    SyntaxString: opaqueRoleColor(theme, 'syntax:string'),
+    SyntaxVariable: opaqueRoleColor(theme, 'syntax:data'),
+    SyntaxOperator: opaqueRoleColor(theme, 'terminal:ansi.magenta'),
+    SyntaxComment: opaqueRoleColor(theme, 'syntax:comment'),
+  };
+
+  return [
+    '[theme]',
+    `name = "${source.slug}"`,
+    '',
+    '[colors]',
+    ...Object.entries(colors).map(([meaning, color]) => `${meaning} = "${color}"`),
+    '',
   ].join('\n');
 }
 

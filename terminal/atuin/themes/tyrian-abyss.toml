@@ -1,0 +1,19 @@
+[theme]
+name = "tyrian-abyss"
+
+[colors]
+Base = "#DED6E9"
+Title = "#C13CFB"
+Important = "#C13CFB"
+Guidance = "#84779B"
+Annotation = "#84779B"
+Muted = "#84779B"
+AlertInfo = "#59A961"
+AlertWarn = "#D99A31"
+AlertError = "#C767F9"
+SyntaxCommand = "#74A1F4"
+SyntaxFlag = "#D99A31"
+SyntaxString = "#4BAC57"
+SyntaxVariable = "#DD73B8"
+SyntaxOperator = "#C13CFB"
+SyntaxComment = "#84779B"

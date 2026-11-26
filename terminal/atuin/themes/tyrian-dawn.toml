@@ -1,0 +1,19 @@
+[theme]
+name = "tyrian-dawn"
+
+[colors]
+Base = "#2D2332"
+Title = "#784296"
+Important = "#784296"
+Guidance = "#6A5C6F"
+Annotation = "#6A5C6F"
+Muted = "#6A5C6F"
+AlertInfo = "#2F6933"
+AlertWarn = "#745114"
+AlertError = "#763D95"
+SyntaxCommand = "#205098"
+SyntaxFlag = "#745114"
+SyntaxString = "#2D7536"
+SyntaxVariable = "#994C7F"
+SyntaxOperator = "#784296"
+SyntaxComment = "#A69AAD"

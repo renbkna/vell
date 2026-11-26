@@ -1,0 +1,19 @@
+[theme]
+name = "tyrian-pastel"
+
+[colors]
+Base = "#DDD6E5"
+Title = "#C4A1E3"
+Important = "#C4A1E3"
+Guidance = "#ACA2B4"
+Annotation = "#ACA2B4"
+Muted = "#ACA2B4"
+AlertInfo = "#74AF7F"
+AlertWarn = "#DDB780"
+AlertError = "#D0ACEA"
+SyntaxCommand = "#A2C1F8"
+SyntaxFlag = "#DDB780"
+SyntaxString = "#96C59B"
+SyntaxVariable = "#E0A9CA"
+SyntaxOperator = "#C4A1E3"
+SyntaxComment = "#988FA0"

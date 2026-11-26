@@ -1,0 +1,19 @@
+[theme]
+name = "tyrian-night"
+
+[colors]
+Base = "#B8B3BE"
+Title = "#916DA5"
+Important = "#916DA5"
+Guidance = "#8B8694"
+Annotation = "#8B8694"
+Muted = "#8B8694"
+AlertInfo = "#5F8C62"
+AlertWarn = "#AB8247"
+AlertError = "#9A7BAE"
+SyntaxCommand = "#89A4D6"
+SyntaxFlag = "#AB8247"
+SyntaxString = "#73A776"
+SyntaxVariable = "#C587AD"
+SyntaxOperator = "#916DA5"
+SyntaxComment = "#817D8A"

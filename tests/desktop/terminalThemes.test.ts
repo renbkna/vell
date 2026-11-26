@@ -446,6 +446,36 @@ test('Fastfetch greetings are the logo with a caption under it', () => {
   }
 });
 
+test('Atuin themes highlight history like the fish command line', () => {
+  for (const source of SOURCE_THEMES) {
+    const theme = sourceTheme(source);
+    const background = themeColor(theme, 'terminal:background');
+    const atuinTheme = requiredAsset(`terminal/atuin/themes/${source.slug}.toml`).split('\n');
+    const fishTheme = requiredAsset(`terminal/fish/themes/${source.slug}.fish`);
+    const fishColor = (name: string) =>
+      `#${new RegExp(`^set -g ${name} ([0-9A-F]{6})`, 'mu').exec(fishTheme)?.[1]}`;
+
+    // Atuin reads the theme by the name its file stem and [theme] block share.
+    expect(atuinTheme).toContain(`name = "${source.slug}"`);
+    for (const [meaning, fishName] of [
+      ['SyntaxCommand', 'fish_color_command'],
+      ['SyntaxFlag', 'fish_color_option'],
+      ['SyntaxString', 'fish_color_quote'],
+      ['SyntaxVariable', 'fish_color_param'],
+      ['SyntaxOperator', 'fish_color_operator'],
+      ['SyntaxComment', 'fish_color_comment'],
+    ] as const) {
+      expect(atuinTheme).toContain(`${meaning} = "${fishColor(fishName)}"`);
+    }
+    expect(atuinTheme).toContain(
+      `AlertError = "${opaqueHex(themeColor(theme, 'terminal:cursor'), background)}"`
+    );
+    expect(atuinTheme).toContain(
+      `Guidance = "${opaqueHex(themeColor(theme, 'ui:text.muted'), background)}"`
+    );
+  }
+});
+
 test('fish startup snippets leave prompt init to the user config', () => {
   for (const { slug } of SOURCE_THEMES) {
     expect(requiredAsset(`terminal/fish/conf.d/${slug}.fish`)).not.toContain('starship init');
