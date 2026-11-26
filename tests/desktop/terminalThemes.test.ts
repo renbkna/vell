@@ -326,15 +326,17 @@ test('Starship prompts select their own variant palette backed by neutral roles'
   const starshipConfig = requiredAsset('terminal/starship/tyrian-night.toml');
 
   expect(starshipConfig).toContain('add_newline = true');
-  expect(starshipConfig).toContain('[╭─ ](fg:border)\\');
-  expect(starshipConfig).toContain('[╰─](fg:border)$character');
+  expect(starshipConfig).toContain('$directory\\\n[](fg:surface)\\\n$git_branch\\');
+  expect(starshipConfig).toContain('$line_break\\\n$character"""');
+  expect(starshipConfig).not.toContain('╭');
   expect(starshipConfig).toContain('CachyOS = "󰣇"');
-  expect(starshipConfig).toContain('show_always = true');
+  expect(starshipConfig).not.toContain('show_always');
+  expect(starshipConfig).toContain('stashed = ""');
   expect(starshipConfig).toContain('style = "bg:surface fg:accent"');
   expect(starshipConfig).toContain('style = "fg:command"');
-  expect(starshipConfig).toContain('style = "fg:language"');
+  expect(starshipConfig).toContain('format = "  [$symbol](fg:language) [$version]($style)"');
   expect(starshipConfig).toContain('version_format = "${raw}"');
-  expect(starshipConfig).toContain('symbol = "─"');
+  expect(starshipConfig).toContain('[fill]\nsymbol = " "');
   expect(starshipConfig).toContain('success_symbol = "[❯](fg:success)"');
   expect(starshipConfig).toContain('vimcmd_symbol = "[❮](fg:accent)"');
   expect(starshipConfig).toContain('[time]\ndisabled = true');
@@ -355,7 +357,6 @@ test('Starship prompts select their own variant palette backed by neutral roles'
     ]);
     for (const [key, role] of [
       ['surface', 'ui:surface.hover'],
-      ['border', 'ui:border.default'],
       ['text', 'terminal:foreground'],
       ['muted', 'ui:text.muted'],
       ['accent', 'terminal:ansi.magenta'],
@@ -395,8 +396,8 @@ test('Fastfetch configs use their variant colors and render the passed logo with
   expect(fastfetchConfig.logo.source).toBeUndefined();
   expect(fastfetchConfig.logo).toMatchObject({
     type: 'kitty',
-    width: 24,
-    height: 12,
+    width: 18,
+    height: 9,
     preserveAspectRatio: true,
   });
   expect(fastfetchConfig.logo.cache).toBe(true);
@@ -406,20 +407,7 @@ test('Fastfetch configs use their variant colors and render the passed logo with
     fastfetchConfig.modules.map((module: string | { type: string }) =>
       typeof module === 'string' ? module : module.type
     )
-  ).toEqual([
-    'title',
-    'separator',
-    'os',
-    'kernel',
-    'wm',
-    'terminal',
-    'shell',
-    'packages',
-    'uptime',
-    'memory',
-    'disk',
-    'colors',
-  ]);
+  ).toEqual(['title', 'separator', 'os', 'wm', 'shell', 'uptime', 'memory', 'disk', 'colors']);
 });
 
 test('fish startup snippets leave prompt init to the user config', () => {
