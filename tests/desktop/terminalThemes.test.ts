@@ -194,6 +194,15 @@ test('Ghostty themes derive their palette from neutral terminal roles', () => {
       `split-divider-color = ${opaqueHex(themeColor(theme, 'ui:border.default'), background)}`
     );
     expect(ghosttyTheme).toContain(
+      `search-background = ${themeColor(theme, 'terminal:ansi.yellow')}`
+    );
+    expect(ghosttyTheme).toContain(
+      `search-selected-background = ${themeColor(theme, 'terminal:ansi.magenta')}`
+    );
+    expect(ghosttyTheme).toContain(`search-foreground = ${background}`);
+    expect(ghosttyTheme).toContain(`search-selected-foreground = ${background}`);
+    expect(ghosttyTheme).toContain('palette-generate = true');
+    expect(ghosttyTheme).toContain(
       `window-titlebar-background = ${themeColor(theme, 'terminal:background')}`
     );
     expect(ghosttyTheme).toContain(
@@ -320,7 +329,7 @@ test('fish themes derive shell syntax colors as session-scoped variables', () =>
       `set -g fish_color_param ${opaqueHexDigits(themeColor(theme, 'syntax:data'))}`
     );
     expect(fishTheme).toContain(
-      `set -g fish_color_error ${opaqueHexDigits(themeColor(theme, 'ui:status.error'))} --bold`
+      `set -g fish_color_error ${opaqueHexDigits(themeColor(theme, 'ui:status.error'))} --bold --underline=curly`
     );
     expect(fishTheme).not.toContain('set -U ');
     expect(fishTheme).not.toMatch(/#[0-9A-Fa-f]{6}/u);

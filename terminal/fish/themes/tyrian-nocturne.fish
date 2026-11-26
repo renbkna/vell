@@ -4,7 +4,7 @@ set -g fish_color_keyword D782E5
 set -g fish_color_quote 61A967
 set -g fish_color_redirection 6B99D5
 set -g fish_color_end AE55D9
-set -g fish_color_error FC8C92 --bold
+set -g fish_color_error FC8C92 --bold --underline=curly
 set -g fish_color_param D17EB3
 set -g fish_color_valid_path 649B68 --underline
 set -g fish_color_option C99546

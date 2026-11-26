@@ -150,6 +150,13 @@ function buildGhosttyTheme(theme) {
     `selection-background = ${selectionBackground}`,
     `selection-foreground = ${foreground}`,
     `split-divider-color = ${opaqueRoleColor(theme, 'ui:border.default')}`,
+    // Ghostty's own search colours are a fixed yellow and orange.
+    `search-background = ${opaqueRoleColor(theme, 'terminal:ansi.yellow')}`,
+    `search-foreground = ${background}`,
+    `search-selected-background = ${opaqueRoleColor(theme, 'terminal:ansi.magenta')}`,
+    `search-selected-foreground = ${background}`,
+    // Derives indices 16-255 from the 16 above, so palette-indexed programs match the theme.
+    'palette-generate = true',
     `window-titlebar-background = ${background}`,
     `window-titlebar-foreground = ${foreground}`,
     '',
@@ -219,7 +226,7 @@ function buildFishTheme(theme) {
     ['fish_color_quote', fishRoleColor(theme, 'syntax:string')],
     ['fish_color_redirection', fishRoleColor(theme, 'terminal:ansi.blue')],
     ['fish_color_end', fishRoleColor(theme, 'terminal:ansi.magenta')],
-    ['fish_color_error', `${fishRoleColor(theme, 'ui:status.error')} --bold`],
+    ['fish_color_error', `${fishRoleColor(theme, 'ui:status.error')} --bold --underline=curly`],
     ['fish_color_param', fishRoleColor(theme, 'syntax:data')],
     ['fish_color_valid_path', `${fishRoleColor(theme, 'terminal:ansi.green')} --underline`],
     ['fish_color_option', fishRoleColor(theme, 'terminal:ansi.yellow')],
