@@ -1,14 +1,14 @@
 <img src="assets/icon.png" width="104" height="104" align="right" alt="An ink swallow perched on a wire against a cobalt sky">
 
-# Indigo, Iris, Pastel & Dawn
+# Tyrian Night
 
-Four color themes for [Zed](#zed) and [VS Code](#vs-code), with matching [terminal and desktop colors](#terminal-and-desktop).
+**Indigo, Iris, Pastel and Dawn** for [Zed](#zed) and [VS Code](#vs-code), with matching [terminal and desktop colors](#terminal-and-desktop).
 
 <br clear="right">
 
 ![Rust syntax in Indigo, Iris, Pastel and Dawn](examples/theme-preview/generated/themes.svg)
 
-**Indigo** and **Iris** share the same near-black background. Look at `label` and `to_string`. Indigo uses cobalt for functions and seafoam for strings. Iris uses violet for functions, rose for parameters and apricot for numbers. **Pastel** lifts the background to a soft plum. **Dawn** puts dark ink on white.
+**Indigo** and **Iris** share a near-black canvas. Compare `to_string` and `count` above. Indigo pairs cobalt functions with mauve parameters. Iris shifts them to violet and rose. **Pastel** uses a soft plum background. **Dawn** puts dark ink on white.
 
 [Preview editing states](examples/theme-preview/README.md) · [Color system](DESIGN.md) · [Report an issue](https://github.com/renbkna/tyrian-night/issues)
 
@@ -32,7 +32,7 @@ The [Zed guide](apps/zed/README.md) covers semantic highlighting, bracket colors
 
 ## VS Code
 
-In Extensions, search for `@id:renbkna.tyrian-night`. Run **Preferences: Color Theme** to choose a theme. The extension supports VS Code 1.118 or later on Linux, macOS and Windows.
+In Extensions, search for `@id:renbkna.tyrian-night` and install **Tyrian Night**. Run **Preferences: Color Theme** to choose a theme. The extension supports VS Code 1.118 or later on Linux, macOS and Windows.
 
 > [!IMPORTANT]
 > Color themes work on their own. [Island UI](apps/vscode/README.md#island-ui) is an optional patch to VS Code’s application files. If you enabled it, run **Restore Classic UI** and reload VS Code before uninstalling.
