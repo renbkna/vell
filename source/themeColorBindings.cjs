@@ -45,6 +45,8 @@ const themeColorBindings = {
     'vscode:text.subtle': 'ui:text.muted',
   },
   derived: {
+    'vscode:editor.activeLineBorder': 'ui:border.default',
+    'vscode:tabs.active.border.top': 'ui:accent.primary',
     'terminal:selection': 'ui:accent.primary',
     'ui:border.tab': 'ui:border.default',
     'ui:editor.activeLine': 'ui:accent.primary',

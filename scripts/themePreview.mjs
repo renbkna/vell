@@ -101,7 +101,7 @@ export function buildProductionFamilyPreview(repository = loadThemeRepository())
         cursor: themeColor(theme, 'ui:accent.cursor'),
         line: themeColor(theme, 'ui:editor.activeLine'),
         selection: themeColor(theme, 'ui:selection.primary'),
-        selected: themeColor(theme, 'ui:selection.active'),
+        selected: themeColor(theme, 'ui:selection.row'),
         search: themeColor(theme, 'ui:search.match.active'),
         terminal: themeColor(theme, 'terminal:foreground'),
         control: themeColor(theme, 'syntax:control'),

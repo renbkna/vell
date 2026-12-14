@@ -3,7 +3,7 @@
 Five color themes share one syntax system.
 
 - **Nocturne** is the very dark plum default in the example settings.
-- **Indigo** uses near-black ink, cool paper text, cobalt selection and pink focus.
+- **Indigo** uses near-black ink, cool white text, blue selection and cobalt focus.
 - **Night** softens Nocturne and lifts the editor to a smoky plum.
 - **Pastel** pairs pale syntax tints with a dusk background.
 - **Dawn** carries Nocturne's roles onto white.

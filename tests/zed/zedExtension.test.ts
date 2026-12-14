@@ -27,7 +27,7 @@ type ZedThemeFamily = {
     name: string;
     // Zed's theme schema is external and wide; tests read the keys they assert on.
     style: Record<string, any> & {
-      players: Array<{ cursor: string }>;
+      players: Array<{ cursor: string; selection: string }>;
       syntax: Record<string, { color?: string; font_style?: string; font_weight?: number }>;
     };
   }>;
@@ -298,6 +298,17 @@ test('Zed theme asset matches the generated projection of the neutral themes', (
     ['Tyrian Pastel', 'dark'],
     ['Tyrian Dawn', 'light'],
   ]);
+});
+
+test('Indigo highlights selected project rows without changing hover, press or text selection', () => {
+  const { themes } = readJson<ZedThemeFamily>('apps/zed/themes/tyrian-night.json');
+  const indigo = themes.find(({ name }) => name === 'Tyrian Indigo')!.style;
+  expect(indigo['element.selected']).toBe('#1A1F50');
+  expect(indigo['element.hover']).toBe('#1D1E24');
+  expect(indigo['element.active']).toBe('#1B1E27');
+  expect(indigo['ghost_element.selected']).toBe('#13151A');
+  expect(indigo.players[0]?.selection).toBe('#4F6ADB5C');
+  expect(indigo.syntax.function?.color).toBe('#6394EE');
 });
 
 test('every generated Zed color uses a supported hex representation', () => {

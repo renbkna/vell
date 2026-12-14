@@ -26,7 +26,7 @@ Nocturne and Indigo are the two starting points. [Compare the five themes](examp
 | Theme | Character |
 |---|---|
 | **Nocturne** | Very dark plum with jewel tones and bright control flow. The default for dark examples and terminal exports. |
-| **Indigo** | Near-black ink with cool paper text, blue and violet code, cobalt selection, pink focus and cyan links. |
+| **Indigo** | Near-black ink with cool white text, deep blue and violet code, and cobalt focus. |
 | **Night** | Nocturne's hues on a lighter, smoky plum canvas with gentler syntax. |
 | **Pastel** | Pale tints and a brighter dusk canvas with a soft frame. |
 | **Dawn** | Nocturne's semantic roles on white, with a lavender-gray frame. The light default. |
@@ -38,8 +38,8 @@ Abyss has retired. Select **Tyrian Nocturne** in Zed and VS Code. For linked ter
 ### Color roles
 
 - Nocturne, Night, Pastel and Dawn use purple for identity and control flow, blue for functions, violet for types, rose for data, green for strings and peach for literals. Indigo shifts toward cooler hues with seafoam strings and gold literals.
-- Indigo uses the violet static design kit's paper, pink, cyan and ice for UI text, focus, links and the cursor. Cobalt stays in selection and accents so the pink highlight is small.
-- Search uses warm amber. Selection uses the identity accent. Errors remain salmon, warnings amber and success green. The pigment policy reserves the OKLCH hue interval from 100° through 205° for green roles.
+- Indigo uses deep blue for selected list rows. Pressed controls keep their charcoal surface. Search matches use the blue accent at different opacities from text selection.
+- The other four themes use warm amber for search. Selection uses the identity accent. Errors remain salmon, warnings amber and success green. The pigment policy reserves the OKLCH hue interval from 100° through 205° for green roles.
 - ANSI names are protocol slots. Each theme owns their colors.
 - Brackets use six distinct colors in the quiet syntax tier.
 
@@ -53,7 +53,7 @@ Abyss has retired. Select **Tyrian Nocturne** in Zed and VS Code. For linked ter
 - **Weight & style.** Function and type definitions are bold where defined; calls and references keep normal weight in VS Code and Zed. Control-flow keywords (`if`, `match`, `return`, `for`) are italic so branches stand apart from upright declarations without adding hue clutter.
 - **Colorfulness ceilings.** A vivid color reads louder than its contrast suggests, so lower tiers cap colored pigments at a share of the theme's CAM16 colorfulness `M` (support 80%, declarations 75%). The ceiling and matte gamut cap take priority over the colorfulness target. When either cap compresses a band, its lower bound scales proportionally.
 - **Diagnostics** (`diagnostics`): errors and warnings interrupt through saturation, using nearly all available chroma; the safety contract keeps them visible as marks.
-- **Hard floors.** Code uses APCA (plain text Lc 70, code colors 45, declaration keywords 40, comments, punctuation and brackets 30), because WCAG 2 overrates light text on dark backgrounds; UI text, state labels and label/surface pairs keep WCAG 2 minimums. Independent states never render the same color. Role alpha comes from the shared opacity contract.
+- **Hard floors.** Code uses APCA (plain text Lc 70, code colors 45, declaration keywords 40, comments, punctuation and brackets 30), because WCAG 2 overrates light text on dark backgrounds; UI text, state labels and label/surface pairs keep WCAG 2 minimums. Independent states never render the same color. The shared opacity contract sets role alpha, except for the accent search pair in Indigo.
 
 OKLCH, CAM16 colorfulness (`M`), OKLab distance, color-vision simulation and richness (`rho = C / Cmax(L, h, sRGB)`, which tells a deep pigment from a grayed one at the same lightness and hue) are author diagnostics, not quality scores. Judge the result in real editors with the scenes in [`examples/theme-preview`](examples/theme-preview/README.md): important code reads clearly, comments and punctuation recede without vanishing, errors, search and selection interrupt, and the whole stays comfortable for daily work.
 

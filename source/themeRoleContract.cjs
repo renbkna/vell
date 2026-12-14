@@ -44,6 +44,7 @@ const themeRoleContract = {
     'search.match.active',
     'search.match.passive',
     'selection.active',
+    'selection.row',
     'selection.inactive',
     'selection.primary',
     'status.error',
@@ -115,6 +116,8 @@ const themeRoleContract = {
     'selection',
   ],
   vscode: [
+    'editor.activeLineBorder',
+    'tabs.active.border.top',
     'accent.highlight',
     'buttons.secondary.background',
     'buttons.secondary.foreground',

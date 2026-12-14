@@ -122,7 +122,7 @@ function buildZedTheme(theme, bracketRoles) {
       'element.background': ui('surface.field'),
       'element.disabled': ui('surface.chrome'),
       'element.hover': ui('surface.hover'),
-      'element.selected': ui('selection.active'),
+      'element.selected': ui('selection.row'),
       'elevated_surface.background': ui('surface.raised'),
       error: ui('status.error'),
       'error.background': ui('status.errorBackground'),

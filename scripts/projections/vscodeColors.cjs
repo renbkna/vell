@@ -590,9 +590,9 @@ const vscodeColors = {
       'editorLineNumber.dimmedForeground',
     ],
     'editor.guide': ['editorRuler.foreground', 'terminalCommandGuide.foreground'],
+    'selection.row': ['list.activeSelectionBackground'],
     'selection.active': [
       'editorSuggestWidget.selectedBackground',
-      'list.activeSelectionBackground',
       'menu.selectionBackground',
       'menubar.selectionBackground',
       'peekViewResult.selectionBackground',
@@ -1111,6 +1111,8 @@ const vscodeColors = {
     },
   ],
   vscode: {
+    'editor.activeLineBorder': ['editor.lineHighlightBorder'],
+    'tabs.active.border.top': ['tab.activeBorderTop'],
     'surface.canvasSecondary': [
       'editorPane.background',
       'multiDiffEditor.headerBackground',

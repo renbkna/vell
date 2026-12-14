@@ -41,6 +41,8 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
  * syntax solver derives from `syntax` targets.
  * @typedef {{
  *   name: string;
+ *   accentSearch?: { active: string; passive: string };
+ *   activeOutlines?: { line: readonly [number, number, number] };
  *   oklch: Record<string, readonly [number, number]>;
  *   syntax: import('./syntaxSolver.mjs').SyntaxTargets;
  * }} OklchThemeRecipe
@@ -205,6 +207,9 @@ export function validateThemeRecipe(recipe, sourceName, context) {
   if (recipe.name.length === 0 || recipe.name.trim() !== recipe.name) {
     throw new Error(`Theme recipe '${sourceName}' must have a trimmed, non-empty name.`);
   }
+  if (recipe.accentSearch !== undefined) {
+    validateOpacityMap(recipe.accentSearch, 'Accent search', ['active', 'passive']);
+  }
   const classification = themeFamilyClassification(context, sourceName);
   const solved = solvedSyntaxPigments(context.familyContract);
   validateOklchMap(
@@ -337,13 +342,26 @@ export function resolveThemeRecipe(recipe, sourceName, context) {
       })
     );
 
-  return /** @type {ThemeDefinition} */ ({
+  const theme = /** @type {ThemeDefinition} */ ({
     appearance: classification.appearance,
     name: recipe.name,
     ...Object.fromEntries(
       THEME_ROLE_NAMESPACES.map((namespace) => [namespace, resolveNamespace(namespace)])
     ),
   });
+  if (recipe.accentSearch) {
+    theme.ui['search.match.active'] = theme.ui['accent.primary'] + recipe.accentSearch.active;
+    theme.ui['search.match.passive'] = theme.ui['accent.primary'] + recipe.accentSearch.passive;
+  }
+  if (recipe.activeOutlines) {
+    theme.vscode['editor.activeLineBorder'] = resolveOklchColor(
+      ...recipe.activeOutlines.line,
+      'activeOutlines.line',
+      sourceName
+    );
+    theme.vscode['tabs.active.border.top'] = theme.ui['accent.primary'];
+  }
+  return theme;
 }
 
 /**

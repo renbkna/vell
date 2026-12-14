@@ -1,3 +1,5 @@
+const selection = /** @type {const} */ ([0.305, 0.064]);
+
 /** @type {import('../../scripts/themeDefinition.mjs', { with: { 'resolution-mode': 'import' } }).ThemeRecipe} */
 const recipe = {
   name: 'Tyrian Nocturne',
@@ -56,7 +58,8 @@ const recipe = {
     'ui:editor.indentGuide.normal': [0.24, 0.035],
     'ui:editor.lineNumber.active': [0.71005541, 0.03037691],
     'ui:editor.lineNumber.normal': [0.57647271, 0.03163708],
-    'ui:selection.active': [0.305, 0.064],
+    'ui:selection.active': selection,
+    'ui:selection.row': selection,
     'ui:selection.inactive': [0.21393217, 0.0559835],
     'ui:surface.sidebar': [0.109, 0.023],
     'ui:text.sidebar': [0.77142589, 0.03484686],

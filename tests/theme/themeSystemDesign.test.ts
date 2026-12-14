@@ -170,18 +170,26 @@ test('the two dark palettes and the white counterpart keep their design anchors'
   const { themes } = THEME_REPOSITORY;
   const indigo = themes.get('tyrian-indigo')!;
   expect(indigo.ui['surface.canvas']).toBe('#040408');
-  expect(indigo.ui['text.primary']).toBe('#F0EEF5');
-  expect(indigo.ui['accent.focus']).toBe('#FF3AD7');
-  expect(indigo.ui['link.primary']).toBe('#6BDEFF');
-  expect(indigo.ui['accent.cursor']).toBe('#D1EDFD');
+  expect(indigo.ui['text.primary']).toBe('#E3E3E9');
+  expect(indigo.ui['accent.focus']).toBe('#4F6ADB');
+  expect(indigo.ui['link.primary']).toBe('#56A3E8');
+  expect(indigo.ui['accent.cursor']).toBe('#648BEF');
   expect(themes.get('tyrian-dawn')!.ui['surface.canvas']).toBe('#FFFFFF');
   for (const theme of themes.values()) {
     const search = theme.ui['search.match.active']!;
     const selection = theme.ui['selection.primary']!;
-    expect(search.slice(0, 7)).not.toBe(selection.slice(0, 7));
     const colors = buildVscodeTheme(theme, VSCODE_PROJECTION).colors;
-    expect(colors['editor.lineHighlightBorder']).toBeUndefined();
-    expect(colors['tab.activeBorderTop']).toBeUndefined();
+    if (theme === indigo) {
+      expect(search).toBe('#4F6ADB70');
+      expect(theme.ui['search.match.passive']).toBe('#4F6ADB3D');
+      expect(colors['editor.lineHighlightBorder']).toBe('#252731');
+      expect(colors['tab.activeBorderTop']).toBe('#4F6ADB');
+      expect(colors['list.activeSelectionBackground']).toBe('#1A1F50');
+    } else {
+      expect(search.slice(0, 7)).not.toBe(selection.slice(0, 7));
+      expect(colors['editor.lineHighlightBorder']).toBeUndefined();
+      expect(colors['tab.activeBorderTop']).toBeUndefined();
+    }
     expect(colors['tab.activeBorder']).toBe(theme.ui['accent.primary']);
   }
 });

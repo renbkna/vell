@@ -1,34 +1,34 @@
 filekinds:
-  normal: {foreground: "#F0EEF5"}
-  directory: {foreground: "#D1EDFD", is_bold: true}
+  normal: {foreground: "#E3E3E9"}
+  directory: {foreground: "#648BEF", is_bold: true}
   symlink: {foreground: "#46A8C2"}
-  pipe: {foreground: "#858590"}
+  pipe: {foreground: "#7E7E87"}
   block_device: {foreground: "#D69A5A"}
   char_device: {foreground: "#D69A5A"}
-  socket: {foreground: "#858590"}
-  special: {foreground: "#858590"}
+  socket: {foreground: "#7E7E87"}
+  special: {foreground: "#7E7E87"}
   executable: {foreground: "#3C9D6C", is_bold: true}
-  mount_point: {foreground: "#D1EDFD", is_bold: true}
+  mount_point: {foreground: "#648BEF", is_bold: true}
 file_type:
-  image: {foreground: "#F0EEF5"}
-  video: {foreground: "#F0EEF5"}
-  music: {foreground: "#F0EEF5"}
-  lossless: {foreground: "#F0EEF5"}
-  document: {foreground: "#F0EEF5"}
-  source: {foreground: "#F0EEF5"}
+  image: {foreground: "#E3E3E9"}
+  video: {foreground: "#E3E3E9"}
+  music: {foreground: "#E3E3E9"}
+  lossless: {foreground: "#E3E3E9"}
+  document: {foreground: "#E3E3E9"}
+  source: {foreground: "#E3E3E9"}
   crypto: {foreground: "#DB6D76"}
   compressed: {foreground: "#D69A5A"}
-  temp: {foreground: "#858590"}
-  compiled: {foreground: "#858590"}
-  build: {foreground: "#F0EEF5", is_bold: true, is_underline: false}
+  temp: {foreground: "#7E7E87"}
+  compiled: {foreground: "#7E7E87"}
+  build: {foreground: "#E3E3E9", is_bold: true, is_underline: false}
 symlink_path: {foreground: "#46A8C2"}
 broken_symlink: {foreground: "#DB6D76"}
 broken_path_overlay: {foreground: "#DB6D76"}
 control_char: {foreground: "#DB6D76"}
-punctuation: {foreground: "#858590"}
-date: {foreground: "#858590"}
-inode: {foreground: "#858590"}
-blocks: {foreground: "#858590"}
-header: {foreground: "#858590"}
-octal: {foreground: "#858590"}
-flags: {foreground: "#858590"}
+punctuation: {foreground: "#7E7E87"}
+date: {foreground: "#7E7E87"}
+inode: {foreground: "#7E7E87"}
+blocks: {foreground: "#7E7E87"}
+header: {foreground: "#7E7E87"}
+octal: {foreground: "#7E7E87"}
+flags: {foreground: "#7E7E87"}

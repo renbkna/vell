@@ -1,6 +1,8 @@
 /** @type {import('../scripts/themeDefinition.mjs', { with: { 'resolution-mode': 'import' } }).ThemeOpacityContractSource} */
 const themeOpacityContract = {
   opacities: {
+    'vscode:editor.activeLineBorder': '00',
+    'vscode:tabs.active.border.top': '00',
     'ui:search.match.active': '50',
     'ui:search.match.passive': '30',
     'ui:editor.highlight': '1F',

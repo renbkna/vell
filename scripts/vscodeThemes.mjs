@@ -92,6 +92,13 @@ export function collectVscodeThemeAssets(repository = loadThemeRepository()) {
 function projectColors(target, projection, resolve) {
   for (const [role, keys] of Object.entries(projection)) {
     const color = resolve(role);
+    // Leave optional outlines unset so VS Code retains its native behavior.
+    if (
+      (role === 'editor.activeLineBorder' || role === 'tabs.active.border.top') &&
+      color.endsWith('00') &&
+      color.length === 9
+    )
+      continue;
     for (const key of keys) target[key] = color;
   }
 }

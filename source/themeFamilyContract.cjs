@@ -1,3 +1,10 @@
+const selectionHues = {
+  core: 309.915547,
+  pastel: 308.993738,
+  dawn: 313.280293,
+  indigo: 274,
+};
+
 const activeAccentHues = {
   core: 315.236962,
   pastel: 311.144251,
@@ -339,7 +346,7 @@ const themeFamilyContract = {
       core: 312.146994,
       pastel: 310.652922,
       dawn: 312.002479,
-      indigo: 232.83459,
+      indigo: 266,
     },
     'ui:accent.effect': activeAccentHues,
     'ui:accent.glow': {
@@ -384,8 +391,8 @@ const themeFamilyContract = {
       dawn: 311.078493,
       indigo: 274,
     },
-    'ui:accent.focus': { core: 313, pastel: 308, dawn: 312, indigo: 338.005198 },
-    'ui:link.primary': { core: 255, pastel: 260, dawn: 252, indigo: 219.359396 },
+    'ui:accent.focus': { core: 313, pastel: 308, dawn: 312, indigo: 270 },
+    'ui:link.primary': { core: 255, pastel: 260, dawn: 252, indigo: 248 },
     'ui:editor.gutter.background': {
       core: 290,
       pastel: 290,
@@ -434,12 +441,8 @@ const themeFamilyContract = {
       dawn: 315.342838,
       indigo: 274,
     },
-    'ui:selection.active': {
-      core: 309.915547,
-      pastel: 308.993738,
-      dawn: 313.280293,
-      indigo: 274,
-    },
+    'ui:selection.active': selectionHues,
+    'ui:selection.row': selectionHues,
     'ui:selection.inactive': {
       core: 307.030432,
       pastel: 308.729573,
@@ -541,7 +544,7 @@ const themeFamilyContract = {
       core: 305.798859,
       pastel: 306.813127,
       dawn: 314.281316,
-      indigo: 299.238012,
+      indigo: 284,
     },
     'ui:text.secondary': {
       core: 302.902158,

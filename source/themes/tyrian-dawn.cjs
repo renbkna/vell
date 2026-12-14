@@ -1,3 +1,5 @@
+const selection = /** @type {const} */ ([0.8469, 0.04568893]);
+
 /** @type {import('../../scripts/themeDefinition.mjs', { with: { 'resolution-mode': 'import' } }).ThemeRecipe} */
 const recipe = {
   name: 'Tyrian Dawn',
@@ -56,7 +58,8 @@ const recipe = {
     'ui:editor.indentGuide.normal': [0.8972, 0.02447877],
     'ui:editor.lineNumber.active': [0.37356308, 0.03608726],
     'ui:editor.lineNumber.normal': [0.51478277, 0.03208317],
-    'ui:selection.active': [0.8469, 0.04568893],
+    'ui:selection.active': selection,
+    'ui:selection.row': selection,
     'ui:selection.inactive': [0.9029, 0.02327587],
     'ui:surface.sidebar': [0.958, 0.011],
     'ui:text.sidebar': [0.36866014, 0.03893393],
