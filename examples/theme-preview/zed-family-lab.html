@@ -145,7 +145,7 @@
     }
     for (const { id, name } of [{ id: '', name: 'All' }, ...source]) {
       const button = document.createElement('button');
-      button.textContent = name.replace(/^Tyrian /, '');
+      button.textContent = name;
       button.setAttribute('aria-pressed', String(!id));
       button.onclick = () => {
         for (const tab of nav.children) tab.setAttribute('aria-pressed', String(tab === button));

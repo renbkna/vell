@@ -1,6 +1,8 @@
 # Tyrian Night for Zed
 
-Choose Tyrian Nocturne for deep plum or Tyrian Indigo for cool ink. Tyrian Night, Tyrian Pastel and Tyrian Dawn offer softer dark, pastel and white variants. If you previously selected Tyrian Abyss, change that entry to Tyrian Nocturne in your Zed settings.
+Choose **Indigo** for cobalt or **Iris** for violet on the same ink background. **Pastel** uses pale tints on dusk and **Dawn** uses white. The example settings pair Indigo with Dawn.
+
+After upgrading, change saved theme names such as `Tyrian Indigo` to `Indigo`. Night, Nocturne and Abyss are retired. The dev extension itself is still called Tyrian Night.
 
 Install it locally with `zed: install dev extension` and select this `apps/zed` directory.
 

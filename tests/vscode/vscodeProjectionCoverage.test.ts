@@ -155,10 +155,10 @@ test('VS Code projection projects focus outlines separately from hover and quiet
 });
 
 test('VS Code generation enforces its owned foreground/background contrast contract', () => {
-  const night = sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-night')!);
-  expect(() => buildVscodeTheme(night, VSCODE_PROJECTION)).not.toThrow();
+  const indigo = sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-indigo')!);
+  expect(() => buildVscodeTheme(indigo, VSCODE_PROJECTION)).not.toThrow();
 
-  const broken = structuredClone(night);
+  const broken = structuredClone(indigo);
   broken.ui['accent.primary'] = broken.ui['surface.field'];
   expect(() => buildVscodeTheme(broken, VSCODE_PROJECTION)).toThrow(
     'VS Code contrast contract failed'

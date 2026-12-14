@@ -144,7 +144,7 @@ async function maybePromptToSwitchTheme(): Promise<void> {
   await extContext.globalState.update(THEME_PROMPT_KEY, true);
 
   const action = await vscode.window.showInformationMessage(
-    'Tyrian Night is installed. Switch to the Tyrian Night color theme now? You can enable Island UI after acknowledging the restore-before-uninstall warning.',
+    `Tyrian Night is installed. Switch to the ${DEFAULT_TYRIAN_THEME_LABEL} color theme now? You can enable Island UI after acknowledging the restore-before-uninstall warning.`,
     'Switch Theme',
     'Later'
   );

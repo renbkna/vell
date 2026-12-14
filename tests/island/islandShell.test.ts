@@ -540,7 +540,7 @@ test('a desired style on an unpatched root is classified as managed-only', async
   await fs.mkdir(path.dirname(recordPath), { recursive: true });
   await fs.writeFile(
     recordPath,
-    JSON.stringify({ appRoot, desiredCssFile: 'tyrian-night.css' }, null, 2).concat('\n'),
+    JSON.stringify({ appRoot, desiredCssFile: 'tyrian-indigo.css' }, null, 2).concat('\n'),
     'utf8'
   );
 

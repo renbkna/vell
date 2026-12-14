@@ -42,7 +42,7 @@ type FakeProcessResponse = {
 const queuedSpawnResponses: Array<unknown | FakeProcessResponse> = [];
 const openedDocuments: unknown[] = [];
 
-let activeTheme = 'Tyrian Night';
+let activeTheme = 'Indigo';
 let vscodeAppRoot = '/test-vscode-app-root';
 let warningResponse: string | undefined = 'I Understand';
 let holdSpawnClose = false;
@@ -149,7 +149,7 @@ mock.module('vscode', () => ({
 }));
 
 beforeEach(() => {
-  activeTheme = 'Tyrian Night';
+  activeTheme = 'Indigo';
   vscodeAppRoot = '/test-vscode-app-root';
   warningResponse = 'I Understand';
   holdSpawnClose = false;
@@ -176,7 +176,7 @@ test('repair Island UI requires warning acknowledgement and delegates desired st
     'test',
     '--repair',
     '--fallback-css',
-    'tyrian-night.css',
+    'tyrian-indigo.css',
   ]);
 });
 
@@ -186,7 +186,7 @@ test('apply Island UI applies the active Tyrian style and offers reload', async 
   queuedSpawnResponses.push({
     kind: 'applied',
     ...mutationFacts({ registryChanged: true, physicalChanged: true }),
-    status: validStatus('tyrian-night.css'),
+    status: validStatus('tyrian-indigo.css'),
   } satisfies CliResult<'apply-supervised'>);
 
   await applyCommand();
@@ -197,7 +197,7 @@ test('apply Island UI applies the active Tyrian style and offers reload', async 
       '--app-root',
       '/test-vscode-app-root',
       '--css-source',
-      '/test-extension-root/island/tyrian-night.css',
+      '/test-extension-root/island/tyrian-indigo.css',
       '--theme-version',
       'test',
     ],
@@ -727,7 +727,7 @@ function defaultCliResult(args: string[]): unknown {
       return {
         kind: 'already-current',
         ...mutationFacts(),
-        status: validStatus('tyrian-night.css'),
+        status: validStatus('tyrian-indigo.css'),
       } satisfies CliResult<'apply-supervised'>;
     case 'restore-supervised':
       return {

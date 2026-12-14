@@ -1,30 +1,24 @@
 export const TYRIAN_THEME_CATALOG = [
   {
-    label: 'Tyrian Nocturne',
-    slug: 'tyrian-nocturne',
-    isDefault: true,
-    islandCssFile: 'tyrian-nocturne.css',
-  },
-  {
-    label: 'Tyrian Indigo',
+    label: 'Indigo',
     slug: 'tyrian-indigo',
-    isDefault: false,
+    isDefault: true,
     islandCssFile: 'tyrian-indigo.css',
   },
   {
-    label: 'Tyrian Night',
-    slug: 'tyrian-night',
+    label: 'Iris',
+    slug: 'tyrian-iris',
     isDefault: false,
-    islandCssFile: 'tyrian-night.css',
+    islandCssFile: 'tyrian-iris.css',
   },
   {
-    label: 'Tyrian Pastel',
+    label: 'Pastel',
     slug: 'tyrian-pastel',
     isDefault: false,
     islandCssFile: 'tyrian-pastel.css',
   },
   {
-    label: 'Tyrian Dawn',
+    label: 'Dawn',
     slug: 'tyrian-dawn',
     isDefault: false,
     islandCssFile: 'tyrian-dawn.css',
@@ -34,7 +28,7 @@ export const TYRIAN_THEME_CATALOG = [
 export type TyrianThemeCatalogEntry = (typeof TYRIAN_THEME_CATALOG)[number];
 export type TyrianThemeLabel = TyrianThemeCatalogEntry['label'];
 
-export const DEFAULT_TYRIAN_THEME_LABEL = 'Tyrian Nocturne';
+export const DEFAULT_TYRIAN_THEME_LABEL = 'Indigo';
 
 export function isTyrianThemeLabel(theme: string | undefined): theme is TyrianThemeLabel {
   return theme !== undefined && TYRIAN_THEME_CATALOG.some(({ label }) => label === theme);

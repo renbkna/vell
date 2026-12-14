@@ -1,14 +1,8 @@
 # Tyrian Night for VS Code
 
-Five color themes share one syntax system.
+Choose **Indigo** for cobalt accents or **Iris** for violet on the same near-black canvas. **Pastel** has a softer dusk background and **Dawn** uses white. The example settings select Indigo.
 
-- **Nocturne** is the very dark plum default in the example settings.
-- **Indigo** uses near-black ink, cool white text, blue selection and cobalt focus.
-- **Night** softens Nocturne and lifts the editor to a smoky plum.
-- **Pastel** pairs pale syntax tints with a dusk background.
-- **Dawn** carries Nocturne's roles onto white.
-
-If you used **Tyrian Abyss**, select **Tyrian Nocturne**. For an existing Abyss Island installation, run **Restore Classic UI** and reload before switching. Apply Island UI again only if you want the patch.
+After upgrading, reselect the theme by its short name. Night, Nocturne and Abyss are retired. For an existing Island installation using one of these styles, run **Restore Classic UI** and reload before switching. Apply Island UI again only if you want the patch.
 
 Semantic highlighting is on by theme default, with token types mapped explicitly. Where a language server reports semantic tokens, parameters stay colored at every use, only function and type declarations are bold (references never are), readonly variables stay plain, mutable bindings are underlined (rust-analyzer) and deprecated symbols are struck through; rust-analyzer types whose fallback scope would land in the wrong role are pinned. Other languages use the TextMate colors.
 

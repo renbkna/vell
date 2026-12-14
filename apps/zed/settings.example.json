@@ -12,8 +12,8 @@
   "text_rendering_mode": "platform_default",
   "theme": {
     "mode": "dark",
-    "light": "Tyrian Dawn",
-    "dark": "Tyrian Nocturne"
+    "light": "Dawn",
+    "dark": "Indigo"
   },
   "icon_theme": {
     "mode": "light",

@@ -10,7 +10,7 @@ import {
   quantizeDiagnosticNumber,
 } from './colorScience.mjs';
 import { syncGeneratedAssets } from './generatedAssets.mjs';
-import { CANVAS_ROLE, themeColor, themeFamilyClassification } from './themeDefinition.mjs';
+import { CANVAS_ROLE, themeColor, themeCatalogEntry } from './themeDefinition.mjs';
 import {
   loadThemeRepository,
   meanSemanticColorfulness,
@@ -63,28 +63,19 @@ const UI_GUIDELINE_ACCENT_ROLES = Object.freeze([
  * @param {import('./themeSources.mjs').ThemeRepository} [repository]
  */
 export function buildProductionFamilyPreview(repository = loadThemeRepository()) {
-  const family = repository.definition.familyContract;
+  const pigments = Object.keys(repository.definition.familyContract.semanticHues);
 
   return repository.sources.map((source) => {
     const theme = readSourceTheme(source, repository);
-    const { position } = themeFamilyClassification(repository.definition, source.slug);
     const canvas = themeColor(theme, CANVAS_ROLE);
-    const semanticColorfulness = meanSemanticColorfulness(theme, family.semanticPigments);
-    const semanticContrast = meanSemanticContrast(theme, family.semanticPigments);
-    const classification = source.isDefault
-      ? 'canonical family center'
-      : position === 'cool-shift'
-        ? 'indigo counterpart'
-        : position === 'energy-line'
-          ? 'energy-line variant'
-          : `${position} branch`;
-
+    const semanticColorfulness = meanSemanticColorfulness(theme, pigments);
+    const semanticContrast = meanSemanticContrast(theme, pigments);
     return {
       id: source.slug,
       name: theme.name,
-      energy: classification,
+      isDefault: source.isDefault,
       description:
-        `${classification}; mean semantic CAM16 M ${semanticColorfulness.toFixed(1)}, ` +
+        `Mean semantic CAM16 M ${semanticColorfulness.toFixed(1)}, ` +
         `mean semantic H-K APCA Lc ${semanticContrast.toFixed(1)}.`,
       palette: {
         canvas,
@@ -132,7 +123,7 @@ export function buildUiSurfaceGuideline(repository = loadThemeRepository()) {
 
   return repository.sources.map((source) => {
     const theme = readSourceTheme(source, repository);
-    const classification = themeFamilyClassification(repository.definition, source.slug);
+    const classification = themeCatalogEntry(repository.definition, source.slug);
     const guideline = deriveUiSurfaceGuideline(theme, classification, family);
     /** @type {Record<string, string>} */
     const current = Object.fromEntries(
@@ -171,7 +162,7 @@ export function buildUiSurfaceGuideline(repository = loadThemeRepository()) {
 
 /**
  * @param {import('./themeDefinition.mjs').ThemeDefinition} theme
- * @param {import('./themeDefinition.mjs').ThemeFamilyClassification} classification
+ * @param {import('./themeDefinition.mjs').ThemeCatalogEntry} classification
  * @param {Readonly<import('./themeDefinition.mjs').ThemeFamilyContract>} family
  * @returns {Record<string, string>}
  */
@@ -181,7 +172,7 @@ function deriveUiSurfaceGuideline(theme, classification, family) {
   const canvasOklr = oklabToOklr(canvasOklch.L);
   const isDark = classification.appearance === 'dark';
   /** @param {string} role */
-  const hueOf = (role) => family.pigmentHues[role]?.[classification.hueProfile] ?? 0;
+  const hueOf = (role) => family.pigmentHues[role]?.[classification.id] ?? 0;
 
   const hoverOklch = hexToOklch(themeColor(theme, 'ui:surface.hover'));
   const borderOklch = hexToOklch(themeColor(theme, 'ui:border.default'));

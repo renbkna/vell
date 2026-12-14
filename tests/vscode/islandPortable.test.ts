@@ -134,7 +134,7 @@ test('concurrent CLI applies are serialized by the Island lock', async () => {
 test('the bundled CLI converge leaves an installation already on its desired style', async () => {
   const home = makeHome('converge');
   const appRoot = makeAppRoot('converge');
-  const cssSource = writeCss('tyrian-nocturne.css', 'plum');
+  const cssSource = writeCss('tyrian-iris.css', 'plum');
   const islandDirectory = path.dirname(cssSource);
   await runCli(home, [
     'apply-supervised',
@@ -159,7 +159,7 @@ test('the bundled CLI converge leaves an installation already on its desired sty
     action: 'apply',
     result: {
       kind: 'already-current',
-      status: { desired: { kind: 'enabled', cssFile: 'tyrian-nocturne.css' } },
+      status: { desired: { kind: 'enabled', cssFile: 'tyrian-iris.css' } },
     },
   });
 });

@@ -8,5 +8,5 @@ Link the chosen variant as eza's theme (eza 0.20+):
 
 ```sh
 mkdir -p ~/.config/eza
-ln -sfn /path/to/tyrian-night/terminal/eza/themes/tyrian-nocturne.yml ~/.config/eza/theme.yml
+ln -sfn /path/to/tyrian-night/terminal/eza/themes/tyrian-indigo.yml ~/.config/eza/theme.yml
 ```

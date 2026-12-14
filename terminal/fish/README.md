@@ -8,7 +8,7 @@ Link one variant's startup file as `tyrian-night.fish`, plus the greeting. From 
 
 ```fish
 mkdir -p ~/.config/fish/conf.d ~/.config/fish/functions
-ln -sfn (path resolve terminal/fish/conf.d/tyrian-nocturne.fish) ~/.config/fish/conf.d/tyrian-night.fish
+ln -sfn (path resolve terminal/fish/conf.d/tyrian-indigo.fish) ~/.config/fish/conf.d/tyrian-night.fish
 ln -sfn (path resolve terminal/fish/functions/fish_greeting.fish) ~/.config/fish/functions/fish_greeting.fish
 ```
 
@@ -24,7 +24,7 @@ in other terminals.
 Colours only:
 
 ```fish
-source /path/to/tyrian-night/terminal/fish/themes/tyrian-nocturne.fish
+source /path/to/tyrian-night/terminal/fish/themes/tyrian-indigo.fish
 ```
 
 Themes use `set -g`, so they never rewrite universal variables.

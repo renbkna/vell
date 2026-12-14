@@ -1,0 +1,19 @@
+[theme]
+name = "tyrian-iris"
+
+[colors]
+Base = "#E3E3E9"
+Title = "#9A7AE3"
+Important = "#9A7AE3"
+Guidance = "#7E7E87"
+Annotation = "#7E7E87"
+Muted = "#7E7E87"
+AlertInfo = "#3C9D6C"
+AlertWarn = "#D69A5A"
+AlertError = "#9A7AE3"
+SyntaxCommand = "#6C92EE"
+SyntaxFlag = "#D69A5A"
+SyntaxString = "#39A081"
+SyntaxVariable = "#C577B1"
+SyntaxOperator = "#9A76D5"
+SyntaxComment = "#74757E"

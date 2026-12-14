@@ -10,11 +10,9 @@ import {
   getTerminalDefaultThemeSource,
   loadThemeInspectionRepository,
   loadThemeRepository,
-  normalizeThemeCatalog,
   readSourceTheme,
 } from '../../scripts/themeSources.mjs';
 import {
-  CANVAS_ROLE,
   loadThemeDefinitionContext,
   resolveThemeRecipe,
   themeColor,
@@ -30,19 +28,6 @@ import { auditThemeSafety, readThemeSafetyContract } from '../../scripts/themeSa
 import { buildTerminalThemeAssets } from '../../scripts/terminalThemes.mjs';
 import { buildZedThemeFamily } from '../../scripts/zedTheme.mjs';
 
-const VALID_CATALOG = [
-  { slug: 'tyrian-test-dark', terminalDefault: true, islandEffects: 'test' },
-  { slug: 'tyrian-test-light', terminalDefault: true, islandEffects: 'test' },
-];
-
-const VALID_IDENTITIES = {
-  'tyrian-test-dark': { name: 'Tyrian Test Dark' },
-  'tyrian-test-light': { name: 'Tyrian Test Light' },
-} as const;
-const VALID_CLASSIFICATIONS = {
-  'tyrian-test-dark': { appearance: 'dark', isDefault: true },
-  'tyrian-test-light': { appearance: 'light', isDefault: false },
-} as const;
 const DEFAULT_DEFINITION = loadThemeDefinitionContext();
 const DEFAULT_INSPECTION_REPOSITORY = loadThemeInspectionRepository();
 
@@ -50,140 +35,133 @@ function readDefaultThemeRecipe(source: { slug: string }) {
   return DEFAULT_INSPECTION_REPOSITORY.recipes.get(source.slug)!;
 }
 
-test('theme catalog derives identity from recipes and classification from family authority', () => {
-  const themes = normalizeThemeCatalog(VALID_CATALOG, readIdentity, readClassification);
-
+test('the catalog owns labels, file identities and one default per appearance', () => {
+  const sources = DEFAULT_INSPECTION_REPOSITORY.sources;
   expect(
-    themes.map(({ label, appearance, vscodeUiTheme }) => [label, appearance, vscodeUiTheme])
+    sources.map(({ label, appearance, vscodeUiTheme, isDefault }) => [
+      label,
+      appearance,
+      vscodeUiTheme,
+      isDefault,
+    ])
   ).toEqual([
-    ['Tyrian Test Dark', 'dark', 'vs-dark'],
-    ['Tyrian Test Light', 'light', 'vs'],
+    ['Indigo', 'dark', 'vs-dark', true],
+    ['Iris', 'dark', 'vs-dark', false],
+    ['Pastel', 'dark', 'vs-dark', false],
+    ['Dawn', 'light', 'vs', false],
   ]);
-  expect(getTerminalDefaultThemeSource('dark', themes).slug).toBe('tyrian-test-dark');
-  expect(getTerminalDefaultThemeSource('light', themes).slug).toBe('tyrian-test-light');
+  expect(getTerminalDefaultThemeSource('dark', sources).slug).toBe('tyrian-indigo');
+  expect(getTerminalDefaultThemeSource('light', sources).slug).toBe('tyrian-dawn');
 });
 
-test('theme catalog rejects split identity and invalid role cardinality at its boundary', () => {
-  const duplicateSlug = structuredClone(VALID_CATALOG);
-  duplicateSlug[1]!.slug = duplicateSlug[0]!.slug;
-  expect(() => normalizeThemeCatalog(duplicateSlug, readIdentity, readClassification)).toThrow(
-    "slug 'tyrian-test-dark' is duplicated"
-  );
-
-  const duplicateNameIdentities = {
-    ...VALID_IDENTITIES,
-    'tyrian-test-light': { name: 'Tyrian Test Dark' },
-  };
-  expect(() =>
-    normalizeThemeCatalog(
-      VALID_CATALOG,
-      (slug) => duplicateNameIdentities[slug as keyof typeof duplicateNameIdentities].name,
-      readClassification
-    )
-  ).toThrow("source name 'Tyrian Test Dark' is duplicated");
-
-  const missingLightTerminalDefault = structuredClone(VALID_CATALOG);
-  missingLightTerminalDefault[1]!.terminalDefault = false;
-  expect(() =>
-    normalizeThemeCatalog(missingLightTerminalDefault, readIdentity, readClassification)
-  ).toThrow('Expected exactly one light terminal default source theme, found 0');
-
-  const missingLightAppearance = [structuredClone(VALID_CATALOG[0]!)];
-  expect(() =>
-    normalizeThemeCatalog(missingLightAppearance, readIdentity, readClassification)
-  ).toThrow('Expected exactly one light terminal default source theme, found 0');
-
-  const duplicateDarkTerminalDefault = [
-    ...structuredClone(VALID_CATALOG),
-    { slug: 'tyrian-second-dark', terminalDefault: true, islandEffects: 'test' },
-  ];
-  expect(() =>
-    normalizeThemeCatalog(
-      duplicateDarkTerminalDefault,
-      (slug) => (slug === 'tyrian-second-dark' ? 'Tyrian Second Dark' : readIdentity(slug)),
-      (slug) =>
-        slug === 'tyrian-second-dark'
-          ? { appearance: 'dark' as const, isDefault: false }
-          : readClassification(slug)
-    )
-  ).toThrow('Expected exactly one dark terminal default source theme, found 2');
-
-  const nonTyrianSlug = structuredClone(VALID_CATALOG);
-  nonTyrianSlug[0]!.slug = 'other-dark';
-  expect(() =>
-    normalizeThemeCatalog(
-      nonTyrianSlug,
-      (slug) => (slug === 'other-dark' ? 'Tyrian Test Dark' : readIdentity(slug)),
-      readClassification
-    )
-  ).toThrow("invalid slug 'other-dark'");
-});
-
-test('theme source reader resolves catalog and identity from the injected repository root', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-theme-sources-'));
-
+test('the catalog rejects duplicate identities, invalid paths and ambiguous defaults before reading recipes', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-catalog-'));
   try {
-    fs.mkdirSync(path.join(root, 'source/themes'), { recursive: true });
-    copyThemeContracts(root);
-    writeSourceData(path.join(root, 'source/themeCatalog.cjs'), VALID_CATALOG);
-    for (const [slug, identity] of Object.entries(VALID_IDENTITIES)) {
-      writeSourceData(
-        path.join(root, `source/themes/${slug}.cjs`),
-        definitionFor(identity, readClassification(slug).appearance)
-      );
+    fs.cpSync('source', path.join(root, 'source'), { recursive: true });
+    const file = path.join(root, 'source/themeCatalog.cjs');
+    const original =
+      readSourceData<import('../../scripts/themeDefinition.mjs').ThemeCatalogEntry[]>(file);
+    const cases: Array<[(entries: typeof original) => void, string]> = [
+      [
+        (entries) => {
+          entries[1]!.id = entries[0]!.id;
+        },
+        "slug 'tyrian-indigo' is duplicated",
+      ],
+      [
+        (entries) => {
+          entries[1]!.name = entries[0]!.name;
+        },
+        "name 'Indigo' is duplicated",
+      ],
+      [
+        (entries) => {
+          entries[1]!.name = ' Iris';
+        },
+        'trimmed, non-empty name',
+      ],
+      [
+        (entries) => {
+          entries[0]!.name = 'nested/Indigo';
+        },
+        'name contains a path separator',
+      ],
+      [
+        (entries) => {
+          entries[0]!.id = '../outside';
+        },
+        'Invalid theme identifier',
+      ],
+      [
+        (entries) => {
+          entries[0]!.recipe = '../outside';
+        },
+        'Invalid theme identifier',
+      ],
+      [
+        (entries) => {
+          entries[1]!.default = true;
+        },
+        'exactly one dark default theme, found 2',
+      ],
+      [
+        (entries) => {
+          entries[3]!.default = false;
+        },
+        'exactly one light default theme, found 0',
+      ],
+      [
+        (entries) => {
+          entries.pop();
+        },
+        'exactly one light default theme, found 0',
+      ],
+      [
+        (entries) => {
+          entries[0]!.maximumSemanticHueDistance = 181;
+        },
+        'invalid hue-distance limit',
+      ],
+    ];
+    for (const [mutate, message] of cases) {
+      const entries = structuredClone(original);
+      mutate(entries);
+      writeSourceData(file, entries);
+      expect(() => loadThemeDefinitionContext(root)).toThrow(message);
     }
-
-    expect(
-      loadThemeInspectionRepository(root).sources.map(({ label, appearance, isDefault }) => [
-        label,
-        appearance,
-        isDefault,
-      ])
-    ).toEqual([
-      ['Tyrian Test Dark', 'dark', true],
-      ['Tyrian Test Light', 'light', false],
-    ]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
-test('source outputs derive appearance and canonical default from the family contract', () => {
-  const repository = loadThemeRepository();
-  const family = repository.definition.familyContract;
-
-  for (const source of repository.sources) {
-    const expectedAppearance = Object.hasOwn(family.energyLine.variants, source.slug)
-      ? 'dark'
-      : family.branches[source.slug]!.kind === 'light-counterpart'
-        ? 'light'
-        : 'dark';
-
-    expect(source.appearance).toBe(expectedAppearance);
-    expect(source.isDefault).toBe(source.slug === family.canonical);
-  }
-});
-
-test('theme catalog is the exact authority for source recipe membership', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-theme-membership-'));
-
+test('catalog order and defaults come from the injected checkout', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-catalog-root-'));
   try {
-    fs.mkdirSync(path.join(root, 'source/themes'), { recursive: true });
-    copyThemeContracts(root);
-    writeSourceData(path.join(root, 'source/themeCatalog.cjs'), VALID_CATALOG);
-    for (const [slug, identity] of Object.entries(VALID_IDENTITIES)) {
-      writeSourceData(
-        path.join(root, `source/themes/${slug}.cjs`),
-        definitionFor(identity, readClassification(slug).appearance)
-      );
-    }
-    writeSourceData(
-      path.join(root, 'source/themes/tyrian-orphan.cjs'),
-      definitionFor({ name: 'Orphan' }, 'dark')
+    fs.cpSync('source', path.join(root, 'source'), { recursive: true });
+    const file = path.join(root, 'source/themeCatalog.cjs');
+    const entries =
+      readSourceData<import('../../scripts/themeDefinition.mjs').ThemeCatalogEntry[]>(file);
+    entries[0]!.default = false;
+    entries[1]!.default = true;
+    entries[1]!.name = 'Custom Iris';
+    writeSourceData(file, entries.reverse());
+    const snapshot = loadThemeRepository(root);
+    expect(snapshot.sources.map((source) => source.label)).toEqual([
+      'Dawn',
+      'Pastel',
+      'Custom Iris',
+      'Indigo',
+    ]);
+    expect(
+      snapshot.sources.filter((source) => source.isDefault).map((source) => source.label)
+    ).toEqual(['Custom Iris']);
+    expect(snapshot.themes.get('tyrian-iris')!.name).toBe('Custom Iris');
+    fs.copyFileSync(
+      path.join(root, 'source/themes/ink.cjs'),
+      path.join(root, 'source/themes/orphan.cjs')
     );
-
     expect(() => loadThemeInspectionRepository(root)).toThrow(
-      'Source theme files are absent from the catalog: tyrian-orphan.cjs'
+      'Source theme files are absent from the catalog: orphan.cjs'
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -204,7 +182,7 @@ test('injected repository role membership is validated by that repository contex
     const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
     const family = readSourceData<any>(familyPath);
     family.pigmentHues['ui:injected.owner.role'] = Object.fromEntries(
-      family.hueProfiles.map((profile: string) => [profile, 250])
+      Array.from(DEFAULT_DEFINITION.catalog.values(), ({ id }) => [id, 250])
     );
     for (const fileName of fs.readdirSync(path.join(root, 'source/themes'))) {
       const themePath = path.join(root, 'source/themes', fileName);
@@ -216,7 +194,7 @@ test('injected repository role membership is validated by that repository contex
 
     const repository = loadThemeRepository(root);
     expect(repository.definition.requiredThemeRoles.ui).toContain('injected.owner.role');
-    expect(repository.sources).toHaveLength(5);
+    expect(repository.sources).toHaveLength(4);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -243,7 +221,7 @@ test('the role contract must name exactly the sixteen ANSI palette roles', () =>
 
 test('source recipes own pigments once and resolve family-derived alpha projections', () => {
   const repository = loadThemeRepository();
-  const source = repository.sources.find(({ slug }) => slug === 'tyrian-nocturne');
+  const source = repository.sources.find(({ slug }) => slug === 'tyrian-indigo');
   expect(source).toBeDefined();
   const recipe = readDefaultThemeRecipe(source!);
   const theme = readSourceTheme(source!, repository);
@@ -314,7 +292,7 @@ test('a color binding cannot target a role that is bound itself', () => {
 });
 
 test('theme recipe validation rejects incomplete or out-of-gamut color authority', () => {
-  const source = loadThemeRepository().sources.find(({ slug }) => slug === 'tyrian-night');
+  const source = loadThemeRepository().sources.find(({ slug }) => slug === 'tyrian-iris');
   expect(source).toBeDefined();
   const recipe = readDefaultThemeRecipe(source!);
 
@@ -337,12 +315,6 @@ test('theme recipe validation rejects incomplete or out-of-gamut color authority
     'syntax targets chroma'
   );
 
-  const unnamed = structuredClone(recipe);
-  unnamed.name = ' Tyrian Night';
-  expect(() => validateThemeRecipe(unnamed, source!.slug, DEFAULT_DEFINITION)).toThrow(
-    'must have a trimmed, non-empty name'
-  );
-
   const outOfGamut = structuredClone(recipe);
   outOfGamut.oklch['ui:accent.primary'] = [0.5, 0.5];
   expect(() => resolveThemeRecipe(outOfGamut, source!.slug, DEFAULT_DEFINITION)).toThrow(
@@ -363,7 +335,7 @@ test('theme recipe validation rejects incomplete or out-of-gamut color authority
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
     const family = readSourceData<any>(familyPath);
-    family.pigmentHues['syntax:file'].core = null;
+    family.pigmentHues['syntax:file'].indigo = null;
     writeSourceData(familyPath, family);
     expect(() => loadThemeDefinitionContext(root)).toThrow(
       "Theme family chromatic pigment 'syntax:file' must define every hue."
@@ -377,20 +349,20 @@ test('production snapshots reject unreadable palettes while inspection snapshots
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-theme-safety-gate-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-    const themePath = path.join(root, 'source/themes/tyrian-nocturne.cjs');
+    const themePath = path.join(root, 'source/themes/ink.cjs');
     const recipe = readSourceData<any>(themePath);
     recipe.syntax.contrast.plain = 50;
     writeSourceData(themePath, recipe);
 
     expect(() => loadThemeRepository(root)).toThrow(
-      "Theme 'tyrian-nocturne' violates theme safety policy"
+      "Theme 'tyrian-indigo' violates theme safety policy"
     );
     expect(() => collectVscodeThemeAssets(loadThemeRepository(root))).toThrow(
-      "Theme 'tyrian-nocturne' violates theme safety policy"
+      "Theme 'tyrian-indigo' violates theme safety policy"
     );
 
     const inspection = loadThemeInspectionRepository(root);
-    const source = inspection.sources.find(({ slug }) => slug === 'tyrian-nocturne')!;
+    const source = inspection.sources.find(({ slug }) => slug === 'tyrian-indigo')!;
     const theme = inspection.themes.get(source.slug)!;
     const contract = readThemeSafetyContract(inspection.definition);
     expect(auditThemeSafety(theme, contract)).toContainEqual(
@@ -409,19 +381,19 @@ test('color audit loads an inspection snapshot when production admission rejects
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-theme-audit-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-    const themePath = path.join(root, 'source/themes/tyrian-nocturne.cjs');
+    const themePath = path.join(root, 'source/themes/ink.cjs');
     const recipe = readSourceData<any>(themePath);
     recipe.syntax.contrast.plain = 50;
     writeSourceData(themePath, recipe);
 
     const audit = spawnSync(
       'node',
-      ['scripts/themeColorAudit.mjs', `--root=${root}`, '--theme=tyrian-nocturne'],
+      ['scripts/themeColorAudit.mjs', `--root=${root}`, '--theme=tyrian-indigo'],
       { cwd: process.cwd(), encoding: 'utf8' }
     );
 
     expect(audit.status).toBe(1);
-    expect(audit.stdout).toContain('tyrian-nocturne: accessibility=1 violation(s)');
+    expect(audit.stdout).toContain('tyrian-indigo: accessibility=1 violation(s)');
     expect(audit.stdout).toContain('"role":"syntax:variable"');
     expect(audit.stderr).toBe('');
   } finally {
@@ -461,49 +433,16 @@ test('a color binding may target a role that derives an alpha from its own pigme
   }
 });
 
-test('the energy line must step its saturation bands and canvases down in order', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-energy-line-order-'));
+test('a hue outside a theme’s semantic range is rejected', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-hue-limit-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-    const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
-    const family = readSourceData<any>(familyPath);
-    const [deepest, next] = family.energyLine.canvasLightnessOrder;
-
-    const overlapping = structuredClone(family);
-    overlapping.energyLine.variants[next].syntaxSaturation.maximum =
-      family.energyLine.variants[deepest].syntaxSaturation.minimum;
-    writeSourceData(familyPath, overlapping);
+    const file = path.join(root, 'source/themeFamilyContract.cjs');
+    const family = readSourceData<any>(file);
+    family.pigmentHues['ui:accent.primary'].pastel = family.semanticHues['ui:accent.primary'] + 13;
+    writeSourceData(file, family);
     expect(() => loadThemeRepository(root)).toThrow(
-      `Theme family energy variant '${next}' must have a lower saturation band`
-    );
-
-    writeSourceData(familyPath, family);
-    const deepestPath = path.join(root, `source/themes/${deepest}.cjs`);
-    const recipe = readSourceData<any>(deepestPath);
-    const nextRecipe = readSourceData<any>(path.join(root, `source/themes/${next}.cjs`));
-    recipe.oklch['ui:surface.canvas'] = nextRecipe.oklch['ui:surface.canvas'];
-    writeSourceData(deepestPath, recipe);
-    expect(() => loadThemeRepository(root)).toThrow('canvas lightness order is violated');
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('a branch cannot move a semantic pigment past its family hue limit', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-branch-hue-limit-'));
-  try {
-    fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-    const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
-    const family = readSourceData<any>(familyPath);
-    const [slug, branch] = Object.entries<any>(family.branches)[0]!;
-    const [pigment] = family.semanticPigments;
-    const hues = family.pigmentHues[pigment];
-    hues[branch.hueProfile] =
-      (hues[family.energyLine.hueProfile] + branch.maximumSemanticHueDistance + 1) % 360;
-    writeSourceData(familyPath, family);
-
-    expect(() => loadThemeRepository(root)).toThrow(
-      `Theme branch '${slug}' moves semantic pigment '${pigment}' outside its family hue limit.`
+      "Theme 'tyrian-pastel' moves semantic pigment 'ui:accent.primary' outside its family hue limit."
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -514,7 +453,7 @@ test('production snapshots reject a duplicate bracket color at non-adjacent dept
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-theme-bracket-gate-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-    const themePath = path.join(root, 'source/themes/tyrian-nocturne.cjs');
+    const themePath = path.join(root, 'source/themes/ink.cjs');
     const recipe = readSourceData<any>(themePath);
     // Gray brackets at one contrast target solve to one color.
     recipe.syntax.chroma['brackets:depth1'] = 0;
@@ -522,14 +461,14 @@ test('production snapshots reject a duplicate bracket color at non-adjacent dept
     writeSourceData(themePath, recipe);
 
     expect(() => loadThemeRepository(root)).toThrow(
-      "Theme 'tyrian-nocturne' violates theme safety policy"
+      "Theme 'tyrian-indigo' violates theme safety policy"
     );
     expect(() => buildZedThemeFamily(loadThemeRepository(root))).toThrow(
-      "Theme 'tyrian-nocturne' violates theme safety policy"
+      "Theme 'tyrian-indigo' violates theme safety policy"
     );
 
     const inspection = loadThemeInspectionRepository(root);
-    const source = inspection.sources.find(({ slug }) => slug === 'tyrian-nocturne')!;
+    const source = inspection.sources.find(({ slug }) => slug === 'tyrian-indigo')!;
     const contract = readThemeSafetyContract(inspection.definition);
     expect(auditThemeSafety(inspection.themes.get(source.slug)!, contract)).toContainEqual({
       constraint: 'bracket-depths',
@@ -547,13 +486,13 @@ test('production snapshots reject pigment-reservation violations while inspectio
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
     const family = readSourceData<any>(familyPath);
-    family.pigmentHues['syntax:comment'].core = 146;
+    family.pigmentHues['syntax:comment'].indigo = 146;
     writeSourceData(familyPath, family);
 
     expect(() => loadThemeRepository(root)).toThrow('violates theme pigment policy');
 
     const inspection = loadThemeInspectionRepository(root);
-    const source = inspection.sources.find(({ slug }) => slug === 'tyrian-nocturne')!;
+    const source = inspection.sources.find(({ slug }) => slug === 'tyrian-indigo')!;
     const policy = readThemePigmentPolicy(inspection.definition);
     expect(auditThemePigmentPolicy(inspection.themes.get(source.slug)!, policy)).toContainEqual(
       expect.objectContaining({
@@ -586,16 +525,16 @@ test('production source reads keep the validated snapshot when editable files ch
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const repository = loadThemeRepository(root);
-    const source = repository.sources.find(({ slug }) => slug === 'tyrian-nocturne')!;
+    const source = repository.sources.find(({ slug }) => slug === 'tyrian-indigo')!;
     const theme = readSourceTheme(source, repository);
-    const themePath = path.join(root, `source/themes/${source.slug}.cjs`);
+    const themePath = path.join(root, 'source/themes/ink.cjs');
     const recipe = readSourceData<any>(themePath);
     recipe.syntax.contrast.plain = 50;
     writeSourceData(themePath, recipe);
 
     expect(readSourceTheme(source, repository)).toBe(theme);
     expect(() => loadThemeRepository(root)).toThrow(
-      "Theme 'tyrian-nocturne' violates theme safety policy"
+      "Theme 'tyrian-indigo' violates theme safety policy"
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -604,49 +543,49 @@ test('production source reads keep the validated snapshot when editable files ch
 
 test('family relationship validation rejects syntax saturation drift', () => {
   const cases: Array<[(family: any) => void, string]> = [
-    // Night's authored colorfulness target exceeds the edited band.
+    // Iris's authored colorfulness target exceeds the edited band.
     [
       (family) => {
-        family.energyLine.variants['tyrian-night'].syntaxSaturation = {
+        family.iris.syntaxSaturation = {
           minimum: 30,
           maximum: 36,
         };
       },
-      "Theme recipe 'tyrian-night' syntax colorfulness target",
+      "Theme recipe 'tyrian-iris' syntax colorfulness target",
     ],
     // Pastel's authored colorfulness target exceeds the edited band.
     [
       (family) => {
-        family.branches['tyrian-pastel'].syntaxSaturation.maximum = 32;
+        family.pastel.syntaxSaturation.maximum = 32;
       },
       "Theme recipe 'tyrian-pastel' syntax colorfulness target",
     ],
     [
       (family) => {
-        delete family.branches['tyrian-dawn'].syntaxSaturation;
+        delete family.dawn.syntaxSaturation;
       },
-      "Theme family branch 'tyrian-dawn' must define a syntax saturation band.",
+      "Theme 'tyrian-dawn' must define a syntax saturation band.",
     ],
     [
       (family) => {
-        family.branches['tyrian-indigo'].syntaxSaturation.maximumRichness = 0.99;
+        family.indigo.syntaxSaturation.maximumRichness = 0.99;
       },
-      "Theme family branch 'tyrian-indigo' syntax saturation maximumRichness must be within 0 (exclusive) and 0.97.",
+      "Theme 'tyrian-indigo' syntax saturation maximumRichness must be within 0 (exclusive) and 0.97.",
     ],
     [
       (family) => {
-        family.branches['tyrian-pastel'].syntaxSaturation = {
+        family.pastel.syntaxSaturation = {
           minimum: 0,
           maximum: 0,
         };
       },
-      "Theme family branch 'tyrian-pastel' syntax saturation band is invalid.",
+      "Theme 'tyrian-pastel' syntax saturation band is invalid.",
     ],
     [
       (family) => {
-        family.branches['tyrian-pastel'].syntaxSaturation.maximum = Number.NaN;
+        family.pastel.syntaxSaturation.maximum = Number.NaN;
       },
-      "Theme family branch 'tyrian-pastel' syntax saturation band is invalid.",
+      "Theme 'tyrian-pastel' syntax saturation band is invalid.",
     ],
   ];
 
@@ -654,10 +593,11 @@ test('family relationship validation rejects syntax saturation drift', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-family-saturation-'));
     try {
       fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-      const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
-      const family = readSourceData<any>(familyPath);
+      const familyPath = path.join(root, 'source/themeCatalog.cjs');
+      const entries = readSourceData<any[]>(familyPath);
+      const family = Object.fromEntries(entries.map((entry) => [entry.id, entry]));
       mutate(family);
-      writeSourceData(familyPath, family);
+      writeSourceData(familyPath, entries);
 
       expect(() => loadThemeRepository(root)).toThrow(message);
     } finally {
@@ -669,17 +609,20 @@ test('family relationship validation rejects syntax saturation drift', () => {
 test('family relationship validation rejects syntax hierarchy drift', () => {
   const cases: Array<[string, string, number, string]> = [
     // Leads one point above supports no longer lead.
-    ['tyrian-nocturne', 'lead', 55, "Theme 'tyrian-nocturne' syntax tier 'lead' over 'support'"],
+    ['tyrian-indigo', 'lead', 46.5, "Theme 'tyrian-indigo' syntax tier 'lead' over 'support'"],
     // On a light canvas higher contrast is darker, so these declarations outrank supports.
     ['tyrian-dawn', 'structure', 74, "Theme 'tyrian-dawn' syntax tier 'support' over 'structure'"],
     // Comments as strong as declaration keywords no longer recede.
-    ['tyrian-night', 'quiet', 46, "Theme 'tyrian-night' syntax tier 'structure' over 'quiet'"],
+    ['tyrian-indigo', 'quiet', 40.5, "Theme 'tyrian-indigo' syntax tier 'structure' over 'quiet'"],
   ];
   for (const [slug, tier, target, message] of cases) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-family-syntax-hierarchy-'));
     try {
       fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-      const themePath = path.join(root, `source/themes/${slug}.cjs`);
+      const themePath = path.join(
+        root,
+        `source/themes/${DEFAULT_DEFINITION.catalog.get(slug)!.recipe}.cjs`
+      );
       const theme = readSourceData<any>(themePath);
       theme.syntax.contrast[tier] = target;
       writeSourceData(themePath, theme);
@@ -695,13 +638,13 @@ test('family relationship validation keeps the editor the lit stage', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-family-editor-stage-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-    const themePath = path.join(root, 'source/themes/tyrian-nocturne.cjs');
+    const themePath = path.join(root, 'source/themes/ink.cjs');
     const theme = readSourceData<any>(themePath);
     theme.oklch['ui:surface.sidebar'][0] = 0.2;
     writeSourceData(themePath, theme);
 
     expect(() => loadThemeRepository(root)).toThrow(
-      "Theme 'tyrian-nocturne' frame surface 'ui:surface.sidebar' is lighter than the editor stage."
+      "Theme 'tyrian-indigo' frame surface 'ui:surface.sidebar' is lighter than the editor stage."
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -712,59 +655,16 @@ test('family relationship validation keeps diagnostics at full saturation', () =
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-family-diagnostics-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-    const themePath = path.join(root, 'source/themes/tyrian-nocturne.cjs');
+    const themePath = path.join(root, 'source/themes/ink.cjs');
     const theme = readSourceData<any>(themePath);
     theme.oklch['ui:status.error'][1] = 0.05;
     writeSourceData(themePath, theme);
 
     expect(() => loadThemeRepository(root)).toThrow(
-      "Theme 'tyrian-nocturne' diagnostic 'ui:status.error' richness"
+      "Theme 'tyrian-indigo' diagnostic 'ui:status.error' richness"
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('family classification rejects absent and overlapping recipe classifications', () => {
-  const cases: Array<[string, (family: any) => void, string]> = [
-    [
-      'absent branch',
-      (family) => {
-        delete family.branches['tyrian-dawn'];
-        family.hueProfiles = family.hueProfiles.filter((profile: string) => profile !== 'dawn');
-        for (const hues of Object.values(family.pigmentHues) as Array<Record<string, number>>) {
-          delete hues.dawn;
-        }
-      },
-      "Theme 'tyrian-dawn' has no family classification.",
-    ],
-    [
-      'overlapping branch',
-      (family) => {
-        family.branches['tyrian-night'] = {
-          hueProfile: 'core',
-          kind: 'soft-focus',
-          maximumSemanticHueDistance: 0,
-          syntaxSaturation: { minimum: 0, maximum: 120 },
-        };
-      },
-      'Theme family classifications must not overlap.',
-    ],
-  ];
-
-  for (const [, mutate, message] of cases) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-family-classification-'));
-    try {
-      fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-      const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
-      const family = readSourceData<any>(familyPath);
-      mutate(family);
-      writeSourceData(familyPath, family);
-
-      expect(() => loadThemeRepository(root)).toThrow(message);
-    } finally {
-      fs.rmSync(root, { recursive: true, force: true });
-    }
   }
 });
 
@@ -782,7 +682,6 @@ test('family hue mappings are invariant under profile and JSON key reordering', 
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
     const family = readSourceData<any>(familyPath);
-    family.hueProfiles.reverse();
     family.pigmentHues = Object.fromEntries(
       Object.entries(family.pigmentHues)
         .reverse()
@@ -992,14 +891,14 @@ test('VS Code generation consumes the projection from the injected repository ro
     projection.ui['surface.canvas'].push('injectedOwner.background');
     writeSourceData(path.join(root, 'scripts/projections/vscodeColors.cjs'), projection);
 
-    const nightAsset = collectVscodeThemeAssets(loadThemeRepository(root)).find(
-      (asset) => asset.path === 'apps/vscode/themes/tyrian-night.json'
+    const irisAsset = collectVscodeThemeAssets(loadThemeRepository(root)).find(
+      (asset) => asset.path === 'apps/vscode/themes/tyrian-iris.json'
     );
-    const generated = JSON.parse(nightAsset!.content) as {
+    const generated = JSON.parse(irisAsset!.content) as {
       colors: Record<string, string>;
     };
     const repository = loadThemeRepository(root);
-    const source = repository.sources.find(({ slug }) => slug === 'tyrian-night')!;
+    const source = repository.sources.find(({ slug }) => slug === 'tyrian-iris')!;
     const theme = readSourceTheme(source, repository);
     expect(generated.colors['injectedOwner.background']).toBe(
       themeColor(theme, 'ui:surface.canvas')
@@ -1008,101 +907,6 @@ test('VS Code generation consumes the projection from the injected repository ro
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
-
-function readIdentity(slug: string) {
-  return VALID_IDENTITIES[slug as keyof typeof VALID_IDENTITIES].name;
-}
-
-function readClassification(slug: string) {
-  return VALID_CLASSIFICATIONS[slug as keyof typeof VALID_CLASSIFICATIONS];
-}
-
-function definitionFor(identity: { name: string }, appearance: 'dark' | 'light') {
-  const family = DEFAULT_DEFINITION.familyContract;
-  const bindings = DEFAULT_DEFINITION.colorBindings.bindings;
-  const hueProfile = appearance === 'light' ? 'dawn' : 'core';
-  const bindingValues = Object.values(bindings).flatMap((roles) => Object.values(roles));
-  const solved = new Set([
-    ...family.syntaxHierarchy.flatMap(({ pigments }) => pigments),
-    family.plainSyntaxPigment,
-  ]);
-  const colored = new Set(family.syntaxSaturation.pigments);
-  const hasHue = (pigment: string) => family.pigmentHues[pigment][hueProfile] !== null;
-  // Authored pigments sit at L 0.5; the canvas and the frame around it sit at
-  // the appearance's end so every solved syntax target is reachable.
-  const { frame } = family.editorStage;
-  const lightness = (pigment: string) => {
-    if (pigment === CANVAS_ROLE) return appearance === 'light' ? 0.95 : 0.2;
-    if (frame.includes(pigment)) return appearance === 'light' ? 0.9 : 0.18;
-    return 0.5;
-  };
-  const pigments = [
-    ...new Set(
-      bindingValues.map((binding) => (typeof binding === 'string' ? binding : binding.pigment))
-    ),
-  ].toSorted();
-  const oklch = Object.fromEntries(
-    pigments
-      .filter((pigment) => !solved.has(pigment))
-      .map((pigment) => [pigment, [lightness(pigment), hasHue(pigment) ? 0.02 : 0]])
-  );
-  // Tier targets are spaced past every family step so the fixture keeps the ladder.
-  const contrast = Object.fromEntries([
-    ...family.syntaxHierarchy.map(({ tier }, index) => [tier, 65 - index * 10]),
-    ['plain', 75],
-  ]);
-  const chroma = Object.fromEntries(
-    [...solved]
-      .filter((pigment) => !colored.has(pigment))
-      .map((pigment) => [pigment, hasHue(pigment) ? 0.02 : 0])
-  );
-  return {
-    ...identity,
-    syntax: { saturation: 12, contrast, chroma },
-    oklch,
-  };
-}
-
-function copyThemeContracts(root: string) {
-  for (const fileName of [
-    'themeRoleContract.cjs',
-    'themeColorBindings.cjs',
-    'themeOpacityContract.cjs',
-    'themeFamilyContract.cjs',
-  ]) {
-    fs.copyFileSync(path.join('source', fileName), path.join(root, 'source', fileName));
-  }
-  const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
-  const family = readSourceData<any>(familyPath);
-  family.canonical = 'tyrian-test-dark';
-  // Fixture pigments share one low chroma; saturation relationships are proved on real recipes.
-  family.diagnostics.minimumRichness = 0.01;
-  for (const tier of family.syntaxHierarchy) delete tier.maximumColorfulnessShareOfLead;
-  const anySaturation = { minimum: 0, maximum: 120 };
-  family.energyLine = {
-    hueProfile: 'core',
-    canvasLightnessOrder: ['tyrian-test-dark'],
-    variants: {
-      'tyrian-test-dark': { syntaxSaturation: anySaturation },
-    },
-  };
-  family.branches = {
-    'tyrian-test-light': {
-      hueProfile: 'dawn',
-      kind: 'light-counterpart',
-      maximumSemanticHueDistance: 180,
-      syntaxSaturation: anySaturation,
-    },
-  };
-  family.hueProfiles = ['core', 'dawn'];
-  const keptProfiles = new Set(family.hueProfiles);
-  for (const hues of Object.values(family.pigmentHues) as Array<Record<string, number | null>>) {
-    for (const profile of Object.keys(hues)) {
-      if (!keptProfiles.has(profile)) delete hues[profile];
-    }
-  }
-  writeSourceData(familyPath, family);
-}
 
 test('a source module that is a symbolic link is rejected before it runs', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-source-module-link-'));

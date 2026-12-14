@@ -1,5 +1,5 @@
 import { loadThemeRepository } from '../../scripts/themeSources.mjs';
-import { readSourceData, writeSourceData } from '../support/sourceData.js';
+import { readSourceData, renameTheme, writeSourceData } from '../support/sourceData.js';
 import { SOURCE_THEMES, sourceTheme } from '../support/themes.js';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -39,25 +39,24 @@ test('Island CSS generation resolves catalog identity from the injected reposito
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     fs.mkdirSync(path.join(root, path.dirname(BASE_TEMPLATE)), { recursive: true });
     fs.copyFileSync(BASE_TEMPLATE, path.join(root, BASE_TEMPLATE));
-    const themePath = path.join(root, 'source/themes/tyrian-night.cjs');
+    const themePath = path.join(root, 'source/themes/ink.cjs');
     const theme = readSourceData(themePath) as {
-      name: string;
       oklch: Record<string, [number, number]>;
     };
-    theme.name = 'Injected Island Night';
+    renameTheme(root, 'indigo', 'Injected Island Indigo');
     theme.oklch['ui:accent.glow'] = [0.55, 0.08];
     writeSourceData(themePath, theme);
     const definition = loadThemeDefinitionContext(root);
     const injected = oklchToHex({
       C: 0.08,
       L: 0.55,
-      h: definition.familyContract.pigmentHues['ui:accent.glow']!.core!,
+      h: definition.familyContract.pigmentHues['ui:accent.glow']!.indigo!,
     });
 
     const css = buildAllIslandCss(loadThemeRepository(root)).find(({ outputPath }) =>
-      outputPath.endsWith('/tyrian-night.css')
+      outputPath.endsWith('/tyrian-indigo.css')
     )!.css;
-    expect(css).toContain('Injected Island Night - Custom UI Styles');
+    expect(css).toContain('Injected Island Indigo - Custom UI Styles');
     expect(css).toContain(`--islands-accent-glow-rgb: ${rgbChannels(injected)};`);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

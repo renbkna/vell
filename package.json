@@ -18,7 +18,7 @@
     "check:tracked-generated": "node scripts/generate.mjs --check --tracked",
     "color:audit": "node scripts/themeColorAudit.mjs",
     "check:union-css": "node scripts/union/lintUnionCss.mjs",
-    "union:smoke": "QT_QPA_PLATFORM=offscreen QT_QUICK_CONTROLS_STYLE=org.kde.union UNION_STYLE_NAME=TyrianNight qml6 tests/desktop/UnionSmoke.qml",
+    "union:smoke": "QT_QPA_PLATFORM=offscreen QT_QUICK_CONTROLS_STYLE=org.kde.union UNION_STYLE_NAME=TyrianIndigo qml6 tests/desktop/UnionSmoke.qml",
     "build": "bun run generate && bun run --cwd apps/vscode bundle",
     "watch": "bun run --cwd apps/vscode watch",
     "check": "tsc --noEmit && tsc --project tests/tsconfig.json",

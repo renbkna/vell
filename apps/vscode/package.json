@@ -12,14 +12,12 @@
     "assets/icon.png",
     "out/extension.js",
     "out/islandCli.js",
-    "island/tyrian-nocturne.css",
     "island/tyrian-indigo.css",
-    "island/tyrian-night.css",
+    "island/tyrian-iris.css",
     "island/tyrian-pastel.css",
     "island/tyrian-dawn.css",
-    "themes/tyrian-nocturne.json",
     "themes/tyrian-indigo.json",
-    "themes/tyrian-night.json",
+    "themes/tyrian-iris.json",
     "themes/tyrian-pastel.json",
     "themes/tyrian-dawn.json"
   ],
@@ -44,27 +42,22 @@
   "contributes": {
     "themes": [
       {
-        "label": "Tyrian Nocturne",
-        "uiTheme": "vs-dark",
-        "path": "./themes/tyrian-nocturne.json"
-      },
-      {
-        "label": "Tyrian Indigo",
+        "label": "Indigo",
         "uiTheme": "vs-dark",
         "path": "./themes/tyrian-indigo.json"
       },
       {
-        "label": "Tyrian Night",
+        "label": "Iris",
         "uiTheme": "vs-dark",
-        "path": "./themes/tyrian-night.json"
+        "path": "./themes/tyrian-iris.json"
       },
       {
-        "label": "Tyrian Pastel",
+        "label": "Pastel",
         "uiTheme": "vs-dark",
         "path": "./themes/tyrian-pastel.json"
       },
       {
-        "label": "Tyrian Dawn",
+        "label": "Dawn",
         "uiTheme": "vs",
         "path": "./themes/tyrian-dawn.json"
       }

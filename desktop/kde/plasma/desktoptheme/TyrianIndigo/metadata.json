@@ -6,11 +6,11 @@
       }
     ],
     "Category": "",
-    "Description": "Tyrian Indigo Plasma desktop theme with generated Tyrian colors, launcher surfaces, taskbar states, and edge glow.",
+    "Description": "Indigo Plasma desktop theme with generated Tyrian colors, launcher surfaces, taskbar states, and edge glow.",
     "EnabledByDefault": true,
     "Id": "TyrianIndigo",
     "License": "Apache-2.0",
-    "Name": "Tyrian Indigo",
+    "Name": "Indigo",
     "ServiceTypes": [
       "Plasma/Theme"
     ],

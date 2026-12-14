@@ -40,7 +40,6 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
  * A recipe authors every pigment except syntax and bracket colors, which the
  * syntax solver derives from `syntax` targets.
  * @typedef {{
- *   name: string;
  *   accentSearch?: { active: string; passive: string };
  *   activeOutlines?: { line: readonly [number, number, number] };
  *   oklch: Record<string, readonly [number, number]>;
@@ -57,7 +56,6 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
  *   maximumRichness?: number;
  * }} SaturationBand
  */
-/** @typedef {{ syntaxSaturation: SaturationBand }} EnergyVariantContract */
 /**
  * Every colored syntax pigment of a maintained theme sits in the band's relative
  * width below its effective maximum: the band maximum, lowered to its tier's
@@ -94,22 +92,18 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
  */
 /**
  * @typedef {{
- *   hueProfile: string;
- *   kind: 'light-counterpart' | 'soft-focus' | 'cool-shift';
+ *   id: string;
+ *   name: string;
+ *   recipe: string;
+ *   appearance: ThemeAppearance;
+ *   default?: boolean;
+ *   islandEffects: string;
  *   maximumSemanticHueDistance: number;
  *   syntaxSaturation: SaturationBand;
- * }} ThemeBranchContract
+ * }} ThemeCatalogEntry
  * @typedef {{
- *   branches: Record<string, ThemeBranchContract>;
- *   canonical: string;
- *   energyLine: {
- *     canvasLightnessOrder: string[];
- *     hueProfile: string;
- *     variants: Record<string, EnergyVariantContract>;
- *   };
- *   hueProfiles: string[];
  *   pigmentHues: Record<string, Record<string, number | null>>;
- *   semanticPigments: string[];
+ *   semanticHues: Record<string, number>;
  *   syntaxHierarchy: SyntaxHierarchyTier[];
  *   plainSyntaxPigment: string;
  *   syntaxSaturation: SyntaxSaturationContract;
@@ -121,20 +115,11 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
  * @typedef {{ opacities: Record<string, string>; overrides: Partial<Record<ThemeAppearance, Record<string, string>>> }} ThemeOpacityContractSource
  * @typedef {Record<ThemeAppearance, Readonly<Record<string, string>>>} ThemeOpacityPolicy
  */
-/**
- * `position` is where the theme sits in the family: on the energy line or on a branch of that kind.
- * @typedef {{
- *   appearance: ThemeAppearance;
- *   hueProfile: string;
- *   isDefault: boolean;
- *   position: 'energy-line' | ThemeBranchContract['kind'];
- *   syntaxSaturation: SaturationBand;
- * }} ThemeFamilyClassification
- */
 /** @typedef {Record<ThemeRoleNamespace, string[]>} ThemeRoleContract */
 /**
  * @typedef {{
  *   colorBindings: Readonly<ThemeColorBindings>;
+ *   catalog: ReadonlyMap<string, ThemeCatalogEntry>;
  *   familyContract: Readonly<ThemeFamilyContract>;
  *   opacityPolicy: Readonly<ThemeOpacityPolicy>;
  *   root: string;
@@ -182,12 +167,15 @@ export function loadThemeDefinitionContext(root = repoRoot) {
     /** @type {ThemeOpacityContractSource} */ (load('themeOpacityContract')),
     colorBindings
   );
+  const catalog = validateThemeCatalog(/** @type {ThemeCatalogEntry[]} */ (load('themeCatalog')));
   const familyContract = validateThemeFamilyContract(
     /** @type {ThemeFamilyContract} */ (load('themeFamilyContract')),
-    requiredPigmentsForBindings(colorBindings)
+    requiredPigmentsForBindings(colorBindings),
+    Array.from(catalog.values(), (entry) => entry.id)
   );
 
   return {
+    catalog,
     colorBindings,
     familyContract,
     opacityPolicy,
@@ -204,18 +192,15 @@ export function loadThemeDefinitionContext(root = repoRoot) {
  * @returns {ThemeRecipe}
  */
 export function validateThemeRecipe(recipe, sourceName, context) {
-  if (recipe.name.length === 0 || recipe.name.trim() !== recipe.name) {
-    throw new Error(`Theme recipe '${sourceName}' must have a trimmed, non-empty name.`);
-  }
   if (recipe.accentSearch !== undefined) {
     validateOpacityMap(recipe.accentSearch, 'Accent search', ['active', 'passive']);
   }
-  const classification = themeFamilyClassification(context, sourceName);
+  const classification = themeCatalogEntry(context, sourceName);
   const solved = solvedSyntaxPigments(context.familyContract);
   validateOklchMap(
     recipe.oklch,
     requiredPigmentsForBindings(context.colorBindings).filter((pigment) => !solved.has(pigment)),
-    classification.hueProfile,
+    classification.id,
     sourceName,
     context.familyContract
   );
@@ -237,7 +222,7 @@ function solvedSyntaxPigments(familyContract) {
 
 /**
  * @param {import('./syntaxSolver.mjs').SyntaxTargets} targets
- * @param {ThemeFamilyClassification} classification
+ * @param {ThemeCatalogEntry} classification
  * @param {string} sourceName
  * @param {Readonly<ThemeFamilyContract>} familyContract
  */
@@ -292,7 +277,7 @@ function validateSyntaxTargets(targets, classification, sourceName, familyContra
     if (!(chroma >= 0 && chroma <= SRGB_MAXIMUM_CHROMA)) {
       throw new Error(`${owner} chroma '${pigment}' must be within 0 and ${SRGB_MAXIMUM_CHROMA}.`);
     }
-    if (hasUnownedChroma(familyContract, pigment, classification.hueProfile, chroma)) {
+    if (hasUnownedChroma(familyContract, pigment, classification.id, chroma)) {
       throw new Error(`${owner} chroma '${pigment}' has chroma without an owned hue.`);
     }
   }
@@ -306,12 +291,12 @@ function validateSyntaxTargets(targets, classification, sourceName, familyContra
  * @returns {ThemeDefinition}
  */
 export function resolveThemeRecipe(recipe, sourceName, context) {
-  const classification = themeFamilyClassification(context, sourceName);
+  const classification = themeCatalogEntry(context, sourceName);
   const opacities = context.opacityPolicy[classification.appearance];
 
   const family = context.familyContract;
   /** @param {string} pigment */
-  const hue = (pigment) => family.pigmentHues[pigment]?.[classification.hueProfile] ?? null;
+  const hue = (pigment) => family.pigmentHues[pigment]?.[classification.id] ?? null;
   /** @type {Record<string, string>} */
   const resolvedPigments = Object.fromEntries(
     Object.entries(recipe.oklch).map(([pigment, [lightness, chroma]]) => [
@@ -344,7 +329,7 @@ export function resolveThemeRecipe(recipe, sourceName, context) {
 
   const theme = /** @type {ThemeDefinition} */ ({
     appearance: classification.appearance,
-    name: recipe.name,
+    name: classification.name,
     ...Object.fromEntries(
       THEME_ROLE_NAMESPACES.map((namespace) => [namespace, resolveNamespace(namespace)])
     ),
@@ -365,32 +350,54 @@ export function resolveThemeRecipe(recipe, sourceName, context) {
 }
 
 /**
- * Returns the sole family-owned classification for a catalog theme slug.
- * @param {ThemeDefinitionContext} context
- * @param {string} slug
- * @returns {ThemeFamilyClassification}
+ * The catalog owns names and file identities. Check both file components before
+ * a recipe is loaded or a product path is built.
+ * @param {readonly ThemeCatalogEntry[]} entries
  */
-export function themeFamilyClassification(context, slug) {
-  const family = context.familyContract;
-  if (Object.hasOwn(family.energyLine.variants, slug)) {
-    return {
-      appearance: 'dark',
-      hueProfile: family.energyLine.hueProfile,
-      isDefault: slug === family.canonical,
-      position: 'energy-line',
-      syntaxSaturation: family.energyLine.variants[slug].syntaxSaturation,
-    };
+function validateThemeCatalog(entries) {
+  /** @type {Map<string, ThemeCatalogEntry>} */
+  const catalog = new Map();
+  const names = new Set();
+  for (const entry of entries) {
+    const { id, name, recipe, maximumSemanticHueDistance } = entry;
+    for (const value of [id, recipe]) {
+      if (typeof value !== 'string' || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(value))
+        throw new Error(`Invalid theme identifier '${value}'.`);
+    }
+    const slug = `tyrian-${id}`;
+    if (catalog.has(slug)) throw new Error(`Theme catalog slug '${slug}' is duplicated.`);
+    if (!name || name.trim() !== name)
+      throw new Error(`Theme '${slug}' must have a trimmed, non-empty name.`);
+    // Noctalia uses the theme label as the palette filename.
+    if (name.includes('/') || name.includes('\\'))
+      throw new Error(`Theme '${slug}' name contains a path separator.`);
+    if (names.has(name)) throw new Error(`Theme source name '${name}' is duplicated.`);
+    if (
+      !Number.isFinite(maximumSemanticHueDistance) ||
+      maximumSemanticHueDistance < 0 ||
+      maximumSemanticHueDistance > 180
+    ) {
+      throw new Error(`Theme '${slug}' has an invalid hue-distance limit.`);
+    }
+    requireSaturationBand(entry.syntaxSaturation, `Theme '${slug}'`);
+    catalog.set(slug, entry);
+    names.add(name);
   }
+  for (const appearance of ['dark', 'light']) {
+    const count = entries.filter(
+      (entry) => entry.appearance === appearance && entry.default
+    ).length;
+    if (count !== 1)
+      throw new Error(`Expected exactly one ${appearance} default theme, found ${count}.`);
+  }
+  return catalog;
+}
 
-  const branch = family.branches[slug];
-  if (!branch) throw new Error(`Theme '${slug}' has no family classification.`);
-  return {
-    appearance: branch.kind === 'light-counterpart' ? 'light' : 'dark',
-    hueProfile: branch.hueProfile,
-    isDefault: slug === family.canonical,
-    position: branch.kind,
-    syntaxSaturation: branch.syntaxSaturation,
-  };
+/** @param {ThemeDefinitionContext} context @param {string} slug */
+export function themeCatalogEntry(context, slug) {
+  const entry = context.catalog.get(slug);
+  if (!entry) throw new Error(`Theme '${slug}' is absent from the catalog.`);
+  return entry;
 }
 
 /**
@@ -495,24 +502,19 @@ function requiredPigmentsForBindings(bindings) {
 /**
  * @param {ThemeFamilyContract} contract
  * @param {readonly string[]} requiredPigments
+ * @param {readonly string[]} hueProfiles
  * @returns {ThemeFamilyContract}
  */
-function validateThemeFamilyContract(contract, requiredPigments) {
-  const {
-    branches,
-    canonical,
-    energyLine,
-    hueProfiles,
-    pigmentHues,
-    semanticPigments,
-    syntaxHierarchy,
-    syntaxSaturation,
-    diagnostics,
-    editorStage,
-  } = contract;
+function validateThemeFamilyContract(contract, requiredPigments, hueProfiles) {
+  const { pigmentHues, semanticHues, syntaxHierarchy, syntaxSaturation, diagnostics, editorStage } =
+    contract;
+  const semanticPigments = Object.keys(semanticHues);
   requireUnique(semanticPigments, 'Theme family semantic pigments');
   const requiredPigmentSet = new Set(requiredPigments);
   for (const pigment of semanticPigments) {
+    const hue = semanticHues[pigment];
+    if (!Number.isFinite(hue) || hue < 0 || hue >= 360)
+      throw new Error(`Invalid semantic hue for '${pigment}'.`);
     if (!requiredPigmentSet.has(pigment)) {
       throw new Error(`Theme family semantic pigment '${pigment}' is not owned by current themes.`);
     }
@@ -630,12 +632,6 @@ function validateThemeFamilyContract(contract, requiredPigments) {
     throw new Error('Theme family editor stage must not frame itself.');
   }
 
-  requireUnique(hueProfiles, 'Theme family hue profiles');
-  for (const profile of hueProfiles) {
-    if (!/^[a-z][a-z0-9-]*$/u.test(profile)) {
-      throw new Error(`Theme family hue profile '${profile}' has an invalid name.`);
-    }
-  }
   requireSameMembers(
     Object.keys(pigmentHues),
     requiredPigments,
@@ -662,58 +658,6 @@ function validateThemeFamilyContract(contract, requiredPigments) {
         throw new Error(`Theme family chromatic pigment '${pigment}' must define every hue.`);
       }
     }
-  }
-
-  requireHueProfile(energyLine.hueProfile, hueProfiles, 'Theme family energy line');
-  const variantNames = Object.keys(energyLine.variants);
-  if (!variantNames.includes(canonical)) {
-    throw new Error('Theme family energy line must include its canonical theme.');
-  }
-  requireUnique(energyLine.canvasLightnessOrder, 'Theme family canvas lightness order');
-  requireSameMembers(
-    energyLine.canvasLightnessOrder,
-    variantNames,
-    'Theme family canvas lightness order',
-    'energy variants'
-  );
-  for (const [slug, variant] of Object.entries(energyLine.variants)) {
-    requireSaturationBand(variant.syntaxSaturation, `Theme family energy variant '${slug}'`);
-  }
-  // The energy line steps down from the deepest canvas: each lighter variant's
-  // colorfulness band sits wholly below the previous one.
-  for (const [index, slug] of energyLine.canvasLightnessOrder.slice(1).entries()) {
-    const deeper = energyLine.variants[energyLine.canvasLightnessOrder[index]].syntaxSaturation;
-    const lighter = energyLine.variants[slug].syntaxSaturation;
-    if (!(lighter.maximum < deeper.minimum)) {
-      throw new Error(
-        `Theme family energy variant '${slug}' must have a lower saturation band than the variant before it in canvas lightness order.`
-      );
-    }
-  }
-
-  for (const [slug, branch] of Object.entries(branches)) {
-    requireHueProfile(branch.hueProfile, hueProfiles, `Theme family branch '${slug}'`);
-    if (
-      !Number.isFinite(branch.maximumSemanticHueDistance) ||
-      branch.maximumSemanticHueDistance < 0 ||
-      branch.maximumSemanticHueDistance > 180
-    ) {
-      throw new Error(`Theme family branch '${slug}' has an invalid hue-distance limit.`);
-    }
-    requireSaturationBand(branch.syntaxSaturation, `Theme family branch '${slug}'`);
-  }
-
-  const classified = [...variantNames, ...Object.keys(branches)];
-  if (new Set(classified).size !== classified.length) {
-    throw new Error('Theme family classifications must not overlap.');
-  }
-  const usedHueProfiles = new Set([
-    energyLine.hueProfile,
-    ...Object.values(branches).map(({ hueProfile }) => hueProfile),
-  ]);
-  const unusedHueProfiles = hueProfiles.filter((profile) => !usedHueProfiles.has(profile));
-  if (unusedHueProfiles.length > 0) {
-    throw new Error(`Theme family hue profiles are unused: ${unusedHueProfiles.join(', ')}.`);
   }
 
   return contract;
@@ -770,17 +714,6 @@ function resolveOklchColor(lightness, chroma, hue, pigment, sourceName) {
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     throw new Error(`Theme recipe '${sourceName}' has invalid oklch value '${pigment}': ${detail}`);
-  }
-}
-
-/**
- * @param {string} profile
- * @param {readonly string[]} hueProfiles
- * @param {string} owner
- */
-function requireHueProfile(profile, hueProfiles, owner) {
-  if (!hueProfiles.includes(profile)) {
-    throw new Error(`${owner} references unknown hue profile '${profile}'.`);
   }
 }
 

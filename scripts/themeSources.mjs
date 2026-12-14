@@ -14,7 +14,6 @@ import {
   loadThemeDefinitionContext,
   resolveThemeRecipe,
   themeColor,
-  themeFamilyClassification,
   validateThemeRecipe,
 } from './themeDefinition.mjs';
 import { auditThemePigmentPolicy, readThemePigmentPolicy } from './themePigmentPolicy.mjs';
@@ -26,8 +25,6 @@ const repoRoot = path.resolve(import.meta.dirname, '..');
 
 /**
  * @typedef {import('./themeDefinition.mjs').ThemeAppearance} ThemeAppearance
- * @typedef {{ slug: string; terminalDefault?: boolean; islandEffects: string }} ThemeCatalogEntry
- * @typedef {{ appearance: ThemeAppearance; isDefault: boolean }} ThemeClassification
  * @typedef {import('./themeDefinition.mjs').ThemeDefinition} ThemeDefinition
  * @typedef {import('./themeDefinition.mjs').ThemeRecipe} ThemeRecipe
  * @typedef {{
@@ -141,27 +138,37 @@ function loadThemeSnapshot(root) {
   const themes = new Map();
   /** @type {Map<string, ThemeRecipe>} */
   const recipes = new Map();
-  const sources = normalizeThemeCatalog(
-    /** @type {ThemeCatalogEntry[]} */ (
-      loadSourceModule(path.join(resolvedRoot, 'source/themeCatalog.cjs'))
-    ),
-    (slug) => {
-      const sourcePath = path.join(themesDirectory, `${slug}.cjs`);
-      const recipe = validateThemeRecipe(
-        /** @type {ThemeRecipe} */ (loadSourceModule(sourcePath)),
-        slug,
-        definition
-      );
-      recipes.set(slug, recipe);
-      themes.set(slug, resolveThemeRecipe(recipe, slug, definition));
-      return recipe.name;
-    },
-    (slug) => themeFamilyClassification(definition, slug)
-  );
-  const expectedFiles = new Set(sources.map(({ slug }) => `${slug}.cjs`));
+  /** @type {ThemeSource[]} */
+  const sources = [];
+  /** @type {Map<string, ThemeRecipe>} */
+  const loaded = new Map();
+  for (const [slug, entry] of definition.catalog) {
+    const file = `${entry.recipe}.cjs`;
+    let recipe = loaded.get(file);
+    if (!recipe) {
+      recipe = /** @type {ThemeRecipe} */ (loadSourceModule(path.join(themesDirectory, file)));
+      loaded.set(file, recipe);
+    }
+    validateThemeRecipe(recipe, slug, definition);
+    recipes.set(slug, recipe);
+    const theme = resolveThemeRecipe(recipe, slug, definition);
+    validateResolvedTheme(slug, theme, recipe, entry, definition.familyContract);
+    themes.set(slug, theme);
+    sources.push({
+      slug,
+      label: entry.name,
+      appearance: entry.appearance,
+      isDefault: entry.appearance === 'dark' && entry.default === true,
+      isTerminalDefault: entry.default === true,
+      islandCssFile: `${slug}.css`,
+      islandEffects: entry.islandEffects,
+      paletteName: slug.replaceAll('-', '_'),
+      vscodeUiTheme: entry.appearance === 'light' ? 'vs' : 'vs-dark',
+    });
+  }
   const orphanFiles = fs
     .readdirSync(themesDirectory, { withFileTypes: true })
-    .filter((entry) => entry.name.endsWith('.cjs') && !expectedFiles.has(entry.name))
+    .filter((entry) => entry.name.endsWith('.cjs') && !loaded.has(entry.name))
     .map(({ name }) => name)
     .toSorted();
 
@@ -169,60 +176,7 @@ function loadThemeSnapshot(root) {
     throw new Error(`Source theme files are absent from the catalog: ${orphanFiles.join(', ')}.`);
   }
 
-  validateThemeFamilyRelationships(sources, themes, recipes, definition);
   return { definition, recipes, root: resolvedRoot, sources, themes };
-}
-
-/**
- * Validates the editable catalog. Names come from validated recipes and
- * classifications from the family contract.
- * @param {ReadonlyArray<ThemeCatalogEntry>} catalog
- * @param {(slug: string) => string} readThemeName
- * @param {(slug: string) => ThemeClassification} readThemeClassification
- * @returns {ThemeSource[]}
- */
-export function normalizeThemeCatalog(catalog, readThemeName, readThemeClassification) {
-  if (catalog.length === 0) {
-    throw new Error('Theme catalog must not be empty.');
-  }
-
-  const labels = new Set();
-  const slugs = new Set();
-  const themes = catalog.map((entry, index) => {
-    const { slug } = entry;
-    if (!/^tyrian-[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(slug)) {
-      throw new Error(`Theme catalog entry ${index} has an invalid slug '${slug}'.`);
-    }
-    if (slugs.has(slug)) {
-      throw new Error(`Theme catalog slug '${slug}' is duplicated.`);
-    }
-
-    const label = readThemeName(slug);
-    if (labels.has(label)) {
-      throw new Error(`Theme source name '${label}' is duplicated.`);
-    }
-    const { appearance, isDefault } = readThemeClassification(slug);
-
-    labels.add(label);
-    slugs.add(slug);
-
-    return {
-      appearance,
-      isDefault,
-      isTerminalDefault: entry.terminalDefault === true,
-      islandCssFile: `${slug}.css`,
-      islandEffects: entry.islandEffects,
-      label,
-      paletteName: slug.replaceAll('-', '_'),
-      slug,
-      vscodeUiTheme: /** @type {'vs' | 'vs-dark'} */ (appearance === 'light' ? 'vs' : 'vs-dark'),
-    };
-  });
-
-  getDefaultThemeSource(themes);
-  getTerminalDefaultThemeSource('dark', themes);
-  getTerminalDefaultThemeSource('light', themes);
-  return themes;
 }
 
 /**
@@ -263,97 +217,66 @@ function requireSingleThemeRole(themes, role) {
 }
 
 /**
- * Repository-bound validation for relationships no individual recipe can own.
- * @param {ThemeSource[]} sources
- * @param {ReadonlyMap<string, ThemeDefinition>} themes
- * @param {ReadonlyMap<string, ThemeRecipe>} recipes
- * @param {import('./themeDefinition.mjs').ThemeDefinitionContext} definition
+ * Check each rendered theme independently, even when two share a recipe.
+ * @param {string} slug
+ * @param {ThemeDefinition} theme
+ * @param {ThemeRecipe} recipe
+ * @param {import('./themeDefinition.mjs').ThemeCatalogEntry} entry
+ * @param {import('./themeDefinition.mjs').ThemeFamilyContract} family
  */
-function validateThemeFamilyRelationships(sources, themes, recipes, definition) {
-  const family = definition.familyContract;
-  const classifiedSlugs = [
-    ...Object.keys(family.energyLine.variants),
-    ...Object.keys(family.branches),
-  ].toSorted();
-  const catalogSlugs = sources.map(({ slug }) => slug).toSorted();
-  if (JSON.stringify(classifiedSlugs) !== JSON.stringify(catalogSlugs)) {
-    throw new Error('Theme family classifications must exactly match the theme catalog.');
-  }
-
+function validateResolvedTheme(slug, theme, recipe, entry, family) {
   const hierarchy = family.syntaxHierarchy;
-  for (const { slug } of sources) {
-    const theme = /** @type {ThemeDefinition} */ (themes.get(slug));
-    const canvas = themeColor(theme, CANVAS_ROLE);
-    /** @param {readonly string[]} pigments */
-    const contrasts = (pigments) =>
-      pigments.map((pigment) => hkApcaContrast(themeColor(theme, pigment), canvas));
-    const band = themeFamilyClassification(definition, slug).syntaxSaturation;
-    const recipe = /** @type {ThemeRecipe} */ (recipes.get(slug));
-    const colorfulnessCeilings = syntaxColorfulnessCeilings(hierarchy, recipe.syntax.saturation);
-    for (const [index, upper] of hierarchy.slice(0, -1).entries()) {
-      const lower = hierarchy[index + 1];
-      requireMetricRange(
-        Math.min(...contrasts(upper.pigments)) - Math.max(...contrasts(lower.pigments)),
-        {
-          minimum: /** @type {number} */ (upper.minimumStepOverNext),
-          maximum: Number.POSITIVE_INFINITY,
-        },
-        `Theme '${slug}' syntax tier '${upper.tier}' over '${lower.tier}' Lc step`
-      );
-    }
-    for (const pigment of family.diagnostics.pigments) {
-      requireMetricRange(
-        gamutRelativeRichness(themeColor(theme, pigment)),
-        { minimum: family.diagnostics.minimumRichness, maximum: 1 },
-        `Theme '${slug}' diagnostic '${pigment}' richness`
-      );
-    }
-    const stage = hexToOklch(themeColor(theme, CANVAS_ROLE)).L;
-    for (const surface of family.editorStage.frame) {
-      if (hexToOklch(themeColor(theme, surface)).L > stage) {
-        throw new Error(
-          `Theme '${slug}' frame surface '${surface}' is lighter than the editor stage.`
-        );
-      }
-    }
-    for (const pigment of family.syntaxSaturation.pigments) {
-      const { value, minimum, maximum } = evaluateSyntaxSaturationBand(
-        themeColor(theme, pigment),
-        canvas,
-        band,
-        colorfulnessCeilings.get(pigment)
-      );
-      requireMetricRange(
-        value,
-        { minimum, maximum },
-        `Theme '${slug}' syntax pigment '${pigment}' colorfulness`
+  const canvas = themeColor(theme, CANVAS_ROLE);
+  /** @param {readonly string[]} pigments */
+  const contrasts = (pigments) =>
+    pigments.map((pigment) => hkApcaContrast(themeColor(theme, pigment), canvas));
+  const band = entry.syntaxSaturation;
+  const colorfulnessCeilings = syntaxColorfulnessCeilings(hierarchy, recipe.syntax.saturation);
+  for (const [index, upper] of hierarchy.slice(0, -1).entries()) {
+    const lower = hierarchy[index + 1];
+    requireMetricRange(
+      Math.min(...contrasts(upper.pigments)) - Math.max(...contrasts(lower.pigments)),
+      {
+        minimum: /** @type {number} */ (upper.minimumStepOverNext),
+        maximum: Number.POSITIVE_INFINITY,
+      },
+      `Theme '${slug}' syntax tier '${upper.tier}' over '${lower.tier}' Lc step`
+    );
+  }
+  for (const pigment of family.diagnostics.pigments) {
+    requireMetricRange(
+      gamutRelativeRichness(themeColor(theme, pigment)),
+      { minimum: family.diagnostics.minimumRichness, maximum: 1 },
+      `Theme '${slug}' diagnostic '${pigment}' richness`
+    );
+  }
+  const stage = hexToOklch(themeColor(theme, CANVAS_ROLE)).L;
+  for (const surface of family.editorStage.frame) {
+    if (hexToOklch(themeColor(theme, surface)).L > stage) {
+      throw new Error(
+        `Theme '${slug}' frame surface '${surface}' is lighter than the editor stage.`
       );
     }
   }
-
-  let previousCanvasLightness = Number.NEGATIVE_INFINITY;
-  for (const slug of family.energyLine.canvasLightnessOrder) {
-    const theme = /** @type {ThemeDefinition} */ (themes.get(slug));
-    const canvasLightness = hexToOklch(themeColor(theme, CANVAS_ROLE)).L;
-    if (canvasLightness <= previousCanvasLightness) {
-      throw new Error('Theme family canvas lightness order is violated.');
-    }
-    previousCanvasLightness = canvasLightness;
+  for (const pigment of family.syntaxSaturation.pigments) {
+    const { value, minimum, maximum } = evaluateSyntaxSaturationBand(
+      themeColor(theme, pigment),
+      canvas,
+      band,
+      colorfulnessCeilings.get(pigment)
+    );
+    requireMetricRange(
+      value,
+      { minimum, maximum },
+      `Theme '${slug}' syntax pigment '${pigment}' colorfulness`
+    );
   }
-
-  const canonicalProfile = family.energyLine.hueProfile;
-  for (const [slug, branch] of Object.entries(family.branches)) {
-    for (const pigment of family.semanticPigments) {
-      const hues = family.pigmentHues[pigment];
-      const distance = hueDistance(
-        /** @type {number} */ (hues[canonicalProfile]),
-        /** @type {number} */ (hues[branch.hueProfile])
+  for (const [pigment, reference] of Object.entries(family.semanticHues)) {
+    const hue = /** @type {number} */ (family.pigmentHues[pigment][entry.id]);
+    if (hueDistance(reference, hue) > entry.maximumSemanticHueDistance) {
+      throw new Error(
+        `Theme '${slug}' moves semantic pigment '${pigment}' outside its family hue limit.`
       );
-      if (distance > branch.maximumSemanticHueDistance) {
-        throw new Error(
-          `Theme branch '${slug}' moves semantic pigment '${pigment}' outside its family hue limit.`
-        );
-      }
     }
   }
 }

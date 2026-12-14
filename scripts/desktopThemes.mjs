@@ -93,7 +93,7 @@ const DESKTOP_GENERATED_OWNERSHIP = [
 
 /**
  * The id KDE names a theme's colour scheme, Plasma theme and Union style by, as users type it
- * into `plasma-apply-colorscheme`: `tyrian-night` becomes `TyrianNight`.
+ * into `plasma-apply-colorscheme`: `tyrian-iris` becomes `TyrianIris`.
  *
  * @param {string} slug
  * @returns {string}

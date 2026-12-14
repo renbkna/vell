@@ -1,4 +1,4 @@
-import { readSourceData, writeSourceData } from '../support/sourceData.js';
+import { readSourceData, renameTheme, writeSourceData } from '../support/sourceData.js';
 import { SOURCE_THEMES, THEME_REPOSITORY, sourceTheme } from '../support/themes.js';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -292,17 +292,16 @@ test('Zed theme asset matches the generated projection of the neutral themes', (
   expect(zedTheme.name).toBe('Tyrian Night');
   expect(zedTheme.author).toBe('renbkna');
   expect(zedTheme.themes.map((theme) => [theme.name, theme.appearance])).toEqual([
-    ['Tyrian Nocturne', 'dark'],
-    ['Tyrian Indigo', 'dark'],
-    ['Tyrian Night', 'dark'],
-    ['Tyrian Pastel', 'dark'],
-    ['Tyrian Dawn', 'light'],
+    ['Indigo', 'dark'],
+    ['Iris', 'dark'],
+    ['Pastel', 'dark'],
+    ['Dawn', 'light'],
   ]);
 });
 
 test('Indigo highlights selected project rows without changing hover, press or text selection', () => {
   const { themes } = readJson<ZedThemeFamily>('apps/zed/themes/tyrian-night.json');
-  const indigo = themes.find(({ name }) => name === 'Tyrian Indigo')!.style;
+  const indigo = themes.find(({ name }) => name === 'Indigo')!.style;
   expect(indigo['element.selected']).toBe('#1A1F50');
   expect(indigo['element.hover']).toBe('#1D1E24');
   expect(indigo['element.active']).toBe('#1B1E27');
@@ -320,9 +319,9 @@ test('every generated Zed color uses a supported hex representation', () => {
     for (const color of colors) expect(() => parseHexColor(color)).not.toThrow();
   }
 
-  const dawn = generated.themes.find((theme) => theme.name === 'Tyrian Dawn');
+  const dawn = generated.themes.find((theme) => theme.name === 'Dawn');
   expect(dawn?.style['border.transparent']).toBe(
-    withHexAlpha(themeNamed('Tyrian Dawn').ui['border.tab'], '00')
+    withHexAlpha(themeNamed('Dawn').ui['border.tab'], '00')
   );
 });
 
@@ -331,15 +330,14 @@ test('Zed generation resolves theme membership and identity from the injected ro
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-    const themePath = path.join(root, 'source/themes/tyrian-night.cjs');
+    const themePath = path.join(root, 'source/themes/ink.cjs');
     const theme = readSourceData<{
-      name: string;
       oklch: Record<string, [number, number]>;
       syntax: { contrast: Record<string, number>; chroma: Record<string, number> };
     }>(themePath);
-    theme.name = 'Injected Zed Night';
+    renameTheme(root, 'indigo', 'Injected Zed Indigo');
     const injected = {
-      'ui:surface.canvas': [0.19, 0.02],
+      'ui:surface.canvas': [0.115, 0.014],
       'ui:status.error': [0.76, 0.137],
       'terminal:ansi.red': [0.63, 0.11],
     } satisfies Record<string, [number, number]>;
@@ -355,19 +353,19 @@ test('Zed generation resolves theme membership and identity from the injected ro
       return oklchToHex({
         C,
         L,
-        h: definition.familyContract.pigmentHues[pigment]!.core!,
+        h: definition.familyContract.pigmentHues[pigment]!.indigo!,
       });
     };
     const repository = loadThemeRepository(root);
     const resolved = readSourceTheme(
-      repository.sources.find(({ slug }) => slug === 'tyrian-night')!,
+      repository.sources.find(({ slug }) => slug === 'tyrian-indigo')!,
       repository
     );
-    const baseline = sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-night')!);
+    const baseline = sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-indigo')!);
 
     const generated = buildZedThemeFamily(repository) as ZedThemeFamily;
-    const injectedTheme = generated.themes.find(({ name }) => name === theme.name)!;
-    expect(injectedTheme.name).toBe('Injected Zed Night');
+    const injectedTheme = generated.themes.find(({ name }) => name === 'Injected Zed Indigo')!;
+    expect(injectedTheme.name).toBe('Injected Zed Indigo');
     expect(injectedTheme.style['editor.background']).toBe(color('ui:surface.canvas'));
     expect(injectedTheme.style.syntax.function?.color).toBe(resolved.syntax.function);
     expect(resolved.syntax.function).not.toBe(baseline.syntax.function);

@@ -167,13 +167,13 @@ test('terminal config generators require an admitted repository snapshot', () =>
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-    const themePath = path.join(root, 'source/themes/tyrian-nocturne.cjs');
+    const themePath = path.join(root, 'source/themes/ink.cjs');
     const recipe = readSourceData(themePath) as { syntax: { contrast: Record<string, number> } };
     recipe.syntax.contrast.plain = 50;
     writeSourceData(themePath, recipe);
 
     expect(() => buildTerminalThemeAssets(loadThemeRepository(root))).toThrow(
-      "Theme 'tyrian-nocturne' violates theme safety policy"
+      "Theme 'tyrian-indigo' violates theme safety policy"
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -333,7 +333,7 @@ test('fish selected description preserves a usable color between alpha byte step
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-fish-selected-text-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-    const themePath = path.join(root, 'source/themes/tyrian-pastel.cjs');
+    const themePath = path.join(root, 'source/themes/pastel.cjs');
     const recipe = readSourceData(themePath) as { oklch: Record<string, [number, number]> };
     recipe.oklch['ui:selection.active']![0] = 0.4887;
     writeSourceData(themePath, recipe);
@@ -371,7 +371,7 @@ test('fish themes derive shell syntax colors as session-scoped variables', () =>
 });
 
 test('Starship prompts select their own variant palette backed by neutral roles', () => {
-  const starshipConfig = requiredAsset('terminal/starship/tyrian-night.toml');
+  const starshipConfig = requiredAsset('terminal/starship/tyrian-indigo.toml');
 
   expect(starshipConfig).toContain('add_newline = true');
   expect(starshipConfig).toContain('format = """\n[▎](fg:accent)\\\n$username\\');

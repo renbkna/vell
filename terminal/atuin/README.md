@@ -6,10 +6,10 @@ Link the chosen variant into Atuin's theme directory and name it in `~/.config/a
 
 ```sh
 mkdir -p ~/.config/atuin/themes
-ln -sfn /path/to/tyrian-night/terminal/atuin/themes/tyrian-nocturne.toml ~/.config/atuin/themes/tyrian-nocturne.toml
+ln -sfn /path/to/tyrian-night/terminal/atuin/themes/tyrian-indigo.toml ~/.config/atuin/themes/tyrian-indigo.toml
 ```
 
 ```toml
 [theme]
-name = "tyrian-nocturne"
+name = "tyrian-indigo"
 ```

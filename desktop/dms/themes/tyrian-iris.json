@@ -1,0 +1,25 @@
+{
+  "dark": {
+    "name": "Iris",
+    "primary": "#8159cf",
+    "primaryText": "#ffffff",
+    "primaryContainer": "#1f1c26",
+    "secondary": "#56a3e8",
+    "surface": "#040408",
+    "surfaceText": "#e3e3e9",
+    "surfaceVariant": "#26272f",
+    "surfaceVariantText": "#b3b3bb",
+    "surfaceTint": "#8159cf",
+    "background": "#040408",
+    "backgroundText": "#e3e3e9",
+    "outline": "#75757e",
+    "surfaceContainer": "#141519",
+    "surfaceContainerHigh": "#1d1e24",
+    "surfaceContainerHighest": "#26272f",
+    "error": "#fb8b93",
+    "warning": "#eda329",
+    "info": "#56a3e8",
+    "success": "#3c9d6c",
+    "matugen_type": "scheme-fidelity"
+  }
+}

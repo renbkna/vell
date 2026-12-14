@@ -4,7 +4,7 @@
 into `~/.config/ghostty/themes/`, then in `~/.config/ghostty/config.ghostty`:
 
 ```ini
-theme = dark:tyrian-nocturne,light:tyrian-dawn
+theme = dark:tyrian-indigo,light:tyrian-dawn
 window-theme = ghostty
 ```
 

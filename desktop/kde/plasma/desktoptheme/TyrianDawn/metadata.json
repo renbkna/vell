@@ -6,11 +6,11 @@
       }
     ],
     "Category": "",
-    "Description": "Tyrian Dawn Plasma desktop theme with generated Tyrian colors, launcher surfaces, taskbar states, and edge glow.",
+    "Description": "Dawn Plasma desktop theme with generated Tyrian colors, launcher surfaces, taskbar states, and edge glow.",
     "EnabledByDefault": true,
     "Id": "TyrianDawn",
     "License": "Apache-2.0",
-    "Name": "Tyrian Dawn",
+    "Name": "Dawn",
     "ServiceTypes": [
       "Plasma/Theme"
     ],

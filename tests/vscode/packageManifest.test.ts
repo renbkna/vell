@@ -1,4 +1,4 @@
-import { readSourceData, writeSourceData } from '../support/sourceData.js';
+import { renameTheme } from '../support/sourceData.js';
 import { SOURCE_THEMES } from '../support/themes.js';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -76,10 +76,7 @@ test('VS Code contribution generation resolves the injected catalog root', () =>
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     fs.mkdirSync(path.join(root, VSCODE_PACKAGE_ROOT), { recursive: true });
     fs.writeFileSync(path.join(root, VSCODE_PACKAGE_PATH), '{"contributes":{}}\n');
-    const themePath = path.join(root, 'source/themes/tyrian-night.cjs');
-    const theme = readSourceData<Record<string, unknown>>(themePath);
-    theme.name = 'Injected Tyrian Night';
-    writeSourceData(themePath, theme);
+    renameTheme(root, 'indigo', 'Injected Indigo');
 
     const packageBeforeCheck = fs.readFileSync(path.join(root, VSCODE_PACKAGE_PATH), 'utf8');
     const repository = loadThemeRepository(root);
@@ -93,15 +90,15 @@ test('VS Code contribution generation resolves the injected catalog root', () =>
 
     syncGeneratedContracts(repository);
     expect(fs.readFileSync(path.join(root, THEME_CATALOG_PATH), 'utf8')).toContain(
-      "label: 'Injected Tyrian Night'"
+      "label: 'Injected Indigo'"
     );
     expect(
       readJson<{ contributes: { themes: Array<{ label: string }> } }>(
         path.join(root, VSCODE_PACKAGE_PATH)
       ).contributes.themes
-    ).toContainEqual(expect.objectContaining({ label: 'Injected Tyrian Night' }));
+    ).toContainEqual(expect.objectContaining({ label: 'Injected Indigo' }));
     expect(readJson<{ files: string[] }>(path.join(root, VSCODE_PACKAGE_PATH)).files).toContain(
-      vscodeThemeFile('tyrian-night')
+      vscodeThemeFile('tyrian-indigo')
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

@@ -97,7 +97,7 @@ describe('theme safety authority', () => {
   });
 
   test('supporting UI text below its WCAG floor fails', () => {
-    const source = SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-nocturne')!;
+    const source = SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-indigo')!;
     const unreadable = structuredClone(sourceTheme(source));
     unreadable.ui['text.muted'] = unreadable.ui['surface.canvas'];
     expect(auditThemeSafety(unreadable, contract)).toContainEqual(
@@ -110,7 +110,7 @@ describe('theme safety authority', () => {
   });
 
   test('readability and identical state colors fail at their owning boundary', () => {
-    const source = SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-nocturne')!;
+    const source = SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-indigo')!;
     const theme = sourceTheme(source);
     const unreadable = structuredClone(theme);
     unreadable.syntax.function = unreadable.ui['surface.canvas'];
@@ -145,7 +145,7 @@ describe('theme safety authority', () => {
   });
 
   test('construction-space observations remain advisory without conformance output', () => {
-    const source = SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-nocturne')!;
+    const source = SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-indigo')!;
     const report = reportThemeColorDiagnostics(sourceTheme(source), source.slug, contract);
 
     expect(report).not.toHaveProperty('passed');

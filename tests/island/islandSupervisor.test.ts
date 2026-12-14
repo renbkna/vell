@@ -260,7 +260,7 @@ test('an existing root without workbench files recommends manual recovery, not p
 test('a product.json without the workbench checksum is an unsupported layout, not a repair', async () => {
   const appRoot = await createAppRoot('missing-checksum-key');
   await fs.writeFile(buildIslandPatchPaths(appRoot).productJsonPath, '{ "checksums": {} }\n');
-  await publishManagedRootRecord(appRoot, 'tyrian-night.css', { registryHome });
+  await publishManagedRootRecord(appRoot, 'tyrian-indigo.css', { registryHome });
 
   await expect(
     readIslandUiSupervisorStatuses({ preferredAppRoots: [appRoot], registryHome })
@@ -545,7 +545,7 @@ test('converge applies the desired style instead of the repair fallback', async 
   const islandDirectory = await writeIslandDirectory();
   await applyIslandShell({
     appRoot,
-    cssSourcePath: path.join(islandDirectory, 'tyrian-nocturne.css'),
+    cssSourcePath: path.join(islandDirectory, 'tyrian-iris.css'),
     themeVersion: 'test',
     registryHome,
   });
@@ -554,7 +554,7 @@ test('converge applies the desired style instead of the repair fallback', async 
     appRoot,
     islandDirectory,
     themeVersion: 'test',
-    intent: { kind: 'repair', fallbackCssFile: 'tyrian-night.css' },
+    intent: { kind: 'repair', fallbackCssFile: 'tyrian-indigo.css' },
     registryHome,
   });
 
@@ -562,7 +562,7 @@ test('converge applies the desired style instead of the repair fallback', async 
     action: 'apply',
     result: {
       kind: 'already-current',
-      status: { desired: { kind: 'enabled', cssFile: 'tyrian-nocturne.css' } },
+      status: { desired: { kind: 'enabled', cssFile: 'tyrian-iris.css' } },
     },
   });
 });
@@ -572,7 +572,7 @@ test('startup converge restores leftover Island files; repair without a style ke
   const islandDirectory = await writeIslandDirectory();
   await applyIslandShell({
     appRoot,
-    cssSourcePath: path.join(islandDirectory, 'tyrian-night.css'),
+    cssSourcePath: path.join(islandDirectory, 'tyrian-indigo.css'),
     themeVersion: 'test',
     registryHome,
   });
@@ -605,7 +605,7 @@ test('converge rejects an unavailable desired style before changing app files', 
       appRoot,
       islandDirectory,
       themeVersion: 'test',
-      intent: { kind: 'repair', fallbackCssFile: 'tyrian-night.css' },
+      intent: { kind: 'repair', fallbackCssFile: 'tyrian-indigo.css' },
       registryHome,
     })
   ).rejects.toMatchObject({
@@ -636,7 +636,7 @@ test('converge refuses a corrupt desired-state record', async () => {
 async function writeIslandDirectory(): Promise<string> {
   const islandDirectory = path.join(testRoot, 'island');
   await fs.mkdir(islandDirectory, { recursive: true });
-  for (const name of ['tyrian-night.css', 'tyrian-nocturne.css']) {
+  for (const name of ['tyrian-indigo.css', 'tyrian-iris.css']) {
     await fs.writeFile(
       path.join(islandDirectory, name),
       `.monaco-workbench { color: ${name}; }\n`,

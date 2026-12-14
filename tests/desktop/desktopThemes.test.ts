@@ -1,5 +1,5 @@
 import { loadThemeRepository } from '../../scripts/themeSources.mjs';
-import { readSourceData, writeSourceData } from '../support/sourceData.js';
+import { renameTheme } from '../support/sourceData.js';
 import { SOURCE_THEMES, sourceTheme } from '../support/themes.js';
 import { expect, test } from 'bun:test';
 import fs from 'node:fs';
@@ -58,18 +58,15 @@ test('desktop generation resolves catalog identity from the injected repository 
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-    const themePath = path.join(root, 'source/themes/tyrian-night.cjs');
-    const theme = readSourceData(themePath) as Record<string, unknown>;
-    theme.name = 'Injected Desktop Night';
-    writeSourceData(themePath, theme);
+    renameTheme(root, 'indigo', 'Injected Desktop Indigo');
 
     const generated = new Map(
       buildDesktopThemeAssets(loadThemeRepository(root)).map((asset) => [asset.path, asset.content])
     );
-    expect(generated.get('desktop/kde/color-schemes/TyrianNight.colors')).toContain(
-      'Name=Injected Desktop Night'
+    expect(generated.get('desktop/kde/color-schemes/TyrianIndigo.colors')).toContain(
+      'Name=Injected Desktop Indigo'
     );
-    expect(generated.has('desktop/noctalia/palettes/Injected Desktop Night.json')).toBe(true);
+    expect(generated.has('desktop/noctalia/palettes/Injected Desktop Indigo.json')).toBe(true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -117,8 +114,8 @@ test('Plasma desktop-theme colors consume the KDE palette without owning ColorEf
 });
 
 test('KDE ids and Caelestia flavours derive from the theme slug', () => {
-  expect(kdeThemeId('tyrian-night')).toBe('TyrianNight');
-  expect(caelestiaFlavour('tyrian-night')).toBe('night');
+  expect(kdeThemeId('tyrian-indigo')).toBe('TyrianIndigo');
+  expect(caelestiaFlavour('tyrian-indigo')).toBe('indigo');
 });
 
 test('Plasma packages are Tyrian-owned, without a Monochrome base', () => {

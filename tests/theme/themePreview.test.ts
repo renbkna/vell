@@ -10,14 +10,13 @@ import { loadThemeRepository, readSourceTheme } from '../../scripts/themeSources
 
 test('production preview projects every catalog theme from resolved source roles', () => {
   const repository = loadThemeRepository();
-  const family = repository.definition.familyContract;
   const previews = buildProductionFamilyPreview();
   const catalogSources = repository.sources;
 
   expect(previews.map(({ id }) => id)).toEqual(catalogSources.map(({ slug }) => slug));
-  expect(
-    previews.filter(({ energy }) => energy === 'canonical family center').map(({ id }) => id)
-  ).toEqual([family.canonical]);
+  expect(previews.filter(({ isDefault }) => isDefault).map(({ id }) => id)).toEqual([
+    'tyrian-indigo',
+  ]);
   for (const source of catalogSources) {
     const theme = readSourceTheme(source, repository);
     const preview = previews.find(({ id }) => id === source.slug);

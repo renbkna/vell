@@ -8,35 +8,44 @@ import { expect, test } from 'bun:test';
 
 import { contrastRatio, hexToOklch, hueDistance } from '../../scripts/colorScience.mjs';
 import { opaqueHex } from '../../scripts/colorUtils.mjs';
-import { meanSemanticColorfulness, readSourceTheme } from '../../scripts/themeSources.mjs';
 import { themeColor } from '../../scripts/themeDefinition.mjs';
 import { buildVscodeTheme } from '../../scripts/vscodeThemes.mjs';
 import { buildZedThemeFamily } from '../../scripts/zedTheme.mjs';
 
-test('the family has five palettes with distinct canvases', () => {
-  expect(SOURCE_THEMES.map(({ slug }) => slug)).toEqual([
-    'tyrian-nocturne',
+test('Indigo and Iris share the ink recipe and neutral surfaces with distinct accents and syntax', () => {
+  const { recipes, themes } = THEME_REPOSITORY;
+  expect([...themes.keys()]).toEqual([
     'tyrian-indigo',
-    'tyrian-night',
+    'tyrian-iris',
     'tyrian-pastel',
     'tyrian-dawn',
   ]);
-
-  const themes = SOURCE_THEMES.map((source) => sourceTheme(source));
-  expect(new Set(themes.map((theme) => themeColor(theme, 'ui:surface.canvas'))).size).toBe(
-    themes.length
-  );
+  const indigo = themes.get('tyrian-indigo')!;
+  const iris = themes.get('tyrian-iris')!;
+  expect(recipes.get('tyrian-iris')).toBe(recipes.get('tyrian-indigo'));
+  for (const role of [
+    'surface.canvas',
+    'surface.chrome',
+    'surface.sidebar',
+    'surface.raised',
+    'text.primary',
+    'border.default',
+  ]) {
+    expect(iris.ui[role]).toBe(indigo.ui[role]);
+  }
+  expect(iris.ui['accent.primary']).toBe('#8159CF');
+  expect(iris.ui['selection.row']).toBe('#2B194B');
+  expect(iris.syntax.control).toBe('#C378DF');
+  expect(iris.syntax.function).toBe('#6C92EE');
+  expect(iris.syntax.type).toBe('#3898C5');
+  expect(iris.syntax.data).toBe('#C577B1');
+  expect(new Set([...themes.values()].map((theme) => theme.ui['surface.canvas'])).size).toBe(3);
 });
 
-test('the family contract fixes hue identity and proves each declared energy tier', () => {
-  const repository = THEME_REPOSITORY;
-  const family = repository.definition.familyContract;
-  expect(family.canonical).toBe('tyrian-nocturne');
-  expect(family.energyLine.hueProfile).toBe('core');
-  expect(
-    Object.values(family.energyLine.variants).every((variant) => !('hueProfile' in variant))
-  ).toBe(true);
-  expect(family.semanticPigments).toEqual([
+test('rendered semantic hues remain within each theme’s declared limits after quantization', () => {
+  const { definition, themes } = THEME_REPOSITORY;
+  const { semanticHues } = definition.familyContract;
+  expect(Object.keys(semanticHues)).toEqual([
     'ui:accent.primary',
     'syntax:control',
     'syntax:function',
@@ -45,30 +54,11 @@ test('the family contract fixes hue identity and proves each declared energy tie
     'syntax:string',
     'syntax:literal',
   ]);
-  const themes = Object.fromEntries(
-    repository.sources.map((source) => [source.slug, readSourceTheme(source, repository)])
-  );
-  const semanticColors = (slug: string) => {
-    const theme = themes[slug];
-    return family.semanticPigments.map((pigment) => themeColor(theme, pigment));
-  };
-  // The loader bounds the contract hues; the rendered branch colors must stay inside the
-  // same limit. (Energy variants share the canonical hue profile, and their rendered hue
-  // drifts with 8-bit quantization at low chroma, so rendered hue cannot prove them.)
-  const canonicalHues = semanticColors(family.canonical).map((color) => hexToOklch(color).h);
-  for (const [slug, branch] of Object.entries(family.branches)) {
-    const hueDistances = semanticColors(slug).map((color, index) =>
-      hueDistance(canonicalHues[index], hexToOklch(color).h)
-    );
-    expect(Math.max(...hueDistances)).toBeLessThan(branch.maximumSemanticHueDistance);
-  }
-
-  // The loader enforces the band and canvas order; mean semantic CAM16 colorfulness must follow it.
-  const energyOrder = family.energyLine.canvasLightnessOrder;
-  for (const [index, lighter] of energyOrder.slice(1).entries()) {
-    expect(meanSemanticColorfulness(themes[lighter]!, family.semanticPigments)).toBeLessThan(
-      meanSemanticColorfulness(themes[energyOrder[index]!]!, family.semanticPigments)
-    );
+  for (const [slug, entry] of definition.catalog) {
+    for (const [role, reference] of Object.entries(semanticHues)) {
+      const rendered = hexToOklch(themeColor(themes.get(slug)!, role));
+      expect(hueDistance(reference, rendered.h)).toBeLessThan(entry.maximumSemanticHueDistance);
+    }
   }
 });
 
@@ -185,6 +175,12 @@ test('the two dark palettes and the white counterpart keep their design anchors'
       expect(colors['editor.lineHighlightBorder']).toBe('#252731');
       expect(colors['tab.activeBorderTop']).toBe('#4F6ADB');
       expect(colors['list.activeSelectionBackground']).toBe('#1A1F50');
+    } else if (theme === themes.get('tyrian-iris')) {
+      expect(search).toBe('#8159CF70');
+      expect(theme.ui['search.match.passive']).toBe('#8159CF3D');
+      expect(colors['editor.lineHighlightBorder']).toBe('#252731');
+      expect(colors['tab.activeBorderTop']).toBe('#8159CF');
+      expect(colors['list.activeSelectionBackground']).toBe('#2B194B');
     } else {
       expect(search.slice(0, 7)).not.toBe(selection.slice(0, 7));
       expect(colors['editor.lineHighlightBorder']).toBeUndefined();

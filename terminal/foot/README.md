@@ -7,9 +7,9 @@ switches between its dark and light theme, the title bar keeps the included vari
 both directories into `~/.config/foot/`, then in `~/.config/foot/foot.ini`:
 
 ```ini
-include=~/.config/foot/themes/tyrian-nocturne.ini
+include=~/.config/foot/themes/tyrian-indigo.ini
 include=~/.config/foot/themes/tyrian-dawn.ini
-include=~/.config/foot/csd/tyrian-nocturne.ini
+include=~/.config/foot/csd/tyrian-indigo.ini
 
 [main]
 initial-color-theme=dark

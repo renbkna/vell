@@ -6,11 +6,11 @@
       }
     ],
     "Category": "",
-    "Description": "Tyrian Pastel Plasma desktop theme with generated Tyrian colors, launcher surfaces, taskbar states, and edge glow.",
+    "Description": "Pastel Plasma desktop theme with generated Tyrian colors, launcher surfaces, taskbar states, and edge glow.",
     "EnabledByDefault": true,
     "Id": "TyrianPastel",
     "License": "Apache-2.0",
-    "Name": "Tyrian Pastel",
+    "Name": "Pastel",
     "ServiceTypes": [
       "Plasma/Theme"
     ],
