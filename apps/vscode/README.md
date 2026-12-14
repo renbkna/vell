@@ -1,11 +1,12 @@
 # Tyrian Night for VS Code
 
-Five generated color themes:
+Six generated color themes
 
 - **Night**: quiet and low-energy, at 60% of Abyss's saturation
 - **Nocturne**: the tempered middle step, at 80%
 - **Pastel**: soft tints on a dusk-plum editor
 - **Abyss**: the default, with the deepest editor and the richest matte jewel tones
+- **Indigo**: cool ink and charcoal with cobalt functions, ice-blue types and seafoam strings
 - **Dawn**: daylight, deep and vivid on lavender-tinted paper
 
 Semantic highlighting is on by theme default, with token types mapped explicitly. Where a language server reports semantic tokens, parameters stay colored at every use, only function and type declarations are bold (references never are), readonly variables stay plain, mutable bindings are underlined (rust-analyzer) and deprecated symbols are struck through; rust-analyzer types whose fallback scope would land in the wrong role are pinned. Other languages use the TextMate colors.

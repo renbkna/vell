@@ -428,7 +428,7 @@ function portraitPalette(theme) {
 /**
  * The shell command (fastfetch runs it with sh) that prints the rank-th git work tree zoxide
  * knows, by its score: the directory name (cut to 15 characters), then the changed files in the
- * warning colour or 'clean', unpushed commits as '↑N' when there are any, and the last commit's
+ * warning colour, 'clean' or 'unknown' if status failed, unpushed commits as '↑N', and the last commit's
  * age (4m, 8h, 5d, 6w, 1y), separated by muted dots. The row stays short enough to sit beside the
  * portrait in a half-width window. It prints nothing when zoxide knows fewer work trees.
  *
@@ -442,10 +442,11 @@ function greetingProject(rank, mutedSgr, warningSgr) {
     `M=$(printf '${mutedSgr}'); Y=$(printf '${warningSgr}')`,
     `d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e "$p/.git" ] && printf '%s\\n' "$p"; done | sed -n '${rank}p')`,
     '[ -n "$d" ] || exit 0',
-    `n=$(git -C "$d" status --porcelain 2>/dev/null | wc -l | tr -d ' ')`,
+    // Stream the count. Only a successful status appends 'ok', never a porcelain record.
+    `n=$({ git -C "$d" status --porcelain 2>/dev/null && echo ok; } | awk 'END { if ($0 == "ok") print NR - 1 }')`,
     `a=$(git -C "$d" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0)`,
     't=$(git -C "$d" log -1 --format=%ct 2>/dev/null)',
-    'if [ "$n" -gt 0 ]; then s="$Y$n changed"; else s="${M}clean"; fi',
+    'case "$n" in "") s="${Y}unknown" ;; 0) s="${M}clean" ;; *) s="$Y$n changed" ;; esac',
     'if [ "$a" -gt 0 ]; then s="$s$M  ·  $Y↑$a"; fi',
     'if [ -n "$t" ]; then e=$(($(date +%s) - t)); if [ "$e" -lt 3600 ]; then t="$((e / 60))m"; elif [ "$e" -lt 86400 ]; then t="$((e / 3600))h"; elif [ "$e" -lt 604800 ]; then t="$((e / 86400))d"; elif [ "$e" -lt 31536000 ]; then t="$((e / 604800))w"; else t="$((e / 31536000))y"; fi; s="$s$M  ·  $t"; fi',
     `printf '%-16.15s%s' "\${d##*/}" "$s"`,

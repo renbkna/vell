@@ -531,16 +531,18 @@ test('greeting project rows list zoxide-ranked work trees with their git state',
     );
 
     const config = JSON.parse(requiredAsset('terminal/fastfetch/tyrian-indigo.jsonc'));
-    const rows = config.modules
-      .filter((module: { text?: string }) => module.text?.includes('zoxide'))
-      .map((module: { text: string }) => {
-        const run = Bun.spawnSync(['sh', '-c', module.text], {
-          env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
-        });
-        expect(run.exitCode).toBe(0);
-        return stripVTControlCharacters(run.stdout.toString());
+    const projects = config.modules.filter((module: { text?: string }) =>
+      module.text?.includes('zoxide')
+    );
+    const render = (module: { text: string }) => {
+      const run = Bun.spawnSync(['sh', '-c', module.text], {
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
       });
+      expect(run.exitCode).toBe(0);
+      return stripVTControlCharacters(run.stdout.toString());
+    };
 
+    const rows = projects.map(render);
     expect(rows).toHaveLength(4);
     expect(rows[0]).toMatch(/^alpha {11}2 changed {2}· {2}↑1 {2}· {2}\dm$/u);
     expect(rows[1]).toMatch(/^beta {12}clean {2}· {2}\dm$/u);
@@ -548,6 +550,8 @@ test('greeting project rows list zoxide-ranked work trees with their git state',
     expect(rows[2]).toBe('gamma-with-a-lo clean');
     // zoxide knows only three work trees, so the fourth row prints nothing and fastfetch drops it.
     expect(rows[3]).toBe('');
+    fs.writeFileSync(path.join(plain, '.git'), 'gitdir: ../missing-worktree\n');
+    expect(render(projects[0])).toBe('plain           unknown');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
