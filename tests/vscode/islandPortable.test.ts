@@ -24,7 +24,7 @@ let root: string;
 const cliPath = path.resolve(VSCODE_PACKAGE_ROOT, ISLAND_CLI_BUNDLE_PATH);
 
 beforeAll(() => {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-island-portable-'));
+  root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-island-portable-'));
   const build = Bun.spawnSync(['bun', 'run', '--cwd', VSCODE_PACKAGE_ROOT, 'bundle'], {
     stderr: 'pipe',
   });
@@ -134,7 +134,7 @@ test('concurrent CLI applies are serialized by the Island lock', async () => {
 test('the bundled CLI converge leaves an installation already on its desired style', async () => {
   const home = makeHome('converge');
   const appRoot = makeAppRoot('converge');
-  const cssSource = writeCss('tyrian-iris.css', 'plum');
+  const cssSource = writeCss('vell-iris.css', 'plum');
   const islandDirectory = path.dirname(cssSource);
   await runCli(home, [
     'apply-supervised',
@@ -159,7 +159,7 @@ test('the bundled CLI converge leaves an installation already on its desired sty
     action: 'apply',
     result: {
       kind: 'already-current',
-      status: { desired: { kind: 'enabled', cssFile: 'tyrian-iris.css' } },
+      status: { desired: { kind: 'enabled', cssFile: 'vell-iris.css' } },
     },
   });
 });
@@ -167,7 +167,7 @@ test('the bundled CLI converge leaves an installation already on its desired sty
 test('a pipe lock admits one holder and frees its name on release', async () => {
   const pipePath =
     process.platform === 'win32'
-      ? `\\\\.\\pipe\\tyrian-night-test-${crypto.randomUUID()}`
+      ? `\\\\.\\pipe\\vell-test-${crypto.randomUUID()}`
       : path.join(root, `lock-${crypto.randomUUID().slice(0, 8)}.sock`);
   const first = await holdPipeLock(pipePath, 5);
 

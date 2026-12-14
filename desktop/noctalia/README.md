@@ -1,8 +1,8 @@
-# Tyrian Night for Noctalia
+# vell for Noctalia
 
-`palettes/` holds one [Noctalia](https://noctalia.dev) v5 custom palette (Format 2) per dark Tyrian
-variant, grouped under `"base": "Tyrian"`. Each pairs its dark variant with **Dawn** as its
-`light` block, and carries Tyrian's exact terminal ANSI palette for Noctalia's app templates.
+`palettes/` holds one [Noctalia](https://noctalia.dev) v5 custom palette (Format 2) per dark vell
+variant, grouped under `"base": "vell"`. Each pairs its dark variant with **Dawn** as its
+`light` block, and carries vell's exact terminal ANSI palette for Noctalia's app templates.
 
 Link the palettes you want into `~/.config/noctalia/palettes/`:
 

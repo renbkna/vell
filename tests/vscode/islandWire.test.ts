@@ -27,7 +27,7 @@ test('every command input survives the CLI wire', () => {
         appRoot: '/app',
         islandDirectory: '/ext/island',
         themeVersion: '3.1.0',
-        intent: { kind: 'repair', fallbackCssFile: 'tyrian-iris.css' },
+        intent: { kind: 'repair', fallbackCssFile: 'vell-iris.css' },
       },
     },
     {
@@ -67,7 +67,7 @@ test('the CLI rejects options another command owns and incomplete inputs', () =>
       '--theme-version',
       '3.1.0',
       '--fallback-css',
-      'tyrian-iris.css',
+      'vell-iris.css',
     ])
   ).toThrow("Argument '--fallback-css' requires '--repair'.");
   expect(() => decodeIslandCliInvocation(['status-all-supervised', 'extra'])).toThrow(
@@ -76,5 +76,5 @@ test('the CLI rejects options another command owns and incomplete inputs', () =>
   expect(() => decodeIslandCliInvocation(['restore-supervised', '--app-root', ''])).toThrow(
     "Argument '--app-root' must not be empty."
   );
-  expect(() => decodeIslandCliInvocation(['patch'])).toThrow('Unknown Tyrian Night CLI command');
+  expect(() => decodeIslandCliInvocation(['patch'])).toThrow('Unknown vell CLI command');
 });

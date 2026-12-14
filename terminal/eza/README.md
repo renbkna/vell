@@ -1,4 +1,4 @@
-# Tyrian Night for eza
+# vell for eza
 
 `themes/<variant>.yml` colours eza listings in that variant: directories in the identity colour,
 executables, symlinks, keys and archives by kind, the rest in the foreground colour, and dates,
@@ -8,5 +8,5 @@ Link the chosen variant as eza's theme (eza 0.20+):
 
 ```sh
 mkdir -p ~/.config/eza
-ln -sfn /path/to/tyrian-night/terminal/eza/themes/tyrian-indigo.yml ~/.config/eza/theme.yml
+ln -sfn /path/to/vell/terminal/eza/themes/vell-indigo.yml ~/.config/eza/theme.yml
 ```

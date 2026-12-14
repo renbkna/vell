@@ -3,9 +3,9 @@ import path from 'node:path';
 import * as vscode from 'vscode';
 
 import {
-  DEFAULT_TYRIAN_THEME_LABEL,
+  DEFAULT_THEME_LABEL,
   getIslandCssFileForTheme,
-  isTyrianThemeLabel,
+  isCatalogThemeLabel,
 } from './generated/themeCatalog.js';
 import { ISLAND_CLI_BUNDLE_PATH, ISLAND_CSS_DIRECTORY } from './generated/packageLayout.js';
 import { readIslandPlatformSupport } from './islandPlatform.js';
@@ -29,13 +29,13 @@ const TRUST_DOCS_ACTION = 'Why This Is Needed';
 const LATER_ACTION = 'Later';
 const PERMISSION_ACTIONS = [TRUST_DOCS_ACTION, OPEN_DOCTOR_ACTION, LATER_ACTION] as const;
 const ISLAND_UI_TRUST_DOCS_URL =
-  'https://github.com/renbkna/tyrian-night/blob/HEAD/apps/vscode/README.md#island-ui';
+  'https://github.com/renbkna/vell/blob/HEAD/apps/vscode/README.md#island-ui';
 const THEME_PROMPT_KEY = 'tyrianNight.themePrompted';
 const UNINSTALL_WARNING_ACKNOWLEDGED_KEY = 'tyrianNight.uninstallWarningAcknowledged';
 const UNINSTALL_WARNING_MESSAGE =
-  'Tyrian Night: Island UI patches VS Code workbench files. Before uninstalling this extension, you must run "Tyrian Night: Restore Classic UI". Uninstalling the extension alone will not remove the custom UI.';
+  'vell: Island UI patches VS Code workbench files. Before uninstalling this extension, you must run "vell: Restore Classic UI". Uninstalling the extension alone will not remove the custom UI.';
 const INCOMPLETE_RELOAD_MESSAGE =
-  'Tyrian Night: Island UI changed app files but remains incomplete. Reload VS Code after resolving the reported failures.';
+  'vell: Island UI changed app files but remains incomplete. Reload VS Code after resolving the reported failures.';
 
 type IslandApplyPresentation = {
   operation: string;
@@ -43,8 +43,8 @@ type IslandApplyPresentation = {
   reloadMessage: string;
 };
 
-/** The extension-context capabilities Tyrian uses. */
-export type TyrianExtensionContext = Pick<
+/** The extension-context capabilities vell uses. */
+export type VellExtensionContext = Pick<
   vscode.ExtensionContext,
   'extensionPath' | 'subscriptions'
 > & {
@@ -52,10 +52,10 @@ export type TyrianExtensionContext = Pick<
   globalState: Pick<vscode.Memento, 'get' | 'update'>;
 };
 
-let extContext: TyrianExtensionContext;
+let extContext: VellExtensionContext;
 let syncQueue = Promise.resolve();
 
-export async function activate(context: TyrianExtensionContext): Promise<void> {
+export async function activate(context: VellExtensionContext): Promise<void> {
   extContext = context;
 
   try {
@@ -68,7 +68,7 @@ export async function activate(context: TyrianExtensionContext): Promise<void> {
       return;
     }
     const message = errorMessage(error);
-    vscode.window.showErrorMessage(`Tyrian Night: ${message}`);
+    vscode.window.showErrorMessage(`vell: ${message}`);
   }
 }
 
@@ -91,7 +91,7 @@ function registerIslandCommand(command: string, task: () => Promise<void>): vsco
     enqueueSync(async () => {
       const support = readIslandPlatformSupport();
       if (!support.supported) {
-        await vscode.window.showWarningMessage(`Tyrian Night: ${support.reason}`);
+        await vscode.window.showWarningMessage(`vell: ${support.reason}`);
         return;
       }
       await task();
@@ -128,7 +128,7 @@ async function reconcileIslandUi(): Promise<void> {
       await presentApplyResult(convergence.result, {
         operation: 'startup reconciliation',
         notifyWhenUnchanged: false,
-        reloadMessage: 'Tyrian Night: Island UI was updated. Reload VS Code to apply it.',
+        reloadMessage: 'vell: Island UI was updated. Reload VS Code to apply it.',
       });
       return;
   }
@@ -137,33 +137,33 @@ async function reconcileIslandUi(): Promise<void> {
 async function maybePromptToSwitchTheme(): Promise<void> {
   const promptShown = extContext.globalState.get<boolean>(THEME_PROMPT_KEY, false);
 
-  if (promptShown || isTyrianThemeLabel(getActiveTheme())) {
+  if (promptShown || isCatalogThemeLabel(getActiveTheme())) {
     return;
   }
 
   await extContext.globalState.update(THEME_PROMPT_KEY, true);
 
   const action = await vscode.window.showInformationMessage(
-    `Tyrian Night is installed. Switch to the ${DEFAULT_TYRIAN_THEME_LABEL} color theme now? You can enable Island UI after acknowledging the restore-before-uninstall warning.`,
+    `vell is installed. Switch to the ${DEFAULT_THEME_LABEL} color theme now? You can enable Island UI after acknowledging the restore-before-uninstall warning.`,
     'Switch Theme',
     'Later'
   );
 
   if (action === 'Switch Theme') {
-    await switchToTyrianTheme();
+    await switchToDefaultTheme();
   }
 }
 
-async function switchToTyrianTheme(): Promise<void> {
+async function switchToDefaultTheme(): Promise<void> {
   await vscode.workspace
     .getConfiguration('workbench')
-    .update('colorTheme', DEFAULT_TYRIAN_THEME_LABEL, vscode.ConfigurationTarget.Global);
+    .update('colorTheme', DEFAULT_THEME_LABEL, vscode.ConfigurationTarget.Global);
 }
 
 async function applyIslandUiCommand(): Promise<void> {
   if (activeIslandCssFile() === undefined) {
     const action = await vscode.window.showInformationMessage(
-      'Tyrian Night: Apply Island UI with a Tyrian theme?',
+      'vell: Apply Island UI with a vell theme?',
       'Switch Theme',
       'Cancel'
     );
@@ -172,7 +172,7 @@ async function applyIslandUiCommand(): Promise<void> {
       return;
     }
 
-    await switchToTyrianTheme();
+    await switchToDefaultTheme();
   }
 
   const cssFile = activeIslandCssFile();
@@ -184,7 +184,7 @@ async function applyIslandUiCommand(): Promise<void> {
   await applyIslandCssFile(cssFile, {
     operation: 'apply',
     notifyWhenUnchanged: true,
-    reloadMessage: 'Tyrian Night: Island UI applied. Reload VS Code to apply it.',
+    reloadMessage: 'vell: Island UI applied. Reload VS Code to apply it.',
   });
 }
 
@@ -199,9 +199,7 @@ async function repairIslandUi(): Promise<void> {
   });
   switch (convergence.action) {
     case 'none':
-      vscode.window.showInformationMessage(
-        'Tyrian Night: Apply Island UI once before repairing it.'
-      );
+      vscode.window.showInformationMessage('vell: Apply Island UI once before repairing it.');
       return;
     case 'restore':
       await promptForReloadIfRestored(convergence);
@@ -210,7 +208,7 @@ async function repairIslandUi(): Promise<void> {
       await presentApplyResult(convergence.result, {
         operation: 'repair',
         notifyWhenUnchanged: true,
-        reloadMessage: 'Tyrian Night: Island UI repaired. Reload VS Code to apply it.',
+        reloadMessage: 'vell: Island UI repaired. Reload VS Code to apply it.',
       });
       return;
   }
@@ -235,7 +233,7 @@ async function promptForReloadIfRestored(
 ): Promise<void> {
   if (convergence.result.physicalChanged) {
     await promptForReload(
-      'Tyrian Night: Incomplete Island UI state was restored. Reload VS Code to finish reverting.'
+      'vell: Incomplete Island UI state was restored. Reload VS Code to finish reverting.'
     );
   }
 }
@@ -270,25 +268,25 @@ async function presentApplyResult(
         await promptForReload(presentation.reloadMessage);
       } else if (presentation.notifyWhenUnchanged) {
         vscode.window.showInformationMessage(
-          'Tyrian Night: Island UI desired state was updated; app files are already current.'
+          'vell: Island UI desired state was updated; app files are already current.'
         );
       }
       return;
     case 'already-current':
       if (presentation.notifyWhenUnchanged) {
-        vscode.window.showInformationMessage('Tyrian Night: Island UI is already up to date.');
+        vscode.window.showInformationMessage('vell: Island UI is already up to date.');
       }
       return;
     case 'permission-required':
       await showPermissionRequired(
-        'VS Code app files are not writable, usually after a package install or update. Fix their permissions outside Tyrian, then run Repair Island UI.',
+        'VS Code app files are not writable, usually after a package install or update. Fix their permissions outside vell, then run Repair Island UI.',
         'Blocked path',
         result.writeAccess.blockedPaths.map(({ path: blockedPath }) => blockedPath)
       );
       break;
     case 'unsupported': {
       const action = await vscode.window.showWarningMessage(
-        `Tyrian Night: This VS Code workbench layout is not supported for Island UI yet. ${result.reason}`,
+        `vell: This VS Code workbench layout is not supported for Island UI yet. ${result.reason}`,
         OPEN_DOCTOR_ACTION,
         LATER_ACTION
       );
@@ -299,7 +297,7 @@ async function presentApplyResult(
     }
     case 'blocked':
       await vscode.window.showErrorMessage(
-        `Tyrian Night: Island UI ${presentation.operation} is blocked. ${result.reason}`
+        `vell: Island UI ${presentation.operation} is blocked. ${result.reason}`
       );
       break;
   }
@@ -316,7 +314,7 @@ async function showPermissionRequired(
       ? ` ${subjectLabel}${subjects.length === 1 ? '' : 's'}: ${subjects.join(', ')}`
       : '';
   const action = await vscode.window.showWarningMessage(
-    `Tyrian Night: ${message}${detail}`,
+    `vell: ${message}${detail}`,
     ...PERMISSION_ACTIONS
   );
 
@@ -340,14 +338,12 @@ async function doctorIslandUi(): Promise<void> {
     preferredAppRoots: [vscode.env.appRoot],
   });
   if (statuses.length === 0 && registryDiagnostics.length === 0) {
-    vscode.window.showInformationMessage(
-      'Tyrian Night Doctor: No managed VS Code app roots were found.'
-    );
+    vscode.window.showInformationMessage('vell Doctor: No managed VS Code app roots were found.');
     return;
   }
 
   const content = [
-    '# Tyrian Night Doctor',
+    '# vell Doctor',
     '',
     `VS Code: ${vscode.version}`,
     '',
@@ -377,7 +373,7 @@ async function doctorIslandUi(): Promise<void> {
 
       if (status.receipt) {
         detailLines.push(
-          `  Last receipt: Tyrian Night ${status.receipt.themeVersion} at ${status.receipt.installedAt}`
+          `  Last receipt: vell ${status.receipt.themeVersion} at ${status.receipt.installedAt}`
         );
         detailLines.push(`  Receipt style: ${status.receipt.desiredCssFile}`);
         detailLines.push(`  Receipt CSS hash: ${status.receipt.cssChecksum}`);
@@ -417,7 +413,7 @@ async function doctorIslandUi(): Promise<void> {
 
   if (healableCount > 0) {
     const action = await vscode.window.showWarningMessage(
-      `Tyrian Night Doctor found self-healable Island UI issues in ${healableCount} VS Code installation${healableCount === 1 ? '' : 's'}.`,
+      `vell Doctor found self-healable Island UI issues in ${healableCount} VS Code installation${healableCount === 1 ? '' : 's'}.`,
       'Run Restore Classic UI',
       LATER_ACTION
     );
@@ -435,7 +431,7 @@ async function restoreIslandUi(): Promise<void> {
 
   if (result.kind === 'permission-required') {
     await showPermissionRequired(
-      'Classic UI restore needs write access to VS Code app files. Fix their permissions outside Tyrian, then retry cleanup.',
+      'Classic UI restore needs write access to VS Code app files. Fix their permissions outside vell, then retry cleanup.',
       'Affected root',
       result.failedAppRoots.map(({ appRoot }) => appRoot)
     );
@@ -444,25 +440,23 @@ async function restoreIslandUi(): Promise<void> {
   }
 
   if (result.kind === 'blocked') {
-    await vscode.window.showErrorMessage(
-      `Tyrian Night: Classic UI restore is blocked. ${result.reason}`
-    );
+    await vscode.window.showErrorMessage(`vell: Classic UI restore is blocked. ${result.reason}`);
     await promptForReloadIfIncomplete(result.physicalChanged);
     return;
   }
 
   if (result.kind === 'already-classic') {
-    vscode.window.showInformationMessage('Tyrian Night: Classic UI is already active.');
+    vscode.window.showInformationMessage('vell: Classic UI is already active.');
     return;
   }
   if (!result.physicalChanged) {
     vscode.window.showInformationMessage(
-      'Tyrian Night: Island UI records were cleaned up; the app files were already Classic UI.'
+      'vell: Island UI records were cleaned up; the app files were already Classic UI.'
     );
     return;
   }
 
-  await promptForReload('Tyrian Night: Classic UI restored. Reload VS Code to finish reverting.');
+  await promptForReload('vell: Classic UI restored. Reload VS Code to finish reverting.');
 }
 
 function runIslandCli<Command extends IslandCliCommand>(
@@ -546,10 +540,10 @@ function formatRestorePlan(plan: IslandShellStatus['restorePlan']): string {
       return 'Nothing to restore';
     case 'restore-from-backup':
       return 'Restore the verified backup pair';
-    case 'strip-tyrian-block':
-      return 'Strip the Tyrian block and repair the checksum';
+    case 'strip-vell-block':
+      return 'Strip the vell block and repair the checksum';
     case 'remove-managed-state':
-      return 'Remove Tyrian files only';
+      return 'Remove vell files only';
     case 'unknown':
       return 'Unknown: the installation files could not be read';
   }
@@ -561,13 +555,13 @@ async function showIslandProcessFailure(
 ): Promise<void> {
   // The failure message already joins every actionable cause.
   await vscode.window.showErrorMessage(
-    `Tyrian Night: ${operation} failed (${failure.code}). ${failure.message}`
+    `vell: ${operation} failed (${failure.code}). ${failure.message}`
   );
 
   // Every prefix of a planned change leaves VS Code loadable, and rerunning converges.
   if (failure.physicalChanged) {
     await promptForReload(
-      'Tyrian Night: Island UI changed app files before the operation failed. Run the same command again to finish, then reload VS Code.'
+      'vell: Island UI changed app files before the operation failed. Run the same command again to finish, then reload VS Code.'
     );
   }
 }
@@ -598,7 +592,7 @@ async function ensureUninstallWarningAcknowledged(): Promise<boolean> {
 
   if (action !== 'I Understand') {
     vscode.window.showInformationMessage(
-      'Tyrian Night: Island UI was not enabled. Run "Restore Classic UI" before uninstalling whenever Island UI is active.'
+      'vell: Island UI was not enabled. Run "Restore Classic UI" before uninstalling whenever Island UI is active.'
     );
     return false;
   }

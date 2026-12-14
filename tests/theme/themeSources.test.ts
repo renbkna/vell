@@ -50,12 +50,12 @@ test('the catalog owns labels, file identities and one default per appearance', 
     ['Pastel', 'dark', 'vs-dark', false],
     ['Dawn', 'light', 'vs', false],
   ]);
-  expect(getTerminalDefaultThemeSource('dark', sources).slug).toBe('tyrian-indigo');
-  expect(getTerminalDefaultThemeSource('light', sources).slug).toBe('tyrian-dawn');
+  expect(getTerminalDefaultThemeSource('dark', sources).slug).toBe('vell-indigo');
+  expect(getTerminalDefaultThemeSource('light', sources).slug).toBe('vell-dawn');
 });
 
 test('the catalog rejects duplicate identities, invalid paths and ambiguous defaults before reading recipes', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-catalog-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-catalog-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const file = path.join(root, 'source/themeCatalog.cjs');
@@ -66,7 +66,7 @@ test('the catalog rejects duplicate identities, invalid paths and ambiguous defa
         (entries) => {
           entries[1]!.id = entries[0]!.id;
         },
-        "slug 'tyrian-indigo' is duplicated",
+        "slug 'vell-indigo' is duplicated",
       ],
       [
         (entries) => {
@@ -135,7 +135,7 @@ test('the catalog rejects duplicate identities, invalid paths and ambiguous defa
 });
 
 test('catalog order and defaults come from the injected checkout', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-catalog-root-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-catalog-root-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const file = path.join(root, 'source/themeCatalog.cjs');
@@ -155,7 +155,7 @@ test('catalog order and defaults come from the injected checkout', () => {
     expect(
       snapshot.sources.filter((source) => source.isDefault).map((source) => source.label)
     ).toEqual(['Custom Iris']);
-    expect(snapshot.themes.get('tyrian-iris')!.name).toBe('Custom Iris');
+    expect(snapshot.themes.get('vell-iris')!.name).toBe('Custom Iris');
     fs.copyFileSync(
       path.join(root, 'source/themes/ink.cjs'),
       path.join(root, 'source/themes/orphan.cjs')
@@ -169,7 +169,7 @@ test('catalog order and defaults come from the injected checkout', () => {
 });
 
 test('injected repository role membership is validated by that repository context', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-theme-context-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-theme-context-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -201,7 +201,7 @@ test('injected repository role membership is validated by that repository contex
 });
 
 test('the role contract must name exactly the sixteen ANSI palette roles', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-ansi-contract-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-ansi-contract-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -221,7 +221,7 @@ test('the role contract must name exactly the sixteen ANSI palette roles', () =>
 
 test('source recipes own pigments once and resolve family-derived alpha projections', () => {
   const repository = loadThemeRepository();
-  const source = repository.sources.find(({ slug }) => slug === 'tyrian-indigo');
+  const source = repository.sources.find(({ slug }) => slug === 'vell-indigo');
   expect(source).toBeDefined();
   const recipe = readDefaultThemeRecipe(source!);
   const theme = readSourceTheme(source!, repository);
@@ -252,7 +252,7 @@ test('source recipes own pigments once and resolve family-derived alpha projecti
 });
 
 test('color bindings reject an alias to the role itself', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-color-bindings-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-color-bindings-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const bindingsPath = path.join(root, 'source/themeColorBindings.cjs');
@@ -267,7 +267,7 @@ test('color bindings reject an alias to the role itself', () => {
 });
 
 test('a color binding cannot target a role that is bound itself', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-color-binding-chain-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-color-binding-chain-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const bindingsPath = path.join(root, 'source/themeColorBindings.cjs');
@@ -292,7 +292,7 @@ test('a color binding cannot target a role that is bound itself', () => {
 });
 
 test('theme recipe validation rejects incomplete or out-of-gamut color authority', () => {
-  const source = loadThemeRepository().sources.find(({ slug }) => slug === 'tyrian-iris');
+  const source = loadThemeRepository().sources.find(({ slug }) => slug === 'vell-iris');
   expect(source).toBeDefined();
   const recipe = readDefaultThemeRecipe(source!);
 
@@ -322,15 +322,15 @@ test('theme recipe validation rejects incomplete or out-of-gamut color authority
   );
 
   // Any positive chroma on a pigment without an owned hue is rejected, even below ACHROMATIC_CHROMA.
-  const dawnRecipe = readDefaultThemeRecipe({ slug: 'tyrian-dawn' });
+  const dawnRecipe = readDefaultThemeRecipe({ slug: 'vell-dawn' });
   const unownedChroma = structuredClone(dawnRecipe);
   unownedChroma.oklch['ui:text.onAccent'] = [1, 0.000002];
-  expect(() => validateThemeRecipe(unownedChroma, 'tyrian-dawn', DEFAULT_DEFINITION)).toThrow(
+  expect(() => validateThemeRecipe(unownedChroma, 'vell-dawn', DEFAULT_DEFINITION)).toThrow(
     "pigment 'ui:text.onAccent' has chroma without an owned hue."
   );
 
   // Colored syntax and diagnostic pigments must own a hue in every hue profile.
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-chromatic-hue-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-chromatic-hue-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
@@ -346,7 +346,7 @@ test('theme recipe validation rejects incomplete or out-of-gamut color authority
 });
 
 test('production snapshots reject unreadable palettes while inspection snapshots preserve the violation', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-theme-safety-gate-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-theme-safety-gate-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const themePath = path.join(root, 'source/themes/ink.cjs');
@@ -355,14 +355,14 @@ test('production snapshots reject unreadable palettes while inspection snapshots
     writeSourceData(themePath, recipe);
 
     expect(() => loadThemeRepository(root)).toThrow(
-      "Theme 'tyrian-indigo' violates theme safety policy"
+      "Theme 'vell-indigo' violates theme safety policy"
     );
     expect(() => collectVscodeThemeAssets(loadThemeRepository(root))).toThrow(
-      "Theme 'tyrian-indigo' violates theme safety policy"
+      "Theme 'vell-indigo' violates theme safety policy"
     );
 
     const inspection = loadThemeInspectionRepository(root);
-    const source = inspection.sources.find(({ slug }) => slug === 'tyrian-indigo')!;
+    const source = inspection.sources.find(({ slug }) => slug === 'vell-indigo')!;
     const theme = inspection.themes.get(source.slug)!;
     const contract = readThemeSafetyContract(inspection.definition);
     expect(auditThemeSafety(theme, contract)).toContainEqual(
@@ -378,7 +378,7 @@ test('production snapshots reject unreadable palettes while inspection snapshots
 });
 
 test('color audit loads an inspection snapshot when production admission rejects the palette', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-theme-audit-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-theme-audit-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const themePath = path.join(root, 'source/themes/ink.cjs');
@@ -388,12 +388,12 @@ test('color audit loads an inspection snapshot when production admission rejects
 
     const audit = spawnSync(
       'node',
-      ['scripts/themeColorAudit.mjs', `--root=${root}`, '--theme=tyrian-indigo'],
+      ['scripts/themeColorAudit.mjs', `--root=${root}`, '--theme=vell-indigo'],
       { cwd: process.cwd(), encoding: 'utf8' }
     );
 
     expect(audit.status).toBe(1);
-    expect(audit.stdout).toContain('tyrian-indigo: accessibility=1 violation(s)');
+    expect(audit.stdout).toContain('vell-indigo: accessibility=1 violation(s)');
     expect(audit.stdout).toContain('"role":"syntax:variable"');
     expect(audit.stderr).toBe('');
   } finally {
@@ -415,7 +415,7 @@ test('color audit rejects an empty option value instead of falling back', () => 
 });
 
 test('a color binding may target a role that derives an alpha from its own pigment', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-color-binding-self-derived-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-color-binding-self-derived-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const bindingsPath = path.join(root, 'source/themeColorBindings.cjs');
@@ -434,7 +434,7 @@ test('a color binding may target a role that derives an alpha from its own pigme
 });
 
 test('a hue outside a theme’s semantic range is rejected', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-hue-limit-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-hue-limit-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const file = path.join(root, 'source/themeFamilyContract.cjs');
@@ -442,7 +442,7 @@ test('a hue outside a theme’s semantic range is rejected', () => {
     family.pigmentHues['ui:accent.primary'].pastel = family.semanticHues['ui:accent.primary'] + 13;
     writeSourceData(file, family);
     expect(() => loadThemeRepository(root)).toThrow(
-      "Theme 'tyrian-pastel' moves semantic pigment 'ui:accent.primary' outside its family hue limit."
+      "Theme 'vell-pastel' moves semantic pigment 'ui:accent.primary' outside its family hue limit."
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -450,7 +450,7 @@ test('a hue outside a theme’s semantic range is rejected', () => {
 });
 
 test('production snapshots reject a duplicate bracket color at non-adjacent depths', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-theme-bracket-gate-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-theme-bracket-gate-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const themePath = path.join(root, 'source/themes/ink.cjs');
@@ -461,14 +461,14 @@ test('production snapshots reject a duplicate bracket color at non-adjacent dept
     writeSourceData(themePath, recipe);
 
     expect(() => loadThemeRepository(root)).toThrow(
-      "Theme 'tyrian-indigo' violates theme safety policy"
+      "Theme 'vell-indigo' violates theme safety policy"
     );
     expect(() => buildZedThemeFamily(loadThemeRepository(root))).toThrow(
-      "Theme 'tyrian-indigo' violates theme safety policy"
+      "Theme 'vell-indigo' violates theme safety policy"
     );
 
     const inspection = loadThemeInspectionRepository(root);
-    const source = inspection.sources.find(({ slug }) => slug === 'tyrian-indigo')!;
+    const source = inspection.sources.find(({ slug }) => slug === 'vell-indigo')!;
     const contract = readThemeSafetyContract(inspection.definition);
     expect(auditThemeSafety(inspection.themes.get(source.slug)!, contract)).toContainEqual({
       constraint: 'bracket-depths',
@@ -481,7 +481,7 @@ test('production snapshots reject a duplicate bracket color at non-adjacent dept
 });
 
 test('production snapshots reject pigment-reservation violations while inspection can report them', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-theme-pigment-gate-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-theme-pigment-gate-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
@@ -492,7 +492,7 @@ test('production snapshots reject pigment-reservation violations while inspectio
     expect(() => loadThemeRepository(root)).toThrow('violates theme pigment policy');
 
     const inspection = loadThemeInspectionRepository(root);
-    const source = inspection.sources.find(({ slug }) => slug === 'tyrian-indigo')!;
+    const source = inspection.sources.find(({ slug }) => slug === 'vell-indigo')!;
     const policy = readThemePigmentPolicy(inspection.definition);
     expect(auditThemePigmentPolicy(inspection.themes.get(source.slug)!, policy)).toContainEqual(
       expect.objectContaining({
@@ -506,7 +506,7 @@ test('production snapshots reject pigment-reservation violations while inspectio
 });
 
 test('the hue reservation judges roles, so rebinding a role onto a reserved pigment is rejected', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-theme-pigment-rebind-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-theme-pigment-rebind-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const bindingsPath = path.join(root, 'source/themeColorBindings.cjs');
@@ -521,11 +521,11 @@ test('the hue reservation judges roles, so rebinding a role onto a reserved pigm
 });
 
 test('production source reads keep the validated snapshot when editable files change', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-theme-snapshot-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-theme-snapshot-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const repository = loadThemeRepository(root);
-    const source = repository.sources.find(({ slug }) => slug === 'tyrian-indigo')!;
+    const source = repository.sources.find(({ slug }) => slug === 'vell-indigo')!;
     const theme = readSourceTheme(source, repository);
     const themePath = path.join(root, 'source/themes/ink.cjs');
     const recipe = readSourceData<any>(themePath);
@@ -534,7 +534,7 @@ test('production source reads keep the validated snapshot when editable files ch
 
     expect(readSourceTheme(source, repository)).toBe(theme);
     expect(() => loadThemeRepository(root)).toThrow(
-      "Theme 'tyrian-indigo' violates theme safety policy"
+      "Theme 'vell-indigo' violates theme safety policy"
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -551,26 +551,26 @@ test('family relationship validation rejects syntax saturation drift', () => {
           maximum: 36,
         };
       },
-      "Theme recipe 'tyrian-iris' syntax colorfulness target",
+      "Theme recipe 'vell-iris' syntax colorfulness target",
     ],
     // Pastel's authored colorfulness target exceeds the edited band.
     [
       (family) => {
         family.pastel.syntaxSaturation.maximum = 32;
       },
-      "Theme recipe 'tyrian-pastel' syntax colorfulness target",
+      "Theme recipe 'vell-pastel' syntax colorfulness target",
     ],
     [
       (family) => {
         delete family.dawn.syntaxSaturation;
       },
-      "Theme 'tyrian-dawn' must define a syntax saturation band.",
+      "Theme 'vell-dawn' must define a syntax saturation band.",
     ],
     [
       (family) => {
         family.indigo.syntaxSaturation.maximumRichness = 0.99;
       },
-      "Theme 'tyrian-indigo' syntax saturation maximumRichness must be within 0 (exclusive) and 0.97.",
+      "Theme 'vell-indigo' syntax saturation maximumRichness must be within 0 (exclusive) and 0.97.",
     ],
     [
       (family) => {
@@ -579,18 +579,18 @@ test('family relationship validation rejects syntax saturation drift', () => {
           maximum: 0,
         };
       },
-      "Theme 'tyrian-pastel' syntax saturation band is invalid.",
+      "Theme 'vell-pastel' syntax saturation band is invalid.",
     ],
     [
       (family) => {
         family.pastel.syntaxSaturation.maximum = Number.NaN;
       },
-      "Theme 'tyrian-pastel' syntax saturation band is invalid.",
+      "Theme 'vell-pastel' syntax saturation band is invalid.",
     ],
   ];
 
   for (const [mutate, message] of cases) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-family-saturation-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-family-saturation-'));
     try {
       fs.cpSync('source', path.join(root, 'source'), { recursive: true });
       const familyPath = path.join(root, 'source/themeCatalog.cjs');
@@ -609,14 +609,14 @@ test('family relationship validation rejects syntax saturation drift', () => {
 test('family relationship validation rejects syntax hierarchy drift', () => {
   const cases: Array<[string, string, number, string]> = [
     // Leads one point above supports no longer lead.
-    ['tyrian-indigo', 'lead', 46.5, "Theme 'tyrian-indigo' syntax tier 'lead' over 'support'"],
+    ['vell-indigo', 'lead', 46.5, "Theme 'vell-indigo' syntax tier 'lead' over 'support'"],
     // On a light canvas higher contrast is darker, so these declarations outrank supports.
-    ['tyrian-dawn', 'structure', 74, "Theme 'tyrian-dawn' syntax tier 'support' over 'structure'"],
+    ['vell-dawn', 'structure', 74, "Theme 'vell-dawn' syntax tier 'support' over 'structure'"],
     // Comments as strong as declaration keywords no longer recede.
-    ['tyrian-indigo', 'quiet', 40.5, "Theme 'tyrian-indigo' syntax tier 'structure' over 'quiet'"],
+    ['vell-indigo', 'quiet', 40.5, "Theme 'vell-indigo' syntax tier 'structure' over 'quiet'"],
   ];
   for (const [slug, tier, target, message] of cases) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-family-syntax-hierarchy-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-family-syntax-hierarchy-'));
     try {
       fs.cpSync('source', path.join(root, 'source'), { recursive: true });
       const themePath = path.join(
@@ -635,7 +635,7 @@ test('family relationship validation rejects syntax hierarchy drift', () => {
 });
 
 test('family relationship validation keeps the editor the lit stage', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-family-editor-stage-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-family-editor-stage-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const themePath = path.join(root, 'source/themes/ink.cjs');
@@ -644,7 +644,7 @@ test('family relationship validation keeps the editor the lit stage', () => {
     writeSourceData(themePath, theme);
 
     expect(() => loadThemeRepository(root)).toThrow(
-      "Theme 'tyrian-indigo' frame surface 'ui:surface.sidebar' is lighter than the editor stage."
+      "Theme 'vell-indigo' frame surface 'ui:surface.sidebar' is lighter than the editor stage."
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -652,7 +652,7 @@ test('family relationship validation keeps the editor the lit stage', () => {
 });
 
 test('family relationship validation keeps diagnostics at full saturation', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-family-diagnostics-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-family-diagnostics-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const themePath = path.join(root, 'source/themes/ink.cjs');
@@ -661,7 +661,7 @@ test('family relationship validation keeps diagnostics at full saturation', () =
     writeSourceData(themePath, theme);
 
     expect(() => loadThemeRepository(root)).toThrow(
-      "Theme 'tyrian-indigo' diagnostic 'ui:status.error' richness"
+      "Theme 'vell-indigo' diagnostic 'ui:status.error' richness"
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -676,7 +676,7 @@ test('family hue mappings are invariant under profile and JSON key reordering', 
       theme: readSourceTheme(source, repository),
     }));
   const expected = resolved(baseline);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-family-hue-order-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-family-hue-order-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -717,7 +717,7 @@ test('family hue mappings require exactly the declared profile keys', () => {
   ];
 
   for (const [, mutate, message] of cases) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-family-hue-keys-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-family-hue-keys-'));
     try {
       fs.cpSync('source', path.join(root, 'source'), { recursive: true });
       const familyPath = path.join(root, 'source/themeFamilyContract.cjs');
@@ -743,7 +743,7 @@ test('opacity policy owns every derived alpha once and exposes only appearance o
     Number.parseInt(definition.opacityPolicy.light['ui:search.match.active']!, 16)
   ).toBeLessThan(Number.parseInt(definition.opacityPolicy.dark['ui:search.match.active']!, 16));
 
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-opacity-contract-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-opacity-contract-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const opacityPath = path.join(root, 'source/themeOpacityContract.cjs');
@@ -760,7 +760,7 @@ test('opacity policy owns every derived alpha once and exposes only appearance o
 });
 
 test('terminal and Zed generation do not require the VS Code projection file', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-neutral-projection-boundary-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-neutral-projection-boundary-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
 
@@ -773,7 +773,7 @@ test('terminal and Zed generation do not require the VS Code projection file', (
 });
 
 test('VS Code projection rejects invalid shapes and competing consumer ownership', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-vscode-projection-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-vscode-projection-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -882,7 +882,7 @@ test('VS Code projection rejects invalid shapes and competing consumer ownership
 });
 
 test('VS Code generation consumes the projection from the injected repository root', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-vscode-context-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-vscode-context-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -892,13 +892,13 @@ test('VS Code generation consumes the projection from the injected repository ro
     writeSourceData(path.join(root, 'scripts/projections/vscodeColors.cjs'), projection);
 
     const irisAsset = collectVscodeThemeAssets(loadThemeRepository(root)).find(
-      (asset) => asset.path === 'apps/vscode/themes/tyrian-iris.json'
+      (asset) => asset.path === 'apps/vscode/themes/vell-iris.json'
     );
     const generated = JSON.parse(irisAsset!.content) as {
       colors: Record<string, string>;
     };
     const repository = loadThemeRepository(root);
-    const source = repository.sources.find(({ slug }) => slug === 'tyrian-iris')!;
+    const source = repository.sources.find(({ slug }) => slug === 'vell-iris')!;
     const theme = readSourceTheme(source, repository);
     expect(generated.colors['injectedOwner.background']).toBe(
       themeColor(theme, 'ui:surface.canvas')
@@ -909,7 +909,7 @@ test('VS Code generation consumes the projection from the injected repository ro
 });
 
 test('a source module that is a symbolic link is rejected before it runs', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-source-module-link-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-source-module-link-'));
   const marker = path.join(root, 'ran');
 
   try {

@@ -15,7 +15,7 @@ import type {
   IslandUiSupervisorStatus,
 } from '../../apps/vscode/src/islandSupervisor.js';
 import type { IslandCliResults } from '../../apps/vscode/src/islandWire.js';
-import type { TyrianExtensionContext } from '../../apps/vscode/src/extension.js';
+import type { VellExtensionContext } from '../../apps/vscode/src/extension.js';
 
 type CommandHandler = () => unknown | Promise<unknown>;
 
@@ -176,17 +176,17 @@ test('repair Island UI requires warning acknowledgement and delegates desired st
     'test',
     '--repair',
     '--fallback-css',
-    'tyrian-indigo.css',
+    'vell-indigo.css',
   ]);
 });
 
-test('apply Island UI applies the active Tyrian style and offers reload', async () => {
+test('apply Island UI applies the active vell style and offers reload', async () => {
   const applyCommand = await activateAndGetCommand('tyrianNight.applyIslandUi');
   resetObservations();
   queuedSpawnResponses.push({
     kind: 'applied',
     ...mutationFacts({ registryChanged: true, physicalChanged: true }),
-    status: validStatus('tyrian-indigo.css'),
+    status: validStatus('vell-indigo.css'),
   } satisfies CliResult<'apply-supervised'>);
 
   await applyCommand();
@@ -197,13 +197,13 @@ test('apply Island UI applies the active Tyrian style and offers reload', async 
       '--app-root',
       '/test-vscode-app-root',
       '--css-source',
-      '/test-extension-root/island/tyrian-indigo.css',
+      '/test-extension-root/island/vell-indigo.css',
       '--theme-version',
       'test',
     ],
   ]);
   expect(informationMessages.at(-1)).toEqual([
-    'Tyrian Night: Island UI applied. Reload VS Code to apply it.',
+    'vell: Island UI applied. Reload VS Code to apply it.',
     'Reload Window',
     'Later',
   ]);
@@ -220,7 +220,7 @@ test('repair Island UI does not patch when warning acknowledgement is cancelled'
   expect(spawnCalls).toEqual([]);
 });
 
-test('repair without a desired or active Tyrian style asks for an apply first', async () => {
+test('repair without a desired or active vell style asks for an apply first', async () => {
   globalStateStore.set(UNINSTALL_WARNING_ACKNOWLEDGED_KEY, true);
   const repairCommand = await activateAndGetCommand('tyrianNight.repairIslandUi');
   resetObservations();
@@ -388,7 +388,7 @@ test('activation reports an unavailable desired style from the CLI', async () =>
   activeTheme = 'Default Dark Modern';
   queuedSpawnResponses.push(
     typedIslandFailureResponse(
-      "Island UI desires unavailable style 'retired-tyrian-style.css'. Install a matching Tyrian Night version or restore Classic UI.",
+      "Island UI desires unavailable style 'retired-vell-style.css'. Install a matching vell version or restore Classic UI.",
       { code: 'unsupported', facts: {} }
     )
   );
@@ -475,7 +475,7 @@ test('a restore that only cleans up records says so and requests no reload', asy
   await restoreCommand();
 
   expect(informationMessages.at(-1)?.[0]).toBe(
-    'Tyrian Night: Island UI records were cleaned up; the app files were already Classic UI.'
+    'vell: Island UI records were cleaned up; the app files were already Classic UI.'
   );
   expect(informationMessages.some((message) => message.includes('Reload Window'))).toBe(false);
 });
@@ -518,7 +518,7 @@ test('repair Island UI handles permission-required supervisor result through Doc
 
   expect(spawnCalls.map((call) => call.args[1])).toEqual(['converge', 'status-all-supervised']);
   expect(warningMessages.at(-1)?.[0]).toContain('VS Code app files are not writable');
-  expect(warningMessages.at(-1)?.[0]).toContain('outside Tyrian');
+  expect(warningMessages.at(-1)?.[0]).toContain('outside vell');
   expect(warningMessages.at(-1)?.slice(1)).toEqual(['Why This Is Needed', 'Open Doctor', 'Later']);
   const content = (openedDocuments.at(-1) as { content?: string } | undefined)?.content;
   expect(content).toContain('  Blocked path: /test-vscode-app-root/product.json (EACCES)');
@@ -534,7 +534,7 @@ test('permission-required Island UI prompt can open the public setup guidance', 
 
   expect(warningMessages.at(-1)?.slice(1)).toEqual(['Why This Is Needed', 'Open Doctor', 'Later']);
   expect(externalUrls).toEqual([
-    'https://github.com/renbkna/tyrian-night/blob/HEAD/apps/vscode/README.md#island-ui',
+    'https://github.com/renbkna/vell/blob/HEAD/apps/vscode/README.md#island-ui',
   ]);
   expect(spawnCalls.map((call) => call.args[1])).toEqual(['converge']);
 });
@@ -561,7 +561,7 @@ test('permission-required restore routes only to setup guidance, Doctor, or dism
   await restoreCommand();
 
   expect(spawnCalls.map((call) => call.args[1])).toEqual(['restore-supervised']);
-  expect(warningMessages.at(-1)?.[0]).toContain('outside Tyrian');
+  expect(warningMessages.at(-1)?.[0]).toContain('outside vell');
   expect(warningMessages.at(-1)?.[0]).toContain('/test-vscode-app-root');
   expect(warningMessages.at(-1)?.slice(1)).toEqual(['Why This Is Needed', 'Open Doctor', 'Later']);
   expect(informationMessages.at(-1)?.[0]).toContain('remains incomplete');
@@ -599,7 +599,7 @@ test('Doctor names unsupported layouts, unknown desired state and the restore pl
         {
           desired: { kind: 'corrupt' },
           classification: 'unsupported-layout',
-          restorePlan: 'strip-tyrian-block',
+          restorePlan: 'strip-vell-block',
         },
         'manual-recovery'
       ),
@@ -612,7 +612,7 @@ test('Doctor names unsupported layouts, unknown desired state and the restore pl
   const content = (openedDocuments.at(-1) as { content?: string } | undefined)?.content;
   expect(content).toContain(': Unsupported VS Code layout');
   expect(content).toContain('  Desired: unknown (the desired-state record is corrupt)');
-  expect(content).toContain('  Restore plan: Strip the Tyrian block and repair the checksum');
+  expect(content).toContain('  Restore plan: Strip the vell block and repair the checksum');
   expect(content).toContain('  Recommended action: Inspect the reported files manually');
 });
 
@@ -672,7 +672,7 @@ async function activateAndGetCommand(command: string): Promise<CommandHandler> {
   return handler;
 }
 
-function createExtensionContext(): TyrianExtensionContext {
+function createExtensionContext(): VellExtensionContext {
   return {
     extension: { packageJSON: { version: 'test' } },
     extensionPath: '/test-extension-root',
@@ -727,7 +727,7 @@ function defaultCliResult(args: string[]): unknown {
       return {
         kind: 'already-current',
         ...mutationFacts(),
-        status: validStatus('tyrian-indigo.css'),
+        status: validStatus('vell-indigo.css'),
       } satisfies CliResult<'apply-supervised'>;
     case 'restore-supervised':
       return {
@@ -791,7 +791,7 @@ function writeAccess(blockedPaths: IslandShellWriteAccess['blockedPaths']): Isla
   return {
     writable: blockedPaths.length === 0,
     blockedPaths,
-    issues: blockedPaths.map(({ path }) => `Tyrian cannot write '${path}'.`),
+    issues: blockedPaths.map(({ path }) => `vell cannot write '${path}'.`),
   };
 }
 

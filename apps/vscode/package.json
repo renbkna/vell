@@ -1,7 +1,7 @@
 {
   "name": "tyrian-night",
-  "displayName": "Tyrian Night",
-  "description": "Tyrian Night color theme family with opt-in Island UI",
+  "displayName": "vell",
+  "description": "Indigo, Iris, Pastel and Dawn for VS Code, with optional Island UI.",
   "version": "3.1.0",
   "type": "module",
   "publisher": "renbkna",
@@ -12,14 +12,14 @@
     "assets/icon.png",
     "out/extension.js",
     "out/islandCli.js",
-    "island/tyrian-indigo.css",
-    "island/tyrian-iris.css",
-    "island/tyrian-pastel.css",
-    "island/tyrian-dawn.css",
-    "themes/tyrian-indigo.json",
-    "themes/tyrian-iris.json",
-    "themes/tyrian-pastel.json",
-    "themes/tyrian-dawn.json"
+    "island/vell-indigo.css",
+    "island/vell-iris.css",
+    "island/vell-pastel.css",
+    "island/vell-dawn.css",
+    "themes/vell-indigo.json",
+    "themes/vell-iris.json",
+    "themes/vell-pastel.json",
+    "themes/vell-dawn.json"
   ],
   "engines": {
     "vscode": "^1.118.0"
@@ -32,7 +32,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/renbkna/tyrian-night.git",
+    "url": "https://github.com/renbkna/vell.git",
     "directory": "apps/vscode"
   },
   "main": "./out/extension.js",
@@ -44,51 +44,51 @@
       {
         "label": "Indigo",
         "uiTheme": "vs-dark",
-        "path": "./themes/tyrian-indigo.json"
+        "path": "./themes/vell-indigo.json"
       },
       {
         "label": "Iris",
         "uiTheme": "vs-dark",
-        "path": "./themes/tyrian-iris.json"
+        "path": "./themes/vell-iris.json"
       },
       {
         "label": "Pastel",
         "uiTheme": "vs-dark",
-        "path": "./themes/tyrian-pastel.json"
+        "path": "./themes/vell-pastel.json"
       },
       {
         "label": "Dawn",
         "uiTheme": "vs",
-        "path": "./themes/tyrian-dawn.json"
+        "path": "./themes/vell-dawn.json"
       }
     ],
     "commands": [
       {
         "command": "tyrianNight.applyIslandUi",
         "title": "Apply Island UI",
-        "category": "Tyrian Night"
+        "category": "vell"
       },
       {
         "command": "tyrianNight.repairIslandUi",
         "title": "Repair Island UI",
-        "category": "Tyrian Night"
+        "category": "vell"
       },
       {
         "command": "tyrianNight.restoreClassicUi",
         "title": "Restore Classic UI",
-        "category": "Tyrian Night"
+        "category": "vell"
       },
       {
         "command": "tyrianNight.doctorIslandUi",
         "title": "Doctor Island UI",
-        "category": "Tyrian Night"
+        "category": "vell"
       }
     ]
   },
   "scripts": {
     "bundle": "node -e \"require('node:fs').rmSync('out', { recursive: true, force: true })\" && bun build --target=node --format=esm --outdir=out --sourcemap=none --external=vscode --minify src/extension.ts src/islandCli.ts",
     "watch": "bun run bundle -- --watch",
-    "package:artifact": "node -e \"require('node:fs').mkdirSync('../../dist', { recursive: true })\" && vsce package --no-dependencies --out ../../dist/tyrian-night.vsix"
+    "package:artifact": "node -e \"require('node:fs').mkdirSync('../../dist', { recursive: true })\" && vsce package --no-dependencies --out ../../dist/vell.vsix"
   },
   "devDependencies": {
     "@types/vscode": "^1.118.0",

@@ -15,15 +15,15 @@ import { readLintedUnionSourceCss } from './union/lintUnionCss.mjs';
 const KDE_PACKAGE = Object.freeze({
   author: 'renbkna',
   license: 'Apache-2.0',
-  website: 'https://github.com/renbkna/tyrian-night',
+  website: 'https://github.com/renbkna/vell',
 });
 /** Union 6.8 finds styles at `<data dir>/union/styles/<id>/`; this tree mirrors a data dir. */
 const UNION_STYLES_DIRECTORY = 'desktop/kde/union/styles';
-/** The scheme family name Caelestia registers Tyrian under. */
-const CAELESTIA_SCHEME_NAME = 'tyrian';
+/** The scheme family name Caelestia registers vell under. */
+const CAELESTIA_SCHEME_NAME = 'vell';
 /** Noctalia custom palettes directory and picker family grouping name. */
 const NOCTALIA_PALETTES_DIRECTORY = 'desktop/noctalia/palettes';
-const NOCTALIA_BASE_NAME = 'Tyrian';
+const NOCTALIA_BASE_NAME = 'vell';
 const NOCTALIA_ANSI_NAMES = Object.freeze([
   'black',
   'red',
@@ -36,7 +36,7 @@ const NOCTALIA_ANSI_NAMES = Object.freeze([
 ]);
 const UNION_SCHEME_NAME_PLACEHOLDER = '{{schemeName}}';
 // The source keeps the marker indented inside :root; the tokens replace the whole line.
-const UNION_TOKENS_PLACEHOLDER = '  /* TYRIAN_GENERATED_TOKENS */';
+const UNION_TOKENS_PLACEHOLDER = '  /* VELL_GENERATED_TOKENS */';
 
 /**
  * @typedef {import('./themeDefinition.mjs').ThemeDefinition} ThemeDefinition
@@ -92,27 +92,13 @@ const DESKTOP_GENERATED_OWNERSHIP = [
 ];
 
 /**
- * The id KDE names a theme's colour scheme, Plasma theme and Union style by, as users type it
- * into `plasma-apply-colorscheme`: `tyrian-iris` becomes `TyrianIris`.
- *
- * @param {string} slug
- * @returns {string}
- */
-export function kdeThemeId(slug) {
-  return slug
-    .split('-')
-    .map((part) => `${part.slice(0, 1).toUpperCase()}${part.slice(1)}`)
-    .join('');
-}
-
-/**
  * Caelestia's scheme registry names a variant by its slug without the family prefix.
  *
  * @param {string} slug
  * @returns {string}
  */
 export function caelestiaFlavour(slug) {
-  return slug.replace(/^tyrian-/, '');
+  return slug.replace(/^vell-/, '');
 }
 
 /**
@@ -134,7 +120,7 @@ export function buildDesktopThemeAssets(repository = loadThemeRepository()) {
   const lightNoctaliaVariant = buildNoctaliaVariant(lightEntries[0].theme, lightEntries[0].palette);
 
   return resolved.flatMap(({ source, theme, palette }) => {
-    const kdeFileName = kdeThemeId(source.slug);
+    const kdeFileName = source.slug;
     const plasmaDesktopTheme = `desktop/kde/plasma/desktoptheme/${kdeFileName}`;
     const flavour = caelestiaFlavour(source.slug);
     const mode = source.appearance;
@@ -418,7 +404,7 @@ function buildPlasmaDesktopThemePackageAssets(themeRoot, schemeId, schemeName) {
         KPlugin: {
           Authors: [{ Name: KDE_PACKAGE.author }],
           Category: '',
-          Description: `${schemeName} Plasma desktop theme with generated Tyrian colors, launcher surfaces, taskbar states, and edge glow.`,
+          Description: `${schemeName} Plasma desktop theme with generated vell colors, launcher surfaces, taskbar states, and edge glow.`,
           EnabledByDefault: true,
           Id: schemeId,
           License: KDE_PACKAGE.license,
@@ -454,7 +440,7 @@ function buildUnionStyleMetadata(schemeName) {
   return `${formatJson({
     'input-type': 'css',
     name: schemeName,
-    description: `${schemeName} application style with generated Tyrian colors.`,
+    description: `${schemeName} application style with generated vell colors.`,
     license: KDE_PACKAGE.license,
     url: KDE_PACKAGE.website,
     authors: [KDE_PACKAGE.author],
@@ -476,7 +462,7 @@ function buildUnionCssStyle(cssTemplate, schemeName, palette) {
   const tokens = buildUnionCssTokens(palette);
   const defined = new Set(tokens.map(([name]) => name));
   const unresolved = [
-    ...new Set([...cssTemplate.matchAll(/var\((--tyrian-[a-z0-9-]+)\)/gu)].map(([, name]) => name)),
+    ...new Set([...cssTemplate.matchAll(/var\((--vell-[a-z0-9-]+)\)/gu)].map(([, name]) => name)),
   ].filter((name) => !defined.has(name));
   if (unresolved.length > 0) {
     throw new Error(`Union CSS template references undefined tokens: ${unresolved.join(', ')}.`);
@@ -495,63 +481,63 @@ function buildUnionCssStyle(cssTemplate, schemeName, palette) {
  */
 function buildUnionCssTokens(palette) {
   return [
-    ['--tyrian-background', palette.background],
-    ['--tyrian-foreground', palette.foreground],
-    ['--tyrian-surface-low', palette.surfaceLow],
-    ['--tyrian-surface', palette.surface],
-    ['--tyrian-surface-high', palette.surfaceHigh],
-    ['--tyrian-border', palette.border],
-    ['--tyrian-muted', palette.muted],
-    ['--tyrian-accent', palette.accent],
-    ['--tyrian-on-accent', palette.onAccent],
-    ['--tyrian-selection', palette.selection],
-    ['--tyrian-positive', palette.positive],
-    ['--tyrian-neutral', palette.neutral],
-    ['--tyrian-negative', palette.negative],
-    ['--tyrian-positive-bg', palette.positiveBackground],
-    ['--tyrian-neutral-bg', palette.neutralBackground],
-    ['--tyrian-negative-bg', palette.negativeBackground],
-    ['--tyrian-disabled-fg', palette.muted],
-    ['--tyrian-disabled-bg', palette.surfaceLow],
-    ['--tyrian-window-bg', 'var(--tyrian-background)'],
-    ['--tyrian-panel-bg', 'var(--tyrian-surface-low)'],
-    ['--tyrian-panel-raised-bg', 'var(--tyrian-surface)'],
-    ['--tyrian-control-bg', 'var(--tyrian-surface-low)'],
-    ['--tyrian-control-hover-bg', 'var(--tyrian-surface)'],
-    ['--tyrian-control-active-bg', 'var(--tyrian-selection)'],
-    ['--tyrian-control-disabled-bg', 'var(--tyrian-disabled-bg)'],
-    ['--tyrian-field-bg', 'var(--tyrian-background)'],
-    ['--tyrian-field-placeholder', palette.fieldPlaceholder],
-    ['--tyrian-row-hover-bg', 'var(--tyrian-surface)'],
-    ['--tyrian-row-selected-bg', 'var(--tyrian-selection)'],
-    ['--tyrian-indicator-bg', 'var(--tyrian-surface-high)'],
-    ['--tyrian-indicator-checked-bg', 'var(--tyrian-accent)'],
-    ['--tyrian-track-bg', 'var(--tyrian-surface-low)'],
-    ['--tyrian-fill-bg', 'var(--tyrian-accent)'],
-    ['--tyrian-border-color', 'var(--tyrian-border)'],
-    ['--tyrian-border-hover', palette.borderHover],
-    ['--tyrian-focus-ring', palette.focus],
-    ['--tyrian-overlay-modal-bg', 'rgba(0, 0, 0, 0.35)'],
-    ['--tyrian-overlay-modeless-bg', 'rgba(0, 0, 0, 0.18)'],
-    ['--tyrian-shadow-elevation', '0px 2px 24px 0px rgba(0, 0, 0, 0.28)'],
-    ['--tyrian-radius-small', '4px'],
-    ['--tyrian-radius-medium', '5px'],
-    ['--tyrian-radius-large', '10px'],
-    ['--tyrian-pill-radius', '999px'],
-    ['--tyrian-minimal-spacing', '2px'],
-    ['--tyrian-small-spacing', '4px'],
-    ['--tyrian-medium-spacing', '6px'],
-    ['--tyrian-large-spacing', '8px'],
-    ['--tyrian-grid-unit', '18px'],
-    ['--tyrian-icon-small', '16px'],
-    ['--tyrian-icon-small-medium', '22px'],
-    ['--tyrian-icon-medium', '32px'],
-    ['--tyrian-small-element', '16px'],
-    ['--tyrian-medium-element', '24px'],
-    ['--tyrian-large-element', '32px'],
-    ['--tyrian-scrollbar-size', '20px'],
-    ['--tyrian-menu-width', '150px'],
-    ['--tyrian-field-width', '200px'],
+    ['--vell-background', palette.background],
+    ['--vell-foreground', palette.foreground],
+    ['--vell-surface-low', palette.surfaceLow],
+    ['--vell-surface', palette.surface],
+    ['--vell-surface-high', palette.surfaceHigh],
+    ['--vell-border', palette.border],
+    ['--vell-muted', palette.muted],
+    ['--vell-accent', palette.accent],
+    ['--vell-on-accent', palette.onAccent],
+    ['--vell-selection', palette.selection],
+    ['--vell-positive', palette.positive],
+    ['--vell-neutral', palette.neutral],
+    ['--vell-negative', palette.negative],
+    ['--vell-positive-bg', palette.positiveBackground],
+    ['--vell-neutral-bg', palette.neutralBackground],
+    ['--vell-negative-bg', palette.negativeBackground],
+    ['--vell-disabled-fg', palette.muted],
+    ['--vell-disabled-bg', palette.surfaceLow],
+    ['--vell-window-bg', 'var(--vell-background)'],
+    ['--vell-panel-bg', 'var(--vell-surface-low)'],
+    ['--vell-panel-raised-bg', 'var(--vell-surface)'],
+    ['--vell-control-bg', 'var(--vell-surface-low)'],
+    ['--vell-control-hover-bg', 'var(--vell-surface)'],
+    ['--vell-control-active-bg', 'var(--vell-selection)'],
+    ['--vell-control-disabled-bg', 'var(--vell-disabled-bg)'],
+    ['--vell-field-bg', 'var(--vell-background)'],
+    ['--vell-field-placeholder', palette.fieldPlaceholder],
+    ['--vell-row-hover-bg', 'var(--vell-surface)'],
+    ['--vell-row-selected-bg', 'var(--vell-selection)'],
+    ['--vell-indicator-bg', 'var(--vell-surface-high)'],
+    ['--vell-indicator-checked-bg', 'var(--vell-accent)'],
+    ['--vell-track-bg', 'var(--vell-surface-low)'],
+    ['--vell-fill-bg', 'var(--vell-accent)'],
+    ['--vell-border-color', 'var(--vell-border)'],
+    ['--vell-border-hover', palette.borderHover],
+    ['--vell-focus-ring', palette.focus],
+    ['--vell-overlay-modal-bg', 'rgba(0, 0, 0, 0.35)'],
+    ['--vell-overlay-modeless-bg', 'rgba(0, 0, 0, 0.18)'],
+    ['--vell-shadow-elevation', '0px 2px 24px 0px rgba(0, 0, 0, 0.28)'],
+    ['--vell-radius-small', '4px'],
+    ['--vell-radius-medium', '5px'],
+    ['--vell-radius-large', '10px'],
+    ['--vell-pill-radius', '999px'],
+    ['--vell-minimal-spacing', '2px'],
+    ['--vell-small-spacing', '4px'],
+    ['--vell-medium-spacing', '6px'],
+    ['--vell-large-spacing', '8px'],
+    ['--vell-grid-unit', '18px'],
+    ['--vell-icon-small', '16px'],
+    ['--vell-icon-small-medium', '22px'],
+    ['--vell-icon-medium', '32px'],
+    ['--vell-small-element', '16px'],
+    ['--vell-medium-element', '24px'],
+    ['--vell-large-element', '32px'],
+    ['--vell-scrollbar-size', '20px'],
+    ['--vell-menu-width', '150px'],
+    ['--vell-field-width', '200px'],
   ];
 }
 
@@ -1145,8 +1131,8 @@ function buildDmsTheme(name, mode, colours, palette) {
 }
 
 /**
- * Noctalia v5 custom palette (Format 2): each dark Tyrian variant pairs with the
- * family's light counterpart so dark/light switching stays inside Tyrian.
+ * Noctalia v5 custom palette (Format 2): each dark vell variant pairs with the
+ * family's light counterpart so dark/light switching stays inside vell.
  * Noctalia derives extended container shades from these 16 core roles and feeds
  * the terminal block directly into its app templates.
  *

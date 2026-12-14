@@ -1,0 +1,19 @@
+[theme]
+name = "vell-pastel"
+
+[colors]
+Base = "#DDD6E5"
+Title = "#D0ACEA"
+Important = "#D0ACEA"
+Guidance = "#ACA2B4"
+Annotation = "#ACA2B4"
+Muted = "#ACA2B4"
+AlertInfo = "#74AF7F"
+AlertWarn = "#DDB780"
+AlertError = "#D0ACEA"
+SyntaxCommand = "#A6C3F9"
+SyntaxFlag = "#DDB780"
+SyntaxString = "#94C399"
+SyntaxVariable = "#DEA7C8"
+SyntaxOperator = "#C4A1E3"
+SyntaxComment = "#9D94A5"

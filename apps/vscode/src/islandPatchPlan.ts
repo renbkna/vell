@@ -5,8 +5,8 @@ import {
   type IslandSidecar,
   islandSidecarPathMap,
   islandSidecarPaths,
-  TYRIAN_MARKER_START,
-  TYRIAN_MARKER_END,
+  ISLAND_MARKER_START,
+  ISLAND_MARKER_END,
   WORKBENCH_CSS_LINK,
   WORKBENCH_CHECKSUM_KEY,
   type IslandManifest,
@@ -24,12 +24,12 @@ import {
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const TYRIAN_STYLESHEET_HREF_SOURCE = String.raw`(?:["'](?:[^"']*\/)?${escapeRegExp(ISLAND_CSS_FILE_NAME)}(?:[?#][^"']*)?["']|(?:[^\s"'=<>\x60]*\/)?${escapeRegExp(ISLAND_CSS_FILE_NAME)}(?:[?#][^\s"'=<>\x60]*)?)`;
+const ISLAND_STYLESHEET_HREF_SOURCE = String.raw`(?:["'](?:[^"']*\/)?${escapeRegExp(ISLAND_CSS_FILE_NAME)}(?:[?#][^"']*)?["']|(?:[^\s"'=<>\x60]*\/)?${escapeRegExp(ISLAND_CSS_FILE_NAME)}(?:[?#][^\s"'=<>\x60]*)?)`;
 
-const TYRIAN_STYLESHEET_LINK_SOURCE = String.raw`<link\b[^>]*\bhref\s*=\s*${TYRIAN_STYLESHEET_HREF_SOURCE}[^>]*>`;
+const ISLAND_STYLESHEET_LINK_SOURCE = String.raw`<link\b[^>]*\bhref\s*=\s*${ISLAND_STYLESHEET_HREF_SOURCE}[^>]*>`;
 
-const TYRIAN_STYLESHEET_PATTERN = new RegExp(
-  String.raw`(?:^[\t ]*${TYRIAN_STYLESHEET_LINK_SOURCE}[\t ]*\r?\n?|${TYRIAN_STYLESHEET_LINK_SOURCE})`,
+const ISLAND_STYLESHEET_PATTERN = new RegExp(
+  String.raw`(?:^[\t ]*${ISLAND_STYLESHEET_LINK_SOURCE}[\t ]*\r?\n?|${ISLAND_STYLESHEET_LINK_SOURCE})`,
   'gimu'
 );
 
@@ -60,15 +60,15 @@ export type RestorePlan =
       productJson: string;
     }
   | {
-      kind: 'strip-tyrian-block';
+      kind: 'strip-vell-block';
       html: string;
       productJson: string;
     };
 
 /** The restore decision; the stripped content is built only when restore runs. */
 type RestoreDecision =
-  | Exclude<RestorePlan, { kind: 'strip-tyrian-block' }>
-  | { kind: 'strip-tyrian-block' };
+  | Exclude<RestorePlan, { kind: 'strip-vell-block' }>
+  | { kind: 'strip-vell-block' };
 
 /**
  * Classify one app root. A missing workbench file is a VS Code layout Island UI
@@ -96,7 +96,7 @@ export async function inspectIslandRoot(
   const manifestContent = sidecars.get(paths.manifestPath);
   const backupHtml = sidecars.get(paths.backupHtmlPath);
   const backupProductJson = sidecars.get(paths.backupProductJsonPath);
-  const blockState = readTyrianBlockState(currentHtml);
+  const blockState = readIslandBlockState(currentHtml);
   const active = blockState !== 'absent';
   const cssExists = cssContent !== undefined;
   const manifest = parseManifest(manifestContent);
@@ -104,8 +104,8 @@ export async function inspectIslandRoot(
   const manifestShapeValid = manifestExists && manifest !== undefined;
   const backupHtmlExists = backupHtml !== undefined;
   const backupProductExists = backupProductJson !== undefined;
-  const hasTyrianSidecars = [...sidecars.values()].some((content) => content !== undefined);
-  const managed = desired.kind === 'enabled' || hasTyrianSidecars;
+  const hasIslandSidecars = [...sidecars.values()].some((content) => content !== undefined);
+  const managed = desired.kind === 'enabled' || hasIslandSidecars;
   const workbenchChecksum = sha256Base64(currentHtml);
   const checksumMatches = productWorkbenchChecksum === workbenchChecksum;
   const backupMismatch = backupHtmlExists !== backupProductExists;
@@ -134,30 +134,29 @@ export async function inspectIslandRoot(
     backupProductJson !== undefined
       ? { html: backupHtml, productJson: backupProductJson }
       : undefined;
-  // Each condition that makes the Tyrian evidence untrustworthy, with the issue it reports.
+  // Each condition that makes the vell evidence untrustworthy, with the issue it reports.
   const brokenBackupIssues = [
-    blockState === 'malformed' &&
-      'Tyrian workbench patch markers or stylesheet link are malformed.',
+    blockState === 'malformed' && 'vell workbench patch markers or stylesheet link are malformed.',
     registration.kind === 'corrupt' && registration.reason,
     active &&
       !registered &&
-      'Tyrian patch evidence exists without its required desired-state record.',
+      'vell patch evidence exists without its required desired-state record.',
     manifest !== undefined &&
       recordedCssFile !== undefined &&
       manifest.desiredCssFile !== recordedCssFile &&
-      'Tyrian manifest style does not match the desired-state record.',
-    backupMismatch && 'Tyrian backup files are incomplete.',
-    backupPairInvalid && 'Tyrian backup checksum does not match the backup workbench HTML.',
-    manifestExists && !manifestShapeValid && 'Tyrian manifest exists but is invalid.',
+      'vell manifest style does not match the desired-state record.',
+    backupMismatch && 'vell backup files are incomplete.',
+    backupPairInvalid && 'vell backup checksum does not match the backup workbench HTML.',
+    manifestExists && !manifestShapeValid && 'vell manifest exists but is invalid.',
     ...manifestProofIssues,
-    active && !manifestExists && 'Tyrian marker is present but the manifest file is missing.',
-    active && !cssExists && 'Tyrian marker is present but the stylesheet is missing.',
+    active && !manifestExists && 'vell marker is present but the manifest file is missing.',
+    active && !cssExists && 'vell marker is present but the stylesheet is missing.',
   ].filter((issue) => typeof issue === 'string');
   const brokenBackup = brokenBackupIssues.length > 0;
   const issues = [
-    ...(active ? ['Tyrian workbench patch evidence is present.'] : []),
-    ...(hasTyrianSidecars ? ['Tyrian-managed sidecar files are present.'] : []),
-    ...(registered ? ['Tyrian registry contains this app root.'] : []),
+    ...(active ? ['vell workbench patch evidence is present.'] : []),
+    ...(hasIslandSidecars ? ['vell-managed sidecar files are present.'] : []),
+    ...(registered ? ['vell registry contains this app root.'] : []),
     ...(productLayout.kind === 'unsupported'
       ? [productLayout.reason]
       : checksumMatches
@@ -181,15 +180,15 @@ export async function inspectIslandRoot(
   }
 
   const verificationPassed = classification === 'clean' || classification === 'patched';
-  // Restore must not leave a Tyrian-evidenced root in checksum-mismatch state,
+  // Restore must not leave a vell-evidenced root in checksum-mismatch state,
   // even when a higher-priority classification reports broken sidecars.
   const restore: RestoreDecision =
-    !active && !hasTyrianSidecars
+    !active && !hasIslandSidecars
       ? { kind: 'noop' }
       : active && trustedBackup !== undefined
         ? { kind: 'restore-from-backup', ...trustedBackup }
         : active || !checksumMatches
-          ? { kind: 'strip-tyrian-block' }
+          ? { kind: 'strip-vell-block' }
           : { kind: 'remove-managed-state' };
   const receipt =
     manifest === undefined
@@ -251,12 +250,12 @@ export async function buildIslandApplyPlan(options: {
   if (!isIslandCssAssetName(desiredCssFile)) {
     throw new IslandShellFailure(
       'unsupported',
-      `Unsupported Tyrian Island CSS asset name '${desiredCssFile}'.`
+      `Unsupported vell Island CSS asset name '${desiredCssFile}'.`
     );
   }
   const existingManifest = parseManifest(currentSidecars.get(sidecarPaths.manifest));
 
-  const baseHtml = stripTyrianBlock(currentHtml);
+  const baseHtml = stripIslandBlock(currentHtml);
   const baseProductJson = setWorkbenchChecksum(currentProductJson, baseHtml);
   const cssHash = sha256Base64(cssSource).substring(0, 12);
   const patchedHtml = injectIslandStylesheet(baseHtml, cssHash);
@@ -302,10 +301,10 @@ export async function buildIslandApplyPlan(options: {
 }
 
 export function buildRestorePlan(state: IslandRootState): RestorePlan {
-  if (state.restore.kind !== 'strip-tyrian-block') return state.restore;
-  const html = stripTyrianBlock(state.currentHtml);
+  if (state.restore.kind !== 'strip-vell-block') return state.restore;
+  const html = stripIslandBlock(state.currentHtml);
   return {
-    kind: 'strip-tyrian-block',
+    kind: 'strip-vell-block',
     html,
     productJson: setWorkbenchChecksum(state.currentProductJson, html),
   };
@@ -320,7 +319,7 @@ export async function verifyIslandClassification(
   const { status } = await inspectIslandRoot(appRoot, registration);
   if (status.classification !== expected) {
     throw new Error(
-      `Tyrian Night verification failed: expected a ${expected} installation, found ${status.classification}. ${status.issues.join(' ')}`
+      `vell verification failed: expected a ${expected} installation, found ${status.classification}. ${status.issues.join(' ')}`
     );
   }
 }
@@ -347,26 +346,26 @@ async function readLayoutFile(filePath: string): Promise<string> {
   return content;
 }
 
-function stripTyrianBlock(html: string): string {
+function stripIslandBlock(html: string): string {
   const markerStartPattern = new RegExp(
-    String.raw`^[\t ]*${escapeRegExp(TYRIAN_MARKER_START)}[\t ]*\r?\n?`,
+    String.raw`^[\t ]*${escapeRegExp(ISLAND_MARKER_START)}[\t ]*\r?\n?`,
     'gmu'
   );
   const markerEndPattern = new RegExp(
-    String.raw`^[\t ]*${escapeRegExp(TYRIAN_MARKER_END)}[\t ]*\r?\n?`,
+    String.raw`^[\t ]*${escapeRegExp(ISLAND_MARKER_END)}[\t ]*\r?\n?`,
     'gmu'
   );
 
   return html
     .replace(markerStartPattern, '')
-    .replace(TYRIAN_STYLESHEET_PATTERN, '')
+    .replace(ISLAND_STYLESHEET_PATTERN, '')
     .replace(markerEndPattern, '');
 }
 
-function readTyrianBlockState(html: string): 'absent' | 'valid' | 'malformed' {
-  const startIndexes = indexesOf(html, TYRIAN_MARKER_START);
-  const endIndexes = indexesOf(html, TYRIAN_MARKER_END);
-  const stylesheetIndexes = [...html.matchAll(TYRIAN_STYLESHEET_PATTERN)].map(
+function readIslandBlockState(html: string): 'absent' | 'valid' | 'malformed' {
+  const startIndexes = indexesOf(html, ISLAND_MARKER_START);
+  const endIndexes = indexesOf(html, ISLAND_MARKER_END);
+  const stylesheetIndexes = [...html.matchAll(ISLAND_STYLESHEET_PATTERN)].map(
     (match) => match.index
   );
 
@@ -408,9 +407,9 @@ function injectIslandStylesheet(html: string, cacheBuster: string): string {
   }
 
   const islandBlock =
-    `${TYRIAN_MARKER_START}\n` +
+    `${ISLAND_MARKER_START}\n` +
     `\t\t<link rel="stylesheet" href="./${ISLAND_CSS_FILE_NAME}?v=${cacheBuster}">\n` +
-    `\t\t${TYRIAN_MARKER_END}\n\t\t`;
+    `\t\t${ISLAND_MARKER_END}\n\t\t`;
 
   return html.replace(WORKBENCH_CSS_LINK, `${islandBlock}${WORKBENCH_CSS_LINK}`);
 }
@@ -489,36 +488,36 @@ function collectManifestRestoreProofIssues(options: {
   const { manifest } = options;
 
   if (manifest.appRoot !== options.appRoot) {
-    issues.push('Tyrian manifest app root does not match this VS Code installation.');
+    issues.push('vell manifest app root does not match this VS Code installation.');
   }
 
   if (manifest.patchedWorkbenchChecksum !== sha256Base64(options.currentHtml)) {
-    issues.push('Tyrian manifest checksum does not match the current workbench HTML.');
+    issues.push('vell manifest checksum does not match the current workbench HTML.');
   }
 
   if (manifest.patchedProductChecksum !== sha256Base64(options.currentProductJson)) {
-    issues.push('Tyrian manifest checksum does not match the current product.json.');
+    issues.push('vell manifest checksum does not match the current product.json.');
   }
 
   if (
     options.cssContent === undefined ||
     manifest.cssChecksum !== sha256Base64(options.cssContent)
   ) {
-    issues.push('Tyrian manifest checksum does not match the injected CSS.');
+    issues.push('vell manifest checksum does not match the injected CSS.');
   }
 
   if (
     options.backupHtml === undefined ||
     manifest.upstreamWorkbenchChecksum !== sha256Base64(options.backupHtml)
   ) {
-    issues.push('Tyrian manifest checksum does not match the backup workbench HTML.');
+    issues.push('vell manifest checksum does not match the backup workbench HTML.');
   }
 
   if (
     options.backupProductJson === undefined ||
     manifest.upstreamProductChecksum !== sha256Base64(options.backupProductJson)
   ) {
-    issues.push('Tyrian manifest checksum does not match the backup product.json.');
+    issues.push('vell manifest checksum does not match the backup product.json.');
   }
 
   return issues;
@@ -547,7 +546,7 @@ export function buildRestoreMutations(state: IslandRootState, plan: RestorePlan)
     content: undefined,
     expectedContent,
   }));
-  if (plan.kind !== 'restore-from-backup' && plan.kind !== 'strip-tyrian-block') {
+  if (plan.kind !== 'restore-from-backup' && plan.kind !== 'strip-vell-block') {
     return sidecarRemovals;
   }
   return [

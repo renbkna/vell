@@ -276,20 +276,21 @@ test('Zed extension manifest is theme-only and installable from the apps/zed dir
   const version = manifest.match(/^version = "([^"]+)"$/mu)?.[1];
 
   expect(manifest).toContain('id = "tyrian-night-theme"');
-  expect(manifest).toContain('name = "Tyrian Night"');
+  expect(manifest).toContain('name = "vell"');
+  expect(manifest).toContain('repository = "https://github.com/renbkna/vell"');
   expect(version).toMatch(/^\d+\.\d+\.\d+$/u);
   expect(manifest).toContain('schema_version = 1');
-  expect(fs.existsSync('apps/zed/themes/tyrian-night.json')).toBe(true);
+  expect(fs.existsSync('apps/zed/themes/vell.json')).toBe(true);
   expect(fs.existsSync('apps/zed/Cargo.toml')).toBe(false);
 });
 
 test('Zed theme asset matches the generated projection of the neutral themes', () => {
-  const zedTheme = readJson<ZedThemeFamily>('apps/zed/themes/tyrian-night.json');
+  const zedTheme = readJson<ZedThemeFamily>('apps/zed/themes/vell.json');
   const generated = buildZedThemeFamily() as ZedThemeFamily;
 
   expect(zedTheme).toEqual(generated);
   expect(zedTheme.$schema).toBe('https://zed.dev/schema/themes/v0.2.0.json');
-  expect(zedTheme.name).toBe('Tyrian Night');
+  expect(zedTheme.name).toBe('vell');
   expect(zedTheme.author).toBe('renbkna');
   expect(zedTheme.themes.map((theme) => [theme.name, theme.appearance])).toEqual([
     ['Indigo', 'dark'],
@@ -300,7 +301,7 @@ test('Zed theme asset matches the generated projection of the neutral themes', (
 });
 
 test('Indigo highlights selected project rows without changing hover, press or text selection', () => {
-  const { themes } = readJson<ZedThemeFamily>('apps/zed/themes/tyrian-night.json');
+  const { themes } = readJson<ZedThemeFamily>('apps/zed/themes/vell.json');
   const indigo = themes.find(({ name }) => name === 'Indigo')!.style;
   expect(indigo['element.selected']).toBe('#1A1F50');
   expect(indigo['element.hover']).toBe('#1D1E24');
@@ -326,7 +327,7 @@ test('every generated Zed color uses a supported hex representation', () => {
 });
 
 test('Zed generation resolves theme membership and identity from the injected root', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-zed-root-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-zed-root-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -358,10 +359,10 @@ test('Zed generation resolves theme membership and identity from the injected ro
     };
     const repository = loadThemeRepository(root);
     const resolved = readSourceTheme(
-      repository.sources.find(({ slug }) => slug === 'tyrian-indigo')!,
+      repository.sources.find(({ slug }) => slug === 'vell-indigo')!,
       repository
     );
-    const baseline = sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-indigo')!);
+    const baseline = sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'vell-indigo')!);
 
     const generated = buildZedThemeFamily(repository) as ZedThemeFamily;
     const injectedTheme = generated.themes.find(({ name }) => name === 'Injected Zed Indigo')!;
@@ -379,7 +380,7 @@ test('Zed generation resolves theme membership and identity from the injected ro
 });
 
 test('Zed generation owns the complete themes directory', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-zed-ownership-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-zed-ownership-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -390,7 +391,7 @@ test('Zed generation owns the complete themes directory', () => {
 
     syncZedThemeFamily(loadThemeRepository(root));
 
-    expect(fs.readdirSync(path.join(root, 'apps/zed/themes'))).toEqual(['tyrian-night.json']);
+    expect(fs.readdirSync(path.join(root, 'apps/zed/themes'))).toEqual(['vell.json']);
     expect(fs.readFileSync(path.join(root, 'apps/zed/LICENSE'))).toEqual(
       fs.readFileSync('LICENSE')
     );
@@ -400,7 +401,7 @@ test('Zed generation owns the complete themes directory', () => {
 });
 
 test('Zed theme emits exactly the pinned style keys and syntax captures', () => {
-  const zedTheme = readJson<ZedThemeFamily>('apps/zed/themes/tyrian-night.json');
+  const zedTheme = readJson<ZedThemeFamily>('apps/zed/themes/vell.json');
 
   for (const theme of zedTheme.themes) {
     expect(Object.keys(theme.style).sort()).toEqual([...EXPECTED_ZED_THEME_STYLE_KEYS].sort());
@@ -411,7 +412,7 @@ test('Zed theme emits exactly the pinned style keys and syntax captures', () => 
 });
 
 test('Zed theme maps UI, syntax, and terminal colors from their neutral owners', () => {
-  const zedTheme = readJson<ZedThemeFamily>('apps/zed/themes/tyrian-night.json');
+  const zedTheme = readJson<ZedThemeFamily>('apps/zed/themes/vell.json');
 
   for (const theme of zedTheme.themes) {
     const source = themeNamed(theme.name);
@@ -514,7 +515,7 @@ test('Zed bracket accents are exact source projections and dim ANSI colors prese
   }
 });
 
-test('Zed example semantic token rules resolve to Tyrian syntax styles', () => {
+test('Zed example semantic token rules resolve to vell syntax styles', () => {
   const settings = readJson<Record<string, any>>('apps/zed/settings.example.json');
   const syntax = (buildZedThemeFamily() as ZedThemeFamily).themes[0]!.style.syntax;
 

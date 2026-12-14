@@ -166,7 +166,7 @@ export function decodeIslandCliInvocation(argv: readonly string[]): IslandCliInv
   const [command, ...args] = argv;
   if (command === undefined || !Object.hasOwn(ISLAND_CLI_WIRE, command)) {
     throw new Error(
-      `Unknown Tyrian Night CLI command. Use ${Object.keys(ISLAND_CLI_WIRE)
+      `Unknown vell CLI command. Use ${Object.keys(ISLAND_CLI_WIRE)
         .map((name) => `'${name}'`)
         .join(', ')}.`
     );

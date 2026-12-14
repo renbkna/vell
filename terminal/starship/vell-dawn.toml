@@ -1,0 +1,150 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+palette = "vell_dawn"
+add_newline = true
+
+format = """
+[▎](fg:accent)\
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_status\
+$fill\
+$status\
+$cmd_duration\
+$jobs\
+$direnv\
+$c\
+$rust\
+$golang\
+$nodejs\
+$bun\
+$python\
+$java\
+$docker_context\
+$line_break\
+[▎](fg:surface)$character"""
+
+[username]
+style_user = "fg:muted"
+style_root = "bold fg:danger"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = true
+style = "fg:muted"
+format = "[@$hostname ]($style)"
+
+[directory]
+style = "bold fg:text"
+read_only = " 󰌾"
+read_only_style = "fg:danger"
+format = "[$path]($style)[$read_only]($read_only_style)"
+truncation_length = 3
+truncation_symbol = ""
+
+[c]
+symbol = ""
+version_format = "${raw}"
+format = "[$symbol](fg:c) [$version](fg:muted)  "
+
+[rust]
+symbol = ""
+version_format = "${raw}"
+format = "[$symbol](fg:rust) [$version](fg:muted)  "
+
+[golang]
+symbol = ""
+version_format = "${raw}"
+format = "[$symbol](fg:golang) [$version](fg:muted)  "
+
+[nodejs]
+symbol = ""
+version_format = "${raw}"
+format = "[$symbol](fg:nodejs) [$version](fg:muted)  "
+
+[bun]
+symbol = ""
+version_format = "${raw}"
+format = "[$symbol](fg:bun) [$version](fg:muted)  "
+
+[python]
+symbol = ""
+version_format = "${raw}"
+format = "[$symbol](fg:python) [$version](fg:muted)  "
+
+[java]
+symbol = ""
+version_format = "${raw}"
+format = "[$symbol](fg:java) [$version](fg:muted)  "
+
+[docker_context]
+symbol = ""
+format = "[$symbol](fg:docker_context) [$context](fg:muted)  "
+
+[git_branch]
+symbol = ""
+style = "fg:command"
+format = "[  ·  ](fg:muted)[$symbol $branch]($style)"
+
+[git_status]
+style = "fg:warning"
+format = "([  ·  ](fg:muted)[$conflicted$staged$modified$renamed$deleted$untracked$ahead_behind]($style))"
+stashed = ""
+ahead = "↑"
+behind = "↓"
+diverged = "↑↓"
+
+[fill]
+symbol = " "
+
+[status]
+disabled = false
+symbol = "󰅖"
+style = "fg:danger"
+format = "[$symbol $status]($style)  "
+
+[cmd_duration]
+min_time = 2000
+style = "fg:muted"
+format = "[$duration]($style)  "
+
+[direnv]
+disabled = false
+style = "fg:muted"
+format = "[direnv $loaded]($style)  "
+
+[jobs]
+style = "fg:focus"
+format = "[$number running]($style)  "
+
+[time]
+disabled = true
+
+[character]
+success_symbol = "[ ❯](fg:success)"
+error_symbol = "[ ❯](fg:danger)"
+vimcmd_symbol = "[ ❮](fg:focus)"
+
+[line_break]
+disabled = false
+
+[palettes.vell_dawn]
+surface = "#DEDAEF"
+text = "#2D2332"
+muted = "#6A5C6F"
+accent = "#784296"
+focus = "#763D95"
+command = "#4C578F"
+success = "#2F6933"
+danger = "#A0323C"
+warning = "#745114"
+c = "#49559B"
+rust = "#804E2F"
+golang = "#006681"
+nodejs = "#366B28"
+bun = "#645A4C"
+python = "#1F6093"
+java = "#913E38"
+docker_context = "#185F98"

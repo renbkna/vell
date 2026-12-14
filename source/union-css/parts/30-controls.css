@@ -4,17 +4,17 @@ toolbutton,
 combobox,
 roundbutton,
 delaybutton {
-  width: var(--tyrian-large-element);
-  height: var(--tyrian-large-element);
-  padding: var(--tyrian-large-spacing);
-  spacing: var(--tyrian-small-spacing);
+  width: var(--vell-large-element);
+  height: var(--vell-large-element);
+  padding: var(--vell-large-spacing);
+  spacing: var(--vell-small-spacing);
   layout-alignment: content fill fill 0;
   text-alignment-horizontal: center;
   icon-alignment-horizontal: center;
-  background-color: var(--tyrian-control-bg);
-  border: 1px solid var(--tyrian-border-color);
-  border-radius: var(--tyrian-radius-medium);
-  color: var(--tyrian-foreground);
+  background-color: var(--vell-control-bg);
+  border: 1px solid var(--vell-border-color);
+  border-radius: var(--vell-radius-medium);
+  color: var(--vell-foreground);
 }
 
 abstractbutton:hovered,
@@ -23,8 +23,8 @@ toolbutton:hovered,
 combobox:hovered,
 roundbutton:hovered,
 delaybutton:hovered {
-  background-color: var(--tyrian-control-hover-bg);
-  border-color: var(--tyrian-border-hover);
+  background-color: var(--vell-control-hover-bg);
+  border-color: var(--vell-border-hover);
 }
 
 abstractbutton:pressed,
@@ -33,16 +33,16 @@ toolbutton:pressed,
 combobox:pressed,
 roundbutton:pressed,
 delaybutton:pressed {
-  background-color: var(--tyrian-control-active-bg);
-  border-color: var(--tyrian-border-hover);
+  background-color: var(--vell-control-active-bg);
+  border-color: var(--vell-border-hover);
 }
 
 abstractbutton:checked,
 button:checked,
 toolbutton:checked,
 roundbutton:checked {
-  background-color: var(--tyrian-selection);
-  border-color: var(--tyrian-focus-ring);
+  background-color: var(--vell-selection);
+  border-color: var(--vell-focus-ring);
 }
 
 abstractbutton:disabled,
@@ -51,9 +51,9 @@ toolbutton:disabled,
 combobox:disabled,
 roundbutton:disabled,
 delaybutton:disabled {
-  color: var(--tyrian-disabled-fg);
-  background-color: var(--tyrian-control-disabled-bg);
-  border-color: var(--tyrian-border-color);
+  color: var(--vell-disabled-fg);
+  background-color: var(--vell-control-disabled-bg);
+  border-color: var(--vell-border-color);
   box-shadow: none;
 }
 
@@ -63,7 +63,7 @@ toolbutton:visual-focus,
 combobox:visual-focus,
 roundbutton:visual-focus,
 delaybutton:visual-focus {
-  outline: 2px solid var(--tyrian-focus-ring);
+  outline: 2px solid var(--vell-focus-ring);
 }
 
 abstractbutton.flat,
@@ -81,7 +81,7 @@ button.flat:hovered,
 combobox.flat:hovered,
 roundbutton.flat:hovered,
 toolbutton:hovered {
-  background-color: var(--tyrian-control-hover-bg);
+  background-color: var(--vell-control-hover-bg);
 }
 
 abstractbutton.flat:pressed,
@@ -89,7 +89,7 @@ button.flat:pressed,
 combobox.flat:pressed,
 roundbutton.flat:pressed,
 toolbutton:pressed {
-  background-color: var(--tyrian-control-active-bg);
+  background-color: var(--vell-control-active-bg);
 }
 
 button.with-icon,
@@ -98,68 +98,68 @@ roundbutton.with-icon,
 delaybutton.with-icon,
 combobox[display="icon"],
 tabbutton.with-icon {
-  spacing: var(--tyrian-small-spacing);
+  spacing: var(--vell-small-spacing);
 }
 
 toolbutton.raised {
-  background-color: var(--tyrian-control-bg);
-  border: 1px solid var(--tyrian-border-color);
+  background-color: var(--vell-control-bg);
+  border: 1px solid var(--vell-border-color);
 }
 
 roundbutton {
-  border-radius: var(--tyrian-pill-radius);
+  border-radius: var(--vell-pill-radius);
 }
 
 combobox > indicator,
 abstractbutton.with-menu > indicator,
 button.with-menu > indicator,
 toolbutton.with-menu > indicator {
-  width: var(--tyrian-icon-small);
-  height: var(--tyrian-icon-small);
+  width: var(--vell-icon-small);
+  height: var(--vell-icon-small);
   icon-name: "arrow-down-symbolic";
-  icon-color: var(--tyrian-foreground);
+  icon-color: var(--vell-foreground);
   layout-alignment: content end center 0;
 }
 
 toolseparator {
-  background-color: var(--tyrian-border-color);
+  background-color: var(--vell-border-color);
 }
 
 toolseparator.horizontal {
-  width: var(--tyrian-large-element);
+  width: var(--vell-large-element);
   height: 1px;
-  inset: 0px var(--tyrian-small-spacing);
+  inset: 0px var(--vell-small-spacing);
 }
 
 toolseparator.vertical {
   width: 1px;
-  height: var(--tyrian-large-element);
-  inset: var(--tyrian-small-spacing) 0px;
+  height: var(--vell-large-element);
+  inset: var(--vell-small-spacing) 0px;
 }
 
 delaybutton > fill {
-  border-radius: var(--tyrian-radius-medium);
-  border: 1px solid var(--tyrian-border-hover);
-  background-color: var(--tyrian-fill-bg);
+  border-radius: var(--vell-radius-medium);
+  border: 1px solid var(--vell-border-hover);
+  background-color: var(--vell-fill-bg);
 }
 
 tumbler {
   width: 60px;
   height: 200px;
-  background-color: var(--tyrian-panel-bg);
+  background-color: var(--vell-panel-bg);
 }
 
 tumbler text {
   text-alignment-horizontal: center;
-  color: var(--tyrian-muted);
+  color: var(--vell-muted);
 }
 
 tumbler text:highlighted {
-  color: var(--tyrian-accent);
+  color: var(--vell-accent);
 }
 
 toolbar,
 applicationheader {
-  background-color: var(--tyrian-panel-bg);
-  border-bottom: 1px solid var(--tyrian-border-color);
+  background-color: var(--vell-panel-bg);
+  border-bottom: 1px solid var(--vell-border-color);
 }

@@ -1,0 +1,19 @@
+[theme]
+name = "vell-iris"
+
+[colors]
+Base = "#E3E3E9"
+Title = "#9A7AE3"
+Important = "#9A7AE3"
+Guidance = "#7E7E87"
+Annotation = "#7E7E87"
+Muted = "#7E7E87"
+AlertInfo = "#589A58"
+AlertWarn = "#DA975F"
+AlertError = "#9A7AE3"
+SyntaxCommand = "#A482EF"
+SyntaxFlag = "#DA975F"
+SyntaxString = "#5DA15D"
+SyntaxVariable = "#D27495"
+SyntaxOperator = "#BA6AB6"
+SyntaxComment = "#7A747B"

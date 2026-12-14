@@ -1,4 +1,4 @@
-# Tyrian Night for Atuin
+# vell for Atuin
 
 `themes/<variant>.toml` colours Atuin's history search in that variant: commands are highlighted like the [fish](../fish/README.md) command line, times are muted, and the selected row takes the cursor colour.
 
@@ -6,10 +6,10 @@ Link the chosen variant into Atuin's theme directory and name it in `~/.config/a
 
 ```sh
 mkdir -p ~/.config/atuin/themes
-ln -sfn /path/to/tyrian-night/terminal/atuin/themes/tyrian-indigo.toml ~/.config/atuin/themes/tyrian-indigo.toml
+ln -sfn /path/to/vell/terminal/atuin/themes/vell-indigo.toml ~/.config/atuin/themes/vell-indigo.toml
 ```
 
 ```toml
 [theme]
-name = "tyrian-indigo"
+name = "vell-indigo"
 ```

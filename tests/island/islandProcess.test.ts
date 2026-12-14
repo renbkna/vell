@@ -53,5 +53,5 @@ test('a nonzero exit with an envelope rejects with the typed failure', async () 
 test('successful non-JSON output is reported as invalid CLI output', async () => {
   await expect(
     runIslandJsonProcess([process.execPath, '-e', 'console.log("not json")'])
-  ).rejects.toThrow('Tyrian Night CLI returned invalid output');
+  ).rejects.toThrow('vell CLI returned invalid output');
 });

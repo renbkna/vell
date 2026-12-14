@@ -1,0 +1,20 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "renbkna"
+      }
+    ],
+    "Category": "",
+    "Description": "Pastel Plasma desktop theme with generated vell colors, launcher surfaces, taskbar states, and edge glow.",
+    "EnabledByDefault": true,
+    "Id": "vell-pastel",
+    "License": "Apache-2.0",
+    "Name": "Pastel",
+    "ServiceTypes": [
+      "Plasma/Theme"
+    ],
+    "Website": "https://github.com/renbkna/vell"
+  },
+  "X-Plasma-API": "5.0"
+}

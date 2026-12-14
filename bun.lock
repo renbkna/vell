@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "tyrian-night-workspace",
+      "name": "vell-workspace",
       "devDependencies": {
         "@biomejs/biome": "^2.6.4",
         "@types/bun": "1.4.4",

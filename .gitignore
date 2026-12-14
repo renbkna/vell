@@ -22,4 +22,4 @@ apps/vscode/LICENSE
 apps/vscode/assets/icon.png
 
 # Generated theme/package artifacts
-apps/vscode/island/tyrian-*.css
+apps/vscode/island/vell-*.css

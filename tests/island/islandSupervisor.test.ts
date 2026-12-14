@@ -36,7 +36,7 @@ let testRoot: string;
 
 beforeEach(async () => {
   previousHome = process.env.HOME;
-  testRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'tyrian-night-supervisor-test-'));
+  testRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'vell-supervisor-test-'));
   registryHome = path.join(testRoot, 'home');
   process.env.HOME = registryHome;
   await fs.mkdir(registryHome, { recursive: true });
@@ -137,7 +137,7 @@ test('mutation facts are read from every node of an error graph', () => {
 });
 
 test('public failure normalization preserves both actionable aggregate causes', () => {
-  const message = 'Tyrian changed Island files before the operation failed.';
+  const message = 'vell changed Island files before the operation failed.';
   const failure = new IslandPartialMutationError(
     message,
     { physicalChanged: true },
@@ -175,7 +175,7 @@ test('a failure is permission-owned only when every leaf cause is a permission e
 test('a partial-mutation wrapper and its causes share one failure code', () => {
   const permission = Object.assign(new Error('EACCES: denied'), { code: 'EACCES' });
   const failure = describeIslandShellFailure(
-    new IslandPartialMutationError('Tyrian changed Island files.', {}, { cause: permission })
+    new IslandPartialMutationError('vell changed Island files.', {}, { cause: permission })
   );
 
   expect(failure.code).toBe('permission-required');
@@ -260,7 +260,7 @@ test('an existing root without workbench files recommends manual recovery, not p
 test('a product.json without the workbench checksum is an unsupported layout, not a repair', async () => {
   const appRoot = await createAppRoot('missing-checksum-key');
   await fs.writeFile(buildIslandPatchPaths(appRoot).productJsonPath, '{ "checksums": {} }\n');
-  await publishManagedRootRecord(appRoot, 'tyrian-indigo.css', { registryHome });
+  await publishManagedRootRecord(appRoot, 'vell-indigo.css', { registryHome });
 
   await expect(
     readIslandUiSupervisorStatuses({ preferredAppRoots: [appRoot], registryHome })
@@ -545,7 +545,7 @@ test('converge applies the desired style instead of the repair fallback', async 
   const islandDirectory = await writeIslandDirectory();
   await applyIslandShell({
     appRoot,
-    cssSourcePath: path.join(islandDirectory, 'tyrian-iris.css'),
+    cssSourcePath: path.join(islandDirectory, 'vell-iris.css'),
     themeVersion: 'test',
     registryHome,
   });
@@ -554,7 +554,7 @@ test('converge applies the desired style instead of the repair fallback', async 
     appRoot,
     islandDirectory,
     themeVersion: 'test',
-    intent: { kind: 'repair', fallbackCssFile: 'tyrian-indigo.css' },
+    intent: { kind: 'repair', fallbackCssFile: 'vell-indigo.css' },
     registryHome,
   });
 
@@ -562,8 +562,29 @@ test('converge applies the desired style instead of the repair fallback', async 
     action: 'apply',
     result: {
       kind: 'already-current',
-      status: { desired: { kind: 'enabled', cssFile: 'tyrian-iris.css' } },
+      status: { desired: { kind: 'enabled', cssFile: 'vell-iris.css' } },
     },
+  });
+});
+
+test('startup carries a saved pre-rename Island style forward to its matching asset', async () => {
+  const appRoot = await createAppRoot('renamed-style');
+  const islandDirectory = await writeIslandDirectory();
+  await publishManagedRootRecord(appRoot, 'tyrian-iris.css', { registryHome });
+  const options = {
+    appRoot,
+    islandDirectory,
+    themeVersion: 'test',
+    registryHome,
+    intent: { kind: 'startup' as const },
+  };
+  await expect(convergeIslandUiSupervised(options)).resolves.toMatchObject({
+    action: 'apply',
+    result: { kind: 'applied', status: { desired: { kind: 'enabled', cssFile: 'vell-iris.css' } } },
+  });
+  await expect(convergeIslandUiSupervised(options)).resolves.toMatchObject({
+    action: 'apply',
+    result: { kind: 'already-current' },
   });
 });
 
@@ -572,7 +593,7 @@ test('startup converge restores leftover Island files; repair without a style ke
   const islandDirectory = await writeIslandDirectory();
   await applyIslandShell({
     appRoot,
-    cssSourcePath: path.join(islandDirectory, 'tyrian-indigo.css'),
+    cssSourcePath: path.join(islandDirectory, 'vell-indigo.css'),
     themeVersion: 'test',
     registryHome,
   });
@@ -605,7 +626,7 @@ test('converge rejects an unavailable desired style before changing app files', 
       appRoot,
       islandDirectory,
       themeVersion: 'test',
-      intent: { kind: 'repair', fallbackCssFile: 'tyrian-indigo.css' },
+      intent: { kind: 'repair', fallbackCssFile: 'vell-indigo.css' },
       registryHome,
     })
   ).rejects.toMatchObject({
@@ -636,7 +657,7 @@ test('converge refuses a corrupt desired-state record', async () => {
 async function writeIslandDirectory(): Promise<string> {
   const islandDirectory = path.join(testRoot, 'island');
   await fs.mkdir(islandDirectory, { recursive: true });
-  for (const name of ['tyrian-indigo.css', 'tyrian-iris.css']) {
+  for (const name of ['vell-indigo.css', 'vell-iris.css']) {
     await fs.writeFile(
       path.join(islandDirectory, name),
       `.monaco-workbench { color: ${name}; }\n`,

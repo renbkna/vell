@@ -1,22 +1,26 @@
-<img src="assets/icon.png" width="104" height="104" align="right" alt="An ink swallow perched on a wire against a cobalt sky">
+<img src="assets/icon.png" width="104" height="104" align="right" alt="an ink swallow on a wire against a cobalt sky">
 
-# Tyrian Night
+# vell
 
-**Indigo, Iris, Pastel and Dawn** for [Zed](#zed) and [VS Code](#vs-code), with matching [terminal and desktop colors](#terminal-and-desktop).
+vell made themes. pun intended.
+
+made for readability. based on color science.
+
+UI text and terminal foregrounds are tested against WCAG AA contrast thresholds. syntax uses APCA.
 
 <br clear="right">
 
-![Rust syntax in Indigo, Iris, Pastel and Dawn](examples/theme-preview/generated/themes.svg)
+![the same Rust function in Indigo, Iris, Pastel and Dawn](examples/theme-preview/generated/themes.svg)
 
-**Indigo** and **Iris** share a near-black canvas. Compare `to_string` and `count` above. Indigo pairs cobalt functions with mauve parameters. Iris shifts them to violet and rose. **Pastel** uses a soft plum background. **Dawn** puts dark ink on white.
+i use **Indigo**. **Iris** has the same near-black background with violet functions and rose parameters. **Pastel** is lighter and softer. **Dawn** is white.
 
-[Preview editing states](examples/theme-preview/README.md) · [Color system](DESIGN.md) · [Report an issue](https://github.com/renbkna/tyrian-night/issues)
+[Zed](#zed) · [VS Code](#vs-code) · [terminal and desktop](#terminal-and-desktop) · [color system](DESIGN.md)
 
 ## Zed
 
-Run **zed: install dev extension** from the command palette and select [`apps/zed`](apps/zed) in your checkout. Open the theme selector and choose a theme by name.
+clone the repo. open the command palette in Zed and run `zed: install dev extension`. select [`apps/zed`](apps/zed).
 
-To follow your system appearance, merge this setting into `settings.json`.
+pick a theme in the theme selector. to switch between Indigo and Dawn with your system, add this to `settings.json`.
 
 ```json
 {
@@ -28,36 +32,38 @@ To follow your system appearance, merge this setting into `settings.json`.
 }
 ```
 
-The [Zed guide](apps/zed/README.md) covers semantic highlighting, bracket colors and optional typography settings.
+[Zed settings](apps/zed/README.md) · [example config](apps/zed/settings.example.json)
 
 ## VS Code
 
-In Extensions, search for `@id:renbkna.tyrian-night` and install **Tyrian Night**. Run **Preferences: Color Theme** to choose a theme. The extension supports VS Code 1.118 or later on Linux, macOS and Windows.
+search for `@id:renbkna.tyrian-night` in Extensions. install the extension and run **Preferences: Color Theme**. requires VS Code 1.118 or later on Linux, macOS or Windows.
 
 > [!IMPORTANT]
-> Color themes work on their own. [Island UI](apps/vscode/README.md#island-ui) is an optional patch to VS Code’s application files. If you enabled it, run **Restore Classic UI** and reload VS Code before uninstalling.
+> [Island UI](apps/vscode/README.md#island-ui) is optional. it patches VS Code’s application files. if you use it, run **Restore Classic UI** and reload VS Code before uninstalling.
 
-## Terminal and desktop
+## terminal and desktop
 
-Link or copy the generated files for each app. A symlink follows updates to your checkout. A copied file stays at the version you installed.
+link the files to follow changes in your checkout. copy them if you want to keep a specific version.
 
-| Target | Setup guides |
+| app | setup |
 | --- | --- |
-| Terminals | [Ghostty](terminal/ghostty/README.md) · [foot](terminal/foot/README.md) |
-| Shell and tools | [fish](terminal/fish/README.md) · [Starship](terminal/starship/README.md) · [Atuin](terminal/atuin/README.md) · [eza](terminal/eza/README.md) |
+| terminals | [Ghostty](terminal/ghostty/README.md) · [foot](terminal/foot/README.md) |
+| shell and tools | [fish](terminal/fish/README.md) · [Starship](terminal/starship/README.md) · [Atuin](terminal/atuin/README.md) · [eza](terminal/eza/README.md) |
 | Linux desktops | [KDE Plasma](desktop/kde/README.md) · [Caelestia](desktop/caelestia/README.md) · [DMS](desktop/dms/README.md) · [Noctalia](desktop/noctalia/README.md) |
 
-## Theme names in older settings
+## moving from Tyrian Night
 
-In your editor, replace names such as `Tyrian Indigo` with `Indigo`. Night, Nocturne and Abyss have retired. If one of those themes has an active Island patch, restore Classic UI and reload before applying another style.
+the extension IDs stayed the same. if your settings still say `Tyrian Indigo`, change it to `Indigo`. if you used Island UI with Night, Nocturne or Abyss, restore Classic UI and reload before applying another style.
 
-For terminal and desktop links, use `tyrian-indigo` or `tyrian-iris` in place of retired IDs. KDE uses `TyrianIndigo` and `TyrianIris`. [Noctalia](desktop/noctalia/README.md) uses the short palette names.
+- update your links and config files from `tyrian-indigo` to `vell-indigo`, or use the matching name for your theme.
+- in fish, replace the old `tyrian-night.fish` startup link with [`vell.fish`](terminal/fish/README.md).
+- KDE uses `vell-indigo` instead of `TyrianIndigo`. [Noctalia](desktop/noctalia/README.md) uses `Indigo.json`.
 
-## Development
+## development
 
-All four themes come from [one catalog](source/themeCatalog.cjs) and [three recipes](source/themes). Indigo and Iris share the ink recipe and use different hues. Pastel and Dawn each have a separate recipe. The [generator](scripts/generate.mjs) resolves each palette once, checks it, then writes the editor, terminal, desktop and preview files. The Rust comparison above uses those same colors. Its token roles are assigned by hand, so highlighting can vary with your editor and language server.
+four themes, [three recipes](source/themes). Indigo and Iris share the ink recipe. each theme has its own [hue profile](source/themeFamilyContract.cjs). the [generator](scripts/generate.mjs) uses the same colors for the editor themes, terminal files, desktop themes and the [preview](examples/theme-preview/README.md) above.
 
-Use the Bun and Node.js versions in [`package.json`](package.json). The full test suite also needs fish on `PATH`.
+use the Bun and Node.js versions in [`package.json`](package.json). the tests also need fish on `PATH`.
 
 ```sh
 bun install --frozen-lockfile
@@ -66,8 +72,6 @@ bun run color:audit
 bun run verify
 ```
 
-For a detailed report on one theme, run `bun run color:audit -- --theme=tyrian-iris --diagnostics`. To build the VS Code package, run `bun run package:vscode`. [CI](.github/workflows/ci.yml) runs the full gate on Linux and checks the VS Code package on all three platforms.
+run `bun run color:audit -- --theme=vell-iris --diagnostics` to inspect one palette. `bun run package:vscode` builds `dist/vell.vsix`.
 
-## License
-
-[Apache License 2.0](LICENSE) © [renbkna](https://github.com/renbkna)
+[report an issue](https://github.com/renbkna/vell/issues) · [Apache License 2.0](LICENSE)

@@ -18,10 +18,10 @@ import { themeColor as requireThemeColor, TERMINAL_ANSI_ROLES } from './themeDef
 import { loadThemeRepository, readSourceTheme } from './themeSources.mjs';
 
 /**
- * The greeting portrait's tones: assets/tyrian-fetch.webp at 480x480 in greyscale, darkened
+ * The greeting portrait's tones: assets/vell-fetch.webp at 480x480 in greyscale, darkened
  * towards a soft oval around the head so the cut-out has no edge. It sits beside the generator,
  * so a build needs nothing beyond the theme sources. Made with:
- *   magick assets/tyrian-fetch.webp -resize 480x480 -colorspace gray \
+ *   magick assets/vell-fetch.webp -resize 480x480 -colorspace gray \
  *     \( -size 480x480 xc:black -fx 'dd=hypot(i-w/2,j-h*0.46)/(w*0.5); xx=clamp((dd-0.50)/0.46);
  *        yy=clamp((j/h-0.70)/0.30); (1-xx*xx*(3-2*xx))*(1-yy*yy*(3-2*yy))' \) \
  *     -compose multiply -composite -strip -define png:color-type=0 -depth 8 -interlace none \
@@ -45,7 +45,7 @@ const FISH_THEMES_DIRECTORY = 'terminal/fish/themes';
 // Each variant's startup snippet derives the checkout root from this directory's depth.
 const FISH_STARTUP_DIRECTORY = 'terminal/fish/conf.d';
 // Users link the chosen variant under this one name, so switching replaces the link.
-const FISH_STARTUP_LINK_NAME = 'tyrian-night.fish';
+const FISH_STARTUP_LINK_NAME = 'vell.fish';
 const FISH_GREETING_ASSET_PATH = 'terminal/fish/functions/fish_greeting.fish';
 const FASTFETCH_CONFIG_DIRECTORY = 'terminal/fastfetch';
 const STARSHIP_CONFIG_DIRECTORY = 'terminal/starship';
@@ -82,16 +82,16 @@ const STARSHIP_ACCENT_ROLES = Object.freeze([
  */
 
 // Directories without a match (the theme directories and foot's csd/) are fully generated.
-// The others share their directory with user files; every slug starts with `tyrian-`, so the
-// generator reserves `tyrian-*.<ext>` there, plus the one greeting file it names.
+// The others share their directory with user files; every slug starts with `vell-`, so the
+// generator reserves `vell-*.<ext>` there, plus the one greeting file it names.
 const TERMINAL_GENERATED_OWNERSHIP = [
   { directory: GHOSTTY_THEMES_DIRECTORY },
   { directory: FOOT_THEMES_DIRECTORY },
   { directory: FOOT_CSD_DIRECTORY },
   { directory: FISH_THEMES_DIRECTORY },
-  { directory: FISH_STARTUP_DIRECTORY, match: /^tyrian-[^/]+\.fish$/u },
-  { directory: FASTFETCH_CONFIG_DIRECTORY, match: /^tyrian-[^/]+\.(?:jsonc|png)$/u },
-  { directory: STARSHIP_CONFIG_DIRECTORY, match: /^tyrian-[^/]+\.toml$/u },
+  { directory: FISH_STARTUP_DIRECTORY, match: /^vell-[^/]+\.fish$/u },
+  { directory: FASTFETCH_CONFIG_DIRECTORY, match: /^vell-[^/]+\.(?:jsonc|png)$/u },
+  { directory: STARSHIP_CONFIG_DIRECTORY, match: /^vell-[^/]+\.toml$/u },
   { directory: ATUIN_THEMES_DIRECTORY },
   { directory: EZA_THEMES_DIRECTORY },
   { file: FISH_GREETING_ASSET_PATH },
@@ -342,7 +342,7 @@ function fishSelectedDescription(muted, foreground, background, themeName) {
 }
 
 /**
- * A variant's startup snippet owns TYRIAN_NIGHT_ROOT and TYRIAN_NIGHT_THEME: it resolves its
+ * A variant's startup snippet owns VELL_ROOT and VELL_THEME: it resolves its
  * own path, so a copy-free symlink from fish's conf.d into the checkout finds the checkout
  * wherever it lives, and the snippet that FISH_STARTUP_LINK_NAME points at selects the
  * variant. Only fish reads those two, so they stay unexported; Starship reads STARSHIP_CONFIG.
@@ -358,10 +358,10 @@ function buildFishStartupConfig(source) {
 
   return [
     `# Resolves symlinks, then climbs from <root>/${FISH_STARTUP_DIRECTORY}/${source.slug}.fish to <root>.`,
-    `set -g TYRIAN_NIGHT_ROOT (path resolve (status current-filename)${toRoot})`,
-    `set -g TYRIAN_NIGHT_THEME ${source.slug}`,
-    `source $TYRIAN_NIGHT_ROOT/${FISH_THEMES_DIRECTORY}/$TYRIAN_NIGHT_THEME.fish`,
-    `set -gx STARSHIP_CONFIG $TYRIAN_NIGHT_ROOT/${STARSHIP_CONFIG_DIRECTORY}/$TYRIAN_NIGHT_THEME.toml`,
+    `set -g VELL_ROOT (path resolve (status current-filename)${toRoot})`,
+    `set -g VELL_THEME ${source.slug}`,
+    `source $VELL_ROOT/${FISH_THEMES_DIRECTORY}/$VELL_THEME.fish`,
+    `set -gx STARSHIP_CONFIG $VELL_ROOT/${STARSHIP_CONFIG_DIRECTORY}/$VELL_THEME.toml`,
     '',
   ].join('\n');
 }
@@ -376,12 +376,12 @@ function buildFishStartupConfig(source) {
 function buildFishGreetingFunction() {
   return [
     'function fish_greeting',
-    '    if not set -q TYRIAN_NIGHT_ROOT TYRIAN_NIGHT_THEME',
-    `        echo "fish_greeting: link a ${FISH_STARTUP_DIRECTORY}/tyrian-*.fish as ~/.config/fish/conf.d/${FISH_STARTUP_LINK_NAME}" >&2`,
+    '    if not set -q VELL_ROOT VELL_THEME',
+    `        echo "fish_greeting: link a ${FISH_STARTUP_DIRECTORY}/vell-*.fish as ~/.config/fish/conf.d/${FISH_STARTUP_LINK_NAME}" >&2`,
     '        return 1',
     '    end',
     '    contains -- "$TERM_PROGRAM" ghostty WezTerm; or test "$TERM" = xterm-kitty; or return 0',
-    `    fastfetch --config $TYRIAN_NIGHT_ROOT/${FASTFETCH_CONFIG_DIRECTORY}/$TYRIAN_NIGHT_THEME.jsonc --logo $TYRIAN_NIGHT_ROOT/${FASTFETCH_CONFIG_DIRECTORY}/$TYRIAN_NIGHT_THEME.png`,
+    `    fastfetch --config $VELL_ROOT/${FASTFETCH_CONFIG_DIRECTORY}/$VELL_THEME.jsonc --logo $VELL_ROOT/${FASTFETCH_CONFIG_DIRECTORY}/$VELL_THEME.png`,
     'end',
     '',
   ].join('\n');

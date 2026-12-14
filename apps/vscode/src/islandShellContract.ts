@@ -19,9 +19,9 @@ export type IslandDesiredState =
 export type IslandShellStatus = {
   appRoot: string;
   desired: IslandDesiredState;
-  /** Whether Tyrian's workbench patch is present; undefined when the app files were not read. */
+  /** Whether vell's workbench patch is present; undefined when the app files were not read. */
   active: boolean | undefined;
-  /** Whether Tyrian enabled a style or left files here; undefined when the app files were not read. */
+  /** Whether vell enabled a style or left files here; undefined when the app files were not read. */
   managed: boolean | undefined;
   classification:
     | 'clean'
@@ -69,7 +69,7 @@ export class IslandShellFailure extends IslandMutationError {
   }
 }
 
-/** The one refusal for a desired-state record Tyrian cannot interpret. */
+/** The one refusal for a desired-state record vell cannot interpret. */
 export function corruptDesiredStateFailure(): IslandShellFailure {
   return new IslandShellFailure(
     'corrupt',

@@ -37,7 +37,7 @@ test('Island UI is supported on the desktop VS Code platforms only', async () =>
 });
 
 test('every Island mutation is unsupported on other platforms before filesystem admission', async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'tyrian-island-platform-'));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vell-island-platform-'));
   const appRoot = path.join(root, 'missing-app-root');
   const cssSourcePath = path.join(root, 'missing.css');
   const registryHome = path.join(root, 'registry');

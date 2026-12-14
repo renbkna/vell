@@ -77,7 +77,7 @@ button {
 });
 
 test('Union CSS generation lint reports the source file and line of each issue', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-union-lint-origin-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-union-lint-origin-'));
   try {
     const unionRoot = path.join(root, 'source/union-css');
     fs.mkdirSync(path.join(unionRoot, 'parts'), { recursive: true });
@@ -199,11 +199,11 @@ test('desktop theme generation rejects a Union token reference the generator doe
     copySourceInto(root);
     fs.appendFileSync(
       unionPath(root, 'parts/00-base.css'),
-      '\nbutton {\n  color: var(--tyrian-undefined-token);\n}\n'
+      '\nbutton {\n  color: var(--vell-undefined-token);\n}\n'
     );
 
     expect(() => buildDesktopThemeAssets(loadThemeRepository(root))).toThrow(
-      'Union CSS template references undefined tokens: --tyrian-undefined-token.'
+      'Union CSS template references undefined tokens: --vell-undefined-token.'
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -211,7 +211,7 @@ test('desktop theme generation rejects a Union token reference the generator doe
 });
 
 function makeTempRoot(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-union-css-test-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'vell-union-css-test-'));
 }
 
 function copySourceInto(root: string): void {

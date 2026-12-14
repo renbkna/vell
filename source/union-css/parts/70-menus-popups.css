@@ -1,22 +1,22 @@
 menu {
-  padding: var(--tyrian-small-spacing);
-  margin: var(--tyrian-scrollbar-size);
+  padding: var(--vell-small-spacing);
+  margin: var(--vell-scrollbar-size);
 }
 
 menuitem {
-  width: var(--tyrian-menu-width);
-  border-radius: var(--tyrian-radius-medium);
+  width: var(--vell-menu-width);
+  border-radius: var(--vell-radius-medium);
 }
 
 /* An open submenu's parent keeps the hover surface, not the selection surface. */
 menuitem.with-submenu:highlighted {
-  background-color: var(--tyrian-row-hover-bg);
+  background-color: var(--vell-row-hover-bg);
 }
 
 menuitem > indicator,
 menuitem > arrow {
-  width: var(--tyrian-icon-small);
-  height: var(--tyrian-icon-small);
+  width: var(--vell-icon-small);
+  height: var(--vell-icon-small);
 }
 
 menuitem > arrow {
@@ -26,99 +26,99 @@ menuitem > arrow {
 
 menuitem > shortcuttext {
   spacing: 40px;
-  color: var(--tyrian-muted);
+  color: var(--vell-muted);
 }
 
 popup.combobox {
   padding: 0px;
-  background-color: var(--tyrian-panel-raised-bg);
+  background-color: var(--vell-panel-raised-bg);
 }
 
 popup.combobox itemdelegate:highlighted,
 popup.combobox menuitem:highlighted {
-  background-color: var(--tyrian-row-selected-bg);
+  background-color: var(--vell-row-selected-bg);
 }
 
 overlay.modal,
 overlay.drawer.modal {
-  background-color: var(--tyrian-overlay-modal-bg);
+  background-color: var(--vell-overlay-modal-bg);
 }
 
 overlay.modeless,
 overlay.drawer.modeless {
-  background-color: var(--tyrian-overlay-modeless-bg);
+  background-color: var(--vell-overlay-modeless-bg);
 }
 
 menuseparator {
-  inset: 0px var(--tyrian-small-spacing);
-  width: var(--tyrian-large-element);
+  inset: 0px var(--vell-small-spacing);
+  width: var(--vell-large-element);
   height: 1px;
-  background-color: var(--tyrian-border-color);
+  background-color: var(--vell-border-color);
 }
 
 menubar,
 menubaritem {
-  width: var(--tyrian-medium-element);
-  height: var(--tyrian-medium-element);
-  padding: var(--tyrian-small-spacing);
-  spacing: var(--tyrian-small-spacing);
-  border-radius: var(--tyrian-radius-medium);
-  color: var(--tyrian-foreground);
+  width: var(--vell-medium-element);
+  height: var(--vell-medium-element);
+  padding: var(--vell-small-spacing);
+  spacing: var(--vell-small-spacing);
+  border-radius: var(--vell-radius-medium);
+  color: var(--vell-foreground);
 }
 
 menubaritem:hovered {
-  background-color: var(--tyrian-row-hover-bg);
+  background-color: var(--vell-row-hover-bg);
 }
 
 menubaritem:pressed,
 menubaritem:highlighted {
-  background-color: var(--tyrian-control-active-bg);
+  background-color: var(--vell-control-active-bg);
 }
 
 menubaritem:visual-focus {
-  outline: 2px solid var(--tyrian-focus-ring);
+  outline: 2px solid var(--vell-focus-ring);
 }
 
 dialog {
-  spacing: var(--tyrian-small-spacing);
-  padding: var(--tyrian-large-spacing);
-  border: 1px solid var(--tyrian-border-color);
-  border-radius: var(--tyrian-radius-large);
-  background-color: var(--tyrian-panel-raised-bg);
-  color: var(--tyrian-foreground);
-  box-shadow: var(--tyrian-shadow-elevation);
+  spacing: var(--vell-small-spacing);
+  padding: var(--vell-large-spacing);
+  border: 1px solid var(--vell-border-color);
+  border-radius: var(--vell-radius-large);
+  background-color: var(--vell-panel-raised-bg);
+  color: var(--vell-foreground);
+  box-shadow: var(--vell-shadow-elevation);
 }
 
 dialog .header {
   font-size: 20px;
-  padding: var(--tyrian-large-spacing);
+  padding: var(--vell-large-spacing);
 }
 
 header {
-  color: var(--tyrian-foreground);
+  color: var(--vell-foreground);
 }
 
 dialogbuttonbox {
-  spacing: var(--tyrian-medium-spacing);
-  padding: var(--tyrian-large-spacing);
+  spacing: var(--vell-medium-spacing);
+  padding: var(--vell-large-spacing);
 }
 
 dialogbuttonbox[position="header"] {
-  border-bottom: 1px solid var(--tyrian-border-color);
+  border-bottom: 1px solid var(--vell-border-color);
 }
 
 dialogbuttonbox[position="footer"] {
-  border-top: 1px solid var(--tyrian-border-color);
+  border-top: 1px solid var(--vell-border-color);
 }
 
 dialogbuttonbox button[role="destructive"],
 dialogbuttonbox button[role="reject"],
 dialogbuttonbox button[role="no"] {
-  border-color: var(--tyrian-negative);
+  border-color: var(--vell-negative);
 }
 
 tooltip {
-  width: var(--tyrian-medium-element);
-  height: var(--tyrian-medium-element);
-  color: var(--tyrian-foreground);
+  width: var(--vell-medium-element);
+  height: var(--vell-medium-element);
+  color: var(--vell-foreground);
 }

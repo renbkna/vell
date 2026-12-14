@@ -9,17 +9,19 @@ export const WORKBENCH_CHECKSUM_KEY = 'vs/code/electron-browser/workbench/workbe
 export const WORKBENCH_CSS_LINK =
   '<link rel="stylesheet" href="../../../workbench/workbench.desktop.main.css">';
 
+// These filenames and marker bytes identify existing patches and their backups.
+// They must stay stable across display name and theme asset changes.
 export const ISLAND_CSS_FILE_NAME = 'tyrian-night.island.css';
 const ISLAND_MANIFEST_FILE_NAME = 'tyrian-night.island.json';
 const BACKUP_HTML_FILE_NAME = 'tyrian-night.workbench.backup.html';
 const BACKUP_PRODUCT_FILE_NAME = 'tyrian-night.product.backup.json';
-const TYRIAN_STATE_DIR_NAME = '.tyrian-night';
+const ISLAND_STATE_DIR_NAME = '.tyrian-night';
 const MANAGED_ROOTS_DIRECTORY_NAME = 'managed-app-roots';
 const QUARANTINED_ROOTS_DIRECTORY_NAME = 'quarantined-managed-app-roots';
 const ISLAND_LOCK_FILE_NAME = 'island.lock';
 
-export const TYRIAN_MARKER_START = '<!-- Tyrian Night Island Start -->';
-export const TYRIAN_MARKER_END = '<!-- Tyrian Night Island End -->';
+export const ISLAND_MARKER_START = '<!-- Tyrian Night Island Start -->';
+export const ISLAND_MARKER_END = '<!-- Tyrian Night Island End -->';
 
 export type IslandPatchPaths = {
   workbenchDirPath: string;
@@ -63,7 +65,7 @@ export function buildIslandPatchPaths(appRoot: string): IslandPatchPaths {
 export type IslandSidecar = 'workbenchBackup' | 'productBackup' | 'stylesheet' | 'manifest';
 
 /**
- * Every file Tyrian adds beside the workbench, in the order Apply writes them;
+ * Every file vell adds beside the workbench, in the order Apply writes them;
  * Restore removes exactly these.
  */
 export function islandSidecarPathMap(
@@ -81,7 +83,7 @@ export function islandSidecarPaths(paths: IslandPatchPaths): string[] {
   return Object.values(islandSidecarPathMap(paths));
 }
 
-/** The home that holds Tyrian's per-user state; tests point it at a temporary directory. */
+/** The home that holds vell's per-user state; tests point it at a temporary directory. */
 export type IslandShellEnvironment = { registryHome?: string };
 
 export function islandRegistryHome(registryHome?: string): string {
@@ -89,7 +91,7 @@ export function islandRegistryHome(registryHome?: string): string {
 }
 
 function stateDirectoryPath(registryHome: string | undefined, name: string): string {
-  return path.join(islandRegistryHome(registryHome), TYRIAN_STATE_DIR_NAME, name);
+  return path.join(islandRegistryHome(registryHome), ISLAND_STATE_DIR_NAME, name);
 }
 
 export function buildManagedRootsDirectoryPath(registryHome?: string): string {

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "base": "Tyrian",
+  "base": "vell",
   "dark": {
     "primary": "#4f6adb",
     "on_primary": "#ffffff",

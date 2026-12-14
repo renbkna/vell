@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 import type { IslandShellEnvironment } from './islandPatchContract.js';
-import { isTyrianIslandCssFile } from './generated/themeCatalog.js';
+import { resolveIslandCssFile } from './generated/themeCatalog.js';
 import { type IslandMutationResult, islandMutationFacts } from './islandMutationFacts.js';
 import {
   applyIslandShell,
@@ -167,17 +167,18 @@ export async function convergeIslandUiSupervised(
         : undefined;
 
   if (cssFile !== undefined) {
-    if (!isTyrianIslandCssFile(cssFile)) {
+    const currentCssFile = resolveIslandCssFile(cssFile);
+    if (!currentCssFile) {
       throw new IslandShellFailure(
         'unsupported',
-        `Island UI desires unavailable style '${cssFile}'. Install a matching Tyrian Night version or restore Classic UI.`
+        `Island UI desires unavailable style '${cssFile}'. Install a matching vell version or restore Classic UI.`
       );
     }
     return {
       action: 'apply',
       result: await applyIslandUiSupervised({
         appRoot: options.appRoot,
-        cssSourcePath: path.join(options.islandDirectory, cssFile),
+        cssSourcePath: path.join(options.islandDirectory, currentCssFile),
         themeVersion: options.themeVersion,
         registryHome: options.registryHome,
       }),
@@ -313,9 +314,9 @@ function recommendIslandUiAction(
 }
 
 /**
- * Whether Tyrian is known to have enabled, patched or left files on this root.
+ * Whether vell is known to have enabled, patched or left files on this root.
  * Unreadable app files give no evidence either way; the registry is then the
- * record of what Tyrian manages, so an unregistered root needs no action.
+ * record of what vell manages, so an unregistered root needs no action.
  */
 function hasIslandEvidence(status: IslandShellStatus): boolean {
   return status.managed === true || status.active === true;

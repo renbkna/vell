@@ -11,7 +11,7 @@ export function readIslandPlatformSupport(): IslandPlatformSupport {
   if (!ISLAND_PLATFORMS.has(process.platform)) {
     return {
       supported: false,
-      reason: `Island UI is unsupported on '${process.platform}'. Tyrian patches VS Code on Linux, macOS, and Windows.`,
+      reason: `Island UI is unsupported on '${process.platform}'. vell patches VS Code on Linux, macOS, and Windows.`,
     };
   }
   return { supported: true };

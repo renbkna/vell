@@ -1,49 +1,49 @@
 applicationheader {
-  color: var(--tyrian-foreground);
+  color: var(--vell-foreground);
 }
 
 applicationheader[colorset="window"] {
-  background-color: var(--tyrian-window-bg);
+  background-color: var(--vell-window-bg);
 }
 
 card {
-  background-color: var(--tyrian-panel-bg);
-  border: 1px solid var(--tyrian-border-color);
-  border-radius: var(--tyrian-radius-large);
-  box-shadow: 0px 2px var(--tyrian-grid-unit) 0px rgba(0, 0, 0, 0.1);
-  color: var(--tyrian-foreground);
+  background-color: var(--vell-panel-bg);
+  border: 1px solid var(--vell-border-color);
+  border-radius: var(--vell-radius-large);
+  box-shadow: 0px 2px var(--vell-grid-unit) 0px rgba(0, 0, 0, 0.1);
+  color: var(--vell-foreground);
 }
 
 card:hovered {
-  background-color: var(--tyrian-panel-raised-bg);
-  border-color: var(--tyrian-border-hover);
+  background-color: var(--vell-panel-raised-bg);
+  border-color: var(--vell-border-hover);
 }
 
 card:pressed {
-  background-color: var(--tyrian-control-active-bg);
+  background-color: var(--vell-control-active-bg);
 }
 
 card:visual-focus {
-  outline: 2px solid var(--tyrian-focus-ring);
+  outline: 2px solid var(--vell-focus-ring);
 }
 
 chip {
-  width: var(--tyrian-medium-element);
-  height: var(--tyrian-medium-element);
-  padding: var(--tyrian-medium-spacing);
-  spacing: var(--tyrian-small-spacing);
+  width: var(--vell-medium-element);
+  height: var(--vell-medium-element);
+  padding: var(--vell-medium-spacing);
+  spacing: var(--vell-small-spacing);
   layout-alignment: content fill fill 0;
   text-alignment: content fill center 0;
   icon-alignment: content start center 0;
-  background-color: var(--tyrian-control-hover-bg);
-  border-radius: var(--tyrian-pill-radius);
-  border: 1px solid var(--tyrian-border-color);
-  color: var(--tyrian-foreground);
+  background-color: var(--vell-control-hover-bg);
+  border-radius: var(--vell-pill-radius);
+  border: 1px solid var(--vell-border-color);
+  color: var(--vell-foreground);
 }
 
 chip > .indicator {
-  width: var(--tyrian-small-element);
-  height: var(--tyrian-small-element);
+  width: var(--vell-small-element);
+  height: var(--vell-small-element);
   icon-name: "edit-delete-remove";
   layout-alignment: item end center 0;
 }
@@ -53,25 +53,25 @@ chip.closable > .indicator {
 }
 
 chip.interactive {
-  border-color: var(--tyrian-border-hover);
+  border-color: var(--vell-border-hover);
 }
 
 chip:hovered {
-  background-color: var(--tyrian-row-hover-bg);
-  border-color: var(--tyrian-border-hover);
+  background-color: var(--vell-row-hover-bg);
+  border-color: var(--vell-border-hover);
 }
 
 chip:pressed {
-  background-color: var(--tyrian-control-active-bg);
-  border-color: var(--tyrian-focus-ring);
+  background-color: var(--vell-control-active-bg);
+  border-color: var(--vell-focus-ring);
 }
 
 chip:visual-focus {
-  outline: 2px solid var(--tyrian-focus-ring);
+  outline: 2px solid var(--vell-focus-ring);
 }
 
 heading {
-  color: var(--tyrian-foreground);
+  color: var(--vell-foreground);
 }
 
 heading.primary,
@@ -103,30 +103,30 @@ heading.primary.level-4 {
 }
 
 heading.secondary {
-  color: var(--tyrian-muted);
+  color: var(--vell-muted);
 }
 
 inlinemessage {
-  padding: var(--tyrian-small-spacing);
-  background-color: var(--tyrian-row-selected-bg);
-  border: 1px solid var(--tyrian-border-color);
-  border-radius: var(--tyrian-radius-medium);
-  color: var(--tyrian-foreground);
+  padding: var(--vell-small-spacing);
+  background-color: var(--vell-row-selected-bg);
+  border: 1px solid var(--vell-border-color);
+  border-radius: var(--vell-radius-medium);
+  color: var(--vell-foreground);
 }
 
 inlinemessage[type="positive"] {
-  background-color: var(--tyrian-positive-bg);
-  border-color: var(--tyrian-positive);
+  background-color: var(--vell-positive-bg);
+  border-color: var(--vell-positive);
 }
 
 inlinemessage[type="warning"] {
-  background-color: var(--tyrian-neutral-bg);
-  border-color: var(--tyrian-neutral);
+  background-color: var(--vell-neutral-bg);
+  border-color: var(--vell-neutral);
 }
 
 inlinemessage[type="error"] {
-  background-color: var(--tyrian-negative-bg);
-  border-color: var(--tyrian-negative);
+  background-color: var(--vell-negative-bg);
+  border-color: var(--vell-negative);
 }
 
 inlinemessage[position="header"],
@@ -138,55 +138,55 @@ inlinemessage[position="footer"] {
 
 navigationtabbar {
   height: 64px;
-  padding: var(--tyrian-small-spacing);
-  spacing: var(--tyrian-small-spacing);
-  background-color: var(--tyrian-window-bg);
+  padding: var(--vell-small-spacing);
+  spacing: var(--vell-small-spacing);
+  background-color: var(--vell-window-bg);
 }
 
 navigationtabbar.header {
-  border-bottom: 1px solid var(--tyrian-border-color);
+  border-bottom: 1px solid var(--vell-border-color);
 }
 
 navigationtabbar.footer {
-  border-top: 1px solid var(--tyrian-border-color);
+  border-top: 1px solid var(--vell-border-color);
 }
 
 navigationtabbutton {
-  inset: var(--tyrian-minimal-spacing);
-  padding: var(--tyrian-small-spacing);
+  inset: var(--vell-minimal-spacing);
+  padding: var(--vell-small-spacing);
   border: 1px solid transparent;
-  border-radius: var(--tyrian-radius-medium);
-  color: var(--tyrian-muted);
-  icon-size: var(--tyrian-icon-small-medium);
+  border-radius: var(--vell-radius-medium);
+  color: var(--vell-muted);
+  icon-size: var(--vell-icon-small-medium);
   text-alignment-horizontal: center;
   icon-alignment-horizontal: center;
 }
 
 navigationtabbutton:hovered {
-  background-color: var(--tyrian-control-hover-bg);
-  color: var(--tyrian-foreground);
+  background-color: var(--vell-control-hover-bg);
+  color: var(--vell-foreground);
 }
 
 navigationtabbutton:pressed {
-  background-color: var(--tyrian-control-active-bg);
-  color: var(--tyrian-foreground);
+  background-color: var(--vell-control-active-bg);
+  color: var(--vell-foreground);
 }
 
 navigationtabbutton:checked {
-  background-color: var(--tyrian-selection);
-  border-color: var(--tyrian-focus-ring);
-  color: var(--tyrian-foreground);
+  background-color: var(--vell-selection);
+  border-color: var(--vell-focus-ring);
+  color: var(--vell-foreground);
 }
 
 navigationtabbutton:visual-focus {
-  outline: 2px solid var(--tyrian-focus-ring);
+  outline: 2px solid var(--vell-focus-ring);
 }
 
 navigationtabbutton:disabled {
-  color: var(--tyrian-disabled-fg);
+  color: var(--vell-disabled-fg);
 }
 
 overlaydrawer itemdelegate {
-  width: var(--tyrian-icon-medium);
-  height: var(--tyrian-icon-medium);
+  width: var(--vell-icon-medium);
+  height: var(--vell-icon-medium);
 }

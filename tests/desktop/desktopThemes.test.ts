@@ -8,11 +8,7 @@ import path from 'node:path';
 
 import { apcaContrast, contrastRatio, hexToOklch } from '../../scripts/colorScience.mjs';
 import { opaqueHex, opaqueHexDigits, parseHexColor } from '../../scripts/colorUtils.mjs';
-import {
-  buildDesktopThemeAssets,
-  caelestiaFlavour,
-  kdeThemeId,
-} from '../../scripts/desktopThemes.mjs';
+import { buildDesktopThemeAssets, caelestiaFlavour } from '../../scripts/desktopThemes.mjs';
 import { themeColor } from '../../scripts/themeDefinition.mjs';
 import { flattenCssFile, UNION_SOURCE_ENTRY } from '../../scripts/union/flattenCss.mjs';
 import { GENERATED_FORBIDDEN_TEXT } from '../../scripts/union/lintUnionCss.mjs';
@@ -21,30 +17,30 @@ type ThemeDefinition = import('../../scripts/themeDefinition.mjs').ThemeDefiniti
 
 const assets = new Map(buildDesktopThemeAssets().map((asset) => [asset.path, asset.content]));
 const UNION_STATIC_TEMPLATE = flattenCssFile(UNION_SOURCE_ENTRY).replace(
-  /\/\*[\s\S]*?\*\/\n\n:root \{\n\s*\/\* TYRIAN_GENERATED_TOKENS \*\/\n\}\n\n/u,
+  /\/\*[\s\S]*?\*\/\n\n:root \{\n\s*\/\* VELL_GENERATED_TOKENS \*\/\n\}\n\n/u,
   ''
 );
 const UNION_TOKEN_CONTRACT = [
-  '--tyrian-background:',
-  '--tyrian-foreground:',
-  '--tyrian-accent:',
-  '--tyrian-on-accent:',
-  '--tyrian-control-bg: var(--tyrian-surface-low);',
-  '--tyrian-row-selected-bg: var(--tyrian-selection);',
-  '--tyrian-indicator-checked-bg: var(--tyrian-accent);',
-  '--tyrian-radius-small: 4px;',
-  '--tyrian-radius-medium: 5px;',
-  '--tyrian-radius-large: 10px;',
-  '--tyrian-scrollbar-size:',
+  '--vell-background:',
+  '--vell-foreground:',
+  '--vell-accent:',
+  '--vell-on-accent:',
+  '--vell-control-bg: var(--vell-surface-low);',
+  '--vell-row-selected-bg: var(--vell-selection);',
+  '--vell-indicator-checked-bg: var(--vell-accent);',
+  '--vell-radius-small: 4px;',
+  '--vell-radius-medium: 5px;',
+  '--vell-radius-large: 10px;',
+  '--vell-scrollbar-size:',
 ];
 const UNION_FORBIDDEN_CONTRACT = [
   ...GENERATED_FORBIDDEN_TEXT,
   // Tokens removed from the generator must not come back.
-  '--tyrian-corner-radius:',
-  '--tyrian-hover:',
-  '--tyrian-surface-highest:',
-  '--tyrian-accent-hover:',
-  '--tyrian-icon-large:',
+  '--vell-corner-radius:',
+  '--vell-hover:',
+  '--vell-surface-highest:',
+  '--vell-accent-hover:',
+  '--vell-icon-large:',
 ];
 
 test('desktop theme assets match the neutral theme definitions', () => {
@@ -54,7 +50,7 @@ test('desktop theme assets match the neutral theme definitions', () => {
 });
 
 test('desktop generation resolves catalog identity from the injected repository root', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-desktop-root-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-desktop-root-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -63,7 +59,7 @@ test('desktop generation resolves catalog identity from the injected repository 
     const generated = new Map(
       buildDesktopThemeAssets(loadThemeRepository(root)).map((asset) => [asset.path, asset.content])
     );
-    expect(generated.get('desktop/kde/color-schemes/TyrianIndigo.colors')).toContain(
+    expect(generated.get('desktop/kde/color-schemes/vell-indigo.colors')).toContain(
       'Name=Injected Desktop Indigo'
     );
     expect(generated.has('desktop/noctalia/palettes/Injected Desktop Indigo.json')).toBe(true);
@@ -75,7 +71,7 @@ test('desktop generation resolves catalog identity from the injected repository 
 test('KDE color schemes consume neutral surface, accent, and text roles', () => {
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);
-    const schemeId = kdeThemeId(source.slug);
+    const schemeId = source.slug;
     const colorScheme = requiredAsset(`desktop/kde/color-schemes/${schemeId}.colors`);
 
     expect(kdeSection(colorScheme, 'General')).toMatchObject({
@@ -101,7 +97,7 @@ test('KDE color schemes consume neutral surface, accent, and text roles', () => 
 test('Plasma desktop-theme colors consume the KDE palette without owning ColorEffects', () => {
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);
-    const schemeId = kdeThemeId(source.slug);
+    const schemeId = source.slug;
     const plasmaColors = requiredAsset(`desktop/kde/plasma/desktoptheme/${schemeId}/colors`);
 
     expect(kdeSection(plasmaColors, 'General').ColorScheme).toBe(schemeId);
@@ -113,14 +109,13 @@ test('Plasma desktop-theme colors consume the KDE palette without owning ColorEf
   }
 });
 
-test('KDE ids and Caelestia flavours derive from the theme slug', () => {
-  expect(kdeThemeId('tyrian-indigo')).toBe('TyrianIndigo');
-  expect(caelestiaFlavour('tyrian-indigo')).toBe('indigo');
+test('Caelestia flavours derive from the theme slug', () => {
+  expect(caelestiaFlavour('vell-indigo')).toBe('indigo');
 });
 
-test('Plasma packages are Tyrian-owned, without a Monochrome base', () => {
+test('Plasma packages are vell-owned, without a Monochrome base', () => {
   for (const source of SOURCE_THEMES) {
-    const schemeId = kdeThemeId(source.slug);
+    const schemeId = source.slug;
     const theme = sourceTheme(source);
     const desktopMetadata = JSON.parse(
       requiredAsset(`desktop/kde/plasma/desktoptheme/${schemeId}/metadata.json`)
@@ -139,17 +134,17 @@ test('Plasma packages are Tyrian-owned, without a Monochrome base', () => {
   }
 });
 
-test('Union CSS styles combine generated Tyrian tokens with the editable rice template', () => {
+test('Union CSS styles combine generated vell tokens with the editable rice template', () => {
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);
-    const schemeId = kdeThemeId(source.slug);
+    const schemeId = source.slug;
     const unionStyle = requiredAsset(`desktop/kde/union/styles/${schemeId}/contents/css/style.css`);
     expect(
       JSON.parse(requiredAsset(`desktop/kde/union/styles/${schemeId}/metadata.json`))
     ).toMatchObject({ 'input-type': 'css', name: theme.name });
 
     expect(unionStyle).toContain(
-      `--tyrian-focus-ring: ${sourceColor(theme, 'ui:accent.focus').toLowerCase()}`
+      `--vell-focus-ring: ${sourceColor(theme, 'ui:accent.focus').toLowerCase()}`
     );
     expect(unionStyle).toStartWith(`/*\n * ${theme.name} Union CSS style.\n`);
     expect(unionStyle).toContain(
@@ -160,22 +155,22 @@ test('Union CSS styles combine generated Tyrian tokens with the editable rice te
 `
     );
     expect(unionStyle).toContain(
-      `--tyrian-background: ${sourceColor(theme, 'ui:surface.canvas').toLowerCase()}`
+      `--vell-background: ${sourceColor(theme, 'ui:surface.canvas').toLowerCase()}`
     );
     expect(unionStyle).toContain(
-      `--tyrian-accent: ${sourceColor(theme, 'ui:accent.primary').toLowerCase()}`
+      `--vell-accent: ${sourceColor(theme, 'ui:accent.primary').toLowerCase()}`
     );
     expect(unionStyle).toContain(
-      `--tyrian-on-accent: ${sourceColor(theme, 'ui:text.onAccent').toLowerCase()}`
+      `--vell-on-accent: ${sourceColor(theme, 'ui:text.onAccent').toLowerCase()}`
     );
     expect(
       apcaContrast(sourceColor(theme, 'ui:text.onAccent'), sourceColor(theme, 'ui:accent.primary'))
     ).toBeGreaterThanOrEqual(60);
 
     expect(unionStyle).toContain(
-      `--tyrian-field-placeholder: ${sourceColor(theme, 'ui:text.muted').toLowerCase()}`
+      `--vell-field-placeholder: ${sourceColor(theme, 'ui:text.muted').toLowerCase()}`
     );
-    expect(unionStyle).toContain('.placeholder {\n  color: var(--tyrian-field-placeholder);');
+    expect(unionStyle).toContain('.placeholder {\n  color: var(--vell-field-placeholder);');
     for (const token of UNION_TOKEN_CONTRACT) {
       expect(unionStyle).toContain(token);
     }
@@ -184,9 +179,7 @@ test('Union CSS styles combine generated Tyrian tokens with the editable rice te
       ['neutral', 'ui:status.warningBackground'],
       ['negative', 'ui:status.errorBackground'],
     ]) {
-      expect(unionStyle).toContain(
-        `--tyrian-${token}-bg: ${themeColor(theme, role).toLowerCase()};`
-      );
+      expect(unionStyle).toContain(`--vell-${token}-bg: ${themeColor(theme, role).toLowerCase()};`);
     }
 
     for (const forbidden of UNION_FORBIDDEN_CONTRACT) {
@@ -197,10 +190,10 @@ test('Union CSS styles combine generated Tyrian tokens with the editable rice te
   }
 });
 
-test('Plasma widget skin derives popup, search, task, and row surfaces from Tyrian colors', () => {
+test('Plasma widget skin derives popup, search, task, and row surfaces from vell colors', () => {
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);
-    const schemeId = kdeThemeId(source.slug);
+    const schemeId = source.slug;
     const background = sourceColor(theme, 'ui:surface.canvas');
     const surface = sourceColor(theme, 'ui:surface.hover');
     const surfaceLow = sourceColor(theme, 'ui:surface.sidebar');
@@ -343,7 +336,7 @@ test('Noctalia palettes pair each dark variant with Dawn in Format 2 and satisfy
     const palette = JSON.parse(requiredAsset(`desktop/noctalia/palettes/${dark.name}.json`));
 
     expect(palette.version).toBe(2);
-    expect(palette.base).toBe('Tyrian');
+    expect(palette.base).toBe('vell');
     expect(Object.keys(palette)).toEqual(['version', 'base', 'dark', 'light']);
 
     for (const [variant, theme] of [
@@ -431,7 +424,7 @@ test('Caelestia schemes consume neutral Material and terminal roles', () => {
     const theme = sourceTheme(source);
     const flavour = caelestiaFlavour(source.slug);
     const mode = source.appearance === 'light' ? 'light' : 'dark';
-    const scheme = requiredAsset(`desktop/caelestia/schemes/tyrian/${flavour}/${mode}.txt`);
+    const scheme = requiredAsset(`desktop/caelestia/schemes/vell/${flavour}/${mode}.txt`);
     const hypr = requiredAsset(`desktop/caelestia/hypr/${source.slug}.conf`);
     const hyprLua = requiredAsset(`desktop/caelestia/hypr/${source.slug}.lua`);
     const state = JSON.parse(requiredAsset(`desktop/caelestia/state/${source.slug}.scheme.json`));
@@ -451,7 +444,7 @@ test('Caelestia schemes consume neutral Material and terminal roles', () => {
     expect(hyprLua).toContain(`background = "${background}"`);
     expect(hyprLua).toContain(`primary = "${primary}"`);
     expect(hyprLua).toStartWith('return {\n');
-    expect(state.name).toBe('tyrian');
+    expect(state.name).toBe('vell');
     expect(state.flavour).toBe(flavour);
     expect(state.mode).toBe(mode);
     expect(state.colours.background).toBe(background);

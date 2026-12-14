@@ -1,5 +1,5 @@
 /**
- * Tyrian preview surface.
+ * vell preview surface.
  *
  * Use this file for screenshots because it exercises the theme family in one
  * dense TypeScript page: prose comments, TODO notes, JSON-like settings,
@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { TYRIAN_THEME_CATALOG } from '../apps/vscode/src/generated/themeCatalog.js';
+import { THEME_CATALOG } from '../apps/vscode/src/generated/themeCatalog.js';
 import { isDirectRun } from '../scripts/cli.mjs';
 import { inVscodePackage, vscodeThemeFile } from '../scripts/vscodePackageLayout.mjs';
 
@@ -22,7 +22,7 @@ export type ThemeMode = string & { readonly [THEME_MODE]: true };
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 
-export const THEME_MODES: ReadonlyArray<ThemeMode> = TYRIAN_THEME_CATALOG.map(previewModeForSource);
+export const THEME_MODES: ReadonlyArray<ThemeMode> = THEME_CATALOG.map(previewModeForSource);
 
 export interface ThemeToken {
   readonly scope: string;
@@ -69,7 +69,7 @@ const COLOR_PATTERN = /^#(?<red>[0-9a-f]{2})(?<green>[0-9a-f]{2})(?<blue>[0-9a-f
 
 /** @deprecated Use readThemeManifest instead. */
 export function loadLegacyThemeName(): string {
-  return 'Tyrian Night Classic';
+  return 'vell Classic';
 }
 
 function traceable(label: string): ClassDecorator {
@@ -91,15 +91,16 @@ export class ThemePreviewController {
   constructor(private readonly repoRoot = REPO_ROOT) {}
 
   async readThemeManifest(mode: ThemeMode): Promise<ReadonlyArray<ThemeToken>> {
-    const slug = `tyrian-${mode}`;
+    const source = THEME_CATALOG.find((entry) => previewModeForSource(entry) === mode);
+    if (!source) throw new Error(`Unknown preview mode: ${mode}`);
     const theme = JSON.parse(
       await fs.promises.readFile(
-        path.join(this.repoRoot, inVscodePackage(vscodeThemeFile(slug))),
+        path.join(this.repoRoot, inVscodePackage(vscodeThemeFile(source.slug))),
         'utf8'
       )
     ) as VscodeThemeFile;
 
-    if (!theme.name.includes('Tyrian') || !['dark', 'light'].includes(theme.type)) {
+    if (theme.name !== source.label || !['dark', 'light'].includes(theme.type)) {
       throw new Error(`Unexpected theme name: ${theme.name}`);
     }
 
@@ -140,13 +141,13 @@ export class ThemePreviewController {
 }
 
 function defaultCatalogTheme(): { slug: string } {
-  const theme = TYRIAN_THEME_CATALOG.find(({ isDefault }) => isDefault);
-  if (!theme) throw new Error('The Tyrian theme catalog has no default theme.');
+  const theme = THEME_CATALOG.find(({ isDefault }) => isDefault);
+  if (!theme) throw new Error('The vell theme catalog has no default theme.');
   return theme;
 }
 
 function previewModeForSource(source: { slug: string }): ThemeMode {
-  const mode = source.slug.replace(/^tyrian-/u, '');
+  const mode = source.slug.replace(/^vell-/u, '');
   if (mode === source.slug || mode.length === 0) {
     throw new Error(`Theme source has no preview mode: ${source.slug}`);
   }

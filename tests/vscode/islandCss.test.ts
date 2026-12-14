@@ -33,7 +33,7 @@ test('Island UI CSS assets match the generated template and theme tokens', () =>
 });
 
 test('Island CSS generation resolves catalog identity from the injected repository root', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-island-root-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-island-root-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -54,7 +54,7 @@ test('Island CSS generation resolves catalog identity from the injected reposito
     });
 
     const css = buildAllIslandCss(loadThemeRepository(root)).find(({ outputPath }) =>
-      outputPath.endsWith('/tyrian-indigo.css')
+      outputPath.endsWith('/vell-indigo.css')
     )!.css;
     expect(css).toContain('Injected Island Indigo - Custom UI Styles');
     expect(css).toContain(`--islands-accent-glow-rgb: ${rgbChannels(injected)};`);
@@ -132,7 +132,7 @@ test('Island effect profiles own geometry and opacity but no independent palette
 });
 
 test('Island effect profiles are complete, referenced, and used', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-island-effects-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-island-effects-'));
   const profilesPath = path.join(root, 'source/islandEffects.cjs');
   const valid = readSourceData('source/islandEffects.cjs') as Record<
     string,
@@ -168,7 +168,7 @@ test('Island effect profiles are complete, referenced, and used', () => {
 });
 
 test('an effect profile cannot redefine a palette or layout token', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-island-token-owner-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-island-token-owner-'));
   const profilesPath = path.join(root, 'source/islandEffects.cjs');
   const valid = readSourceData('source/islandEffects.cjs') as Record<
     string,
@@ -196,7 +196,7 @@ test('an effect profile cannot redefine a palette or layout token', () => {
 });
 
 test('the Island base template cannot reference an undefined token', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-island-undefined-token-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-island-undefined-token-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });

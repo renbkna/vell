@@ -155,7 +155,7 @@ test('VS Code projection projects focus outlines separately from hover and quiet
 });
 
 test('VS Code generation enforces its owned foreground/background contrast contract', () => {
-  const indigo = sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-indigo')!);
+  const indigo = sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'vell-indigo')!);
   expect(() => buildVscodeTheme(indigo, VSCODE_PROJECTION)).not.toThrow();
 
   const broken = structuredClone(indigo);
@@ -167,7 +167,7 @@ test('VS Code generation enforces its owned foreground/background contrast contr
 
 test('VS Code rejects unreadable accent text in a focused completion', () => {
   const dawn = structuredClone(
-    sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-dawn')!)
+    sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'vell-dawn')!)
   );
   dawn.ui['text.accentActive'] = dawn.ui['selection.active'];
   expect(() => buildVscodeTheme(dawn, VSCODE_PROJECTION)).toThrow(

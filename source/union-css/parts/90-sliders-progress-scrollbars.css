@@ -3,28 +3,28 @@ slider,
 rangeslider,
 dial {
   height: 20px;
-  background-color: var(--tyrian-track-bg);
-  border: 1px solid var(--tyrian-border-color);
-  border-radius: var(--tyrian-pill-radius);
+  background-color: var(--vell-track-bg);
+  border: 1px solid var(--vell-border-color);
+  border-radius: var(--vell-pill-radius);
 }
 
 busyindicator {
-  width: var(--tyrian-large-element);
-  height: var(--tyrian-large-element);
+  width: var(--vell-large-element);
+  height: var(--vell-large-element);
   icon-name: "view-refresh";
-  icon-color: var(--tyrian-fill-bg);
+  icon-color: var(--vell-fill-bg);
 }
 
 progressbar > track,
 slider > fill,
 rangeslider > fill {
-  background-color: var(--tyrian-fill-bg);
-  border: 1px solid var(--tyrian-border-hover);
-  border-radius: var(--tyrian-pill-radius);
+  background-color: var(--vell-fill-bg);
+  border: 1px solid var(--vell-border-hover);
+  border-radius: var(--vell-pill-radius);
 }
 
 progressbar.indeterminate > track {
-  background-color: var(--tyrian-neutral);
+  background-color: var(--vell-neutral);
 }
 
 slider > handle,
@@ -33,17 +33,17 @@ dial > handle,
 scrollbar > handle,
 scrollindicator > handle,
 selectionrectanglehandle {
-  width: var(--tyrian-scrollbar-size);
-  height: var(--tyrian-scrollbar-size);
-  background-color: var(--tyrian-indicator-bg);
-  border: 1px solid var(--tyrian-border-color);
-  border-radius: var(--tyrian-pill-radius);
+  width: var(--vell-scrollbar-size);
+  height: var(--vell-scrollbar-size);
+  background-color: var(--vell-indicator-bg);
+  border: 1px solid var(--vell-border-color);
+  border-radius: var(--vell-pill-radius);
 }
 
 scrollindicator {
   width: 10px;
   height: 10px;
-  padding: var(--tyrian-minimal-spacing);
+  padding: var(--vell-minimal-spacing);
 }
 
 scrollindicator[orientation="horizontal"] {
@@ -57,67 +57,67 @@ scrollindicator[orientation="vertical"] {
 slider:visual-focus > handle,
 rangeslider > handle:active-focus,
 selectionrectanglehandle:visual-focus {
-  outline: 2px solid var(--tyrian-focus-ring);
+  outline: 2px solid var(--vell-focus-ring);
 }
 
 slider:hovered > handle,
 rangeslider > handle:hovered,
 scrollbar > handle:hovered,
 scrollindicator > handle:hovered {
-  background-color: var(--tyrian-control-hover-bg);
-  border-color: var(--tyrian-border-hover);
+  background-color: var(--vell-control-hover-bg);
+  border-color: var(--vell-border-hover);
 }
 
 slider:pressed > handle,
 rangeslider > handle:pressed,
 scrollbar > handle:pressed,
 scrollindicator > handle:pressed {
-  background-color: var(--tyrian-fill-bg);
-  border-color: var(--tyrian-focus-ring);
+  background-color: var(--vell-fill-bg);
+  border-color: var(--vell-focus-ring);
 }
 
 slider.horizontal,
 rangeslider.horizontal {
-  width: var(--tyrian-field-width);
-  height: var(--tyrian-medium-spacing);
+  width: var(--vell-field-width);
+  height: var(--vell-medium-spacing);
 }
 
 slider.vertical,
 rangeslider.vertical {
-  width: var(--tyrian-medium-spacing);
-  height: var(--tyrian-field-width);
+  width: var(--vell-medium-spacing);
+  height: var(--vell-field-width);
 }
 
 slider > tickmark,
 rangeslider > tickmark {
-  background-color: var(--tyrian-border-color);
+  background-color: var(--vell-border-color);
 }
 
 slider > tickmark.active,
 rangeslider > tickmark.active {
-  background-color: var(--tyrian-fill-bg);
+  background-color: var(--vell-fill-bg);
 }
 
 rangeslider > handle.first {
-  border-color: var(--tyrian-border-hover);
+  border-color: var(--vell-border-hover);
 }
 
 rangeslider > handle.second {
-  border-color: var(--tyrian-focus-ring);
+  border-color: var(--vell-focus-ring);
 }
 
 scrollbar {
-  width: var(--tyrian-scrollbar-size);
-  height: var(--tyrian-scrollbar-size);
-  padding: var(--tyrian-medium-spacing);
+  width: var(--vell-scrollbar-size);
+  height: var(--vell-scrollbar-size);
+  padding: var(--vell-medium-spacing);
 }
 
 scrollbar.horizontal {
-  border-top: 1px solid var(--tyrian-border-color);
+  border-top: 1px solid var(--vell-border-color);
 }
 
 scrollbar.vertical {
-  border-left: 1px solid var(--tyrian-border-color);
+  border-left: 1px solid var(--vell-border-color);
 }
 
 scrollbar.noninteractive {
@@ -126,16 +126,16 @@ scrollbar.noninteractive {
 }
 
 dial:hovered {
-  background-color: var(--tyrian-control-hover-bg);
-  border-color: var(--tyrian-border-hover);
+  background-color: var(--vell-control-hover-bg);
+  border-color: var(--vell-border-hover);
 }
 
 dial:pressed {
-  background-color: var(--tyrian-control-active-bg);
-  border-color: var(--tyrian-focus-ring);
+  background-color: var(--vell-control-active-bg);
+  border-color: var(--vell-focus-ring);
 }
 
 slider.changed > fill,
 slider.changed > tickmark.active {
-  background-color: var(--tyrian-neutral);
+  background-color: var(--vell-neutral);
 }

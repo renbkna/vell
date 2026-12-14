@@ -1,10 +1,10 @@
-# Tyrian Night for Ghostty
+# vell for Ghostty
 
 `themes/` holds one theme per variant (terminal colours, ANSI palette and titlebar). Link them
 into `~/.config/ghostty/themes/`, then in `~/.config/ghostty/config.ghostty`:
 
 ```ini
-theme = dark:tyrian-indigo,light:tyrian-dawn
+theme = dark:vell-indigo,light:vell-dawn
 window-theme = ghostty
 ```
 

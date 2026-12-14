@@ -5,11 +5,11 @@ switchdelegate,
 swipedelegate,
 menuitem {
   height: 32px;
-  padding: var(--tyrian-medium-spacing) var(--tyrian-large-spacing);
-  spacing: var(--tyrian-small-spacing);
+  padding: var(--vell-medium-spacing) var(--vell-large-spacing);
+  spacing: var(--vell-small-spacing);
   background: none;
   border: 1px solid transparent;
-  color: var(--tyrian-foreground);
+  color: var(--vell-foreground);
 }
 
 itemdelegate:hovered,
@@ -18,7 +18,7 @@ radiodelegate:hovered,
 switchdelegate:hovered,
 swipedelegate:hovered,
 menuitem:hovered {
-  background-color: var(--tyrian-row-hover-bg);
+  background-color: var(--vell-row-hover-bg);
 }
 
 itemdelegate.hover-enabled,
@@ -26,7 +26,7 @@ checkdelegate.hover-enabled,
 radiodelegate.hover-enabled,
 switchdelegate.hover-enabled,
 swipedelegate.hover-enabled {
-  border-radius: var(--tyrian-radius-medium);
+  border-radius: var(--vell-radius-medium);
 }
 
 itemdelegate:highlighted,
@@ -35,7 +35,7 @@ radiodelegate:highlighted,
 switchdelegate:highlighted,
 swipedelegate:highlighted,
 menuitem:highlighted {
-  background-color: var(--tyrian-row-selected-bg);
+  background-color: var(--vell-row-selected-bg);
 }
 
 itemdelegate:pressed,
@@ -44,7 +44,7 @@ radiodelegate:pressed,
 switchdelegate:pressed,
 swipedelegate:pressed,
 menuitem:pressed {
-  background-color: var(--tyrian-control-active-bg);
+  background-color: var(--vell-control-active-bg);
 }
 
 itemdelegate:visual-focus,
@@ -53,7 +53,7 @@ radiodelegate:visual-focus,
 switchdelegate:visual-focus,
 swipedelegate:visual-focus,
 menuitem:visual-focus {
-  outline: 2px solid var(--tyrian-focus-ring);
+  outline: 2px solid var(--vell-focus-ring);
 }
 
 itemdelegate:disabled,
@@ -62,7 +62,7 @@ radiodelegate:disabled,
 switchdelegate:disabled,
 swipedelegate:disabled,
 menuitem:disabled {
-  color: var(--tyrian-disabled-fg);
+  color: var(--vell-disabled-fg);
   background: none;
   border: none;
 }
@@ -72,7 +72,7 @@ checkdelegate.alternating-colors,
 radiodelegate.alternating-colors,
 switchdelegate.alternating-colors,
 swipedelegate.alternating-colors {
-  background-color: var(--tyrian-panel-bg);
+  background-color: var(--vell-panel-bg);
 }
 
 itemdelegate.inside-table,
@@ -103,9 +103,9 @@ checkdelegate > indicator,
 radiobutton > indicator,
 radiodelegate > indicator,
 menuitem > indicator {
-  background-color: var(--tyrian-indicator-bg);
-  border: 1px solid var(--tyrian-border-color);
-  border-radius: var(--tyrian-radius-small);
+  background-color: var(--vell-indicator-bg);
+  border: 1px solid var(--vell-border-color);
+  border-radius: var(--vell-radius-small);
 }
 
 checkbox:checked > indicator,
@@ -113,8 +113,8 @@ checkdelegate:checked > indicator,
 radiobutton:checked > indicator,
 radiodelegate:checked > indicator,
 menuitem:checked > indicator {
-  background-color: var(--tyrian-indicator-checked-bg);
-  border-color: var(--tyrian-focus-ring);
+  background-color: var(--vell-indicator-checked-bg);
+  border-color: var(--vell-focus-ring);
 }
 
 checkbox:visual-focus > indicator,
@@ -122,28 +122,28 @@ checkdelegate:visual-focus > indicator,
 radiobutton:visual-focus > indicator,
 radiodelegate:visual-focus > indicator,
 menuitem:visual-focus > indicator {
-  outline: 2px solid var(--tyrian-focus-ring);
+  outline: 2px solid var(--vell-focus-ring);
 }
 
 switch > indicator,
 switchdelegate > indicator {
   width: 36px;
   height: 16px;
-  background-color: var(--tyrian-indicator-bg);
-  border: 1px solid var(--tyrian-border-color);
-  border-radius: var(--tyrian-pill-radius);
+  background-color: var(--vell-indicator-bg);
+  border: 1px solid var(--vell-border-color);
+  border-radius: var(--vell-pill-radius);
 }
 
 switch:checked > indicator,
 switchdelegate:checked > indicator {
-  background-color: var(--tyrian-indicator-checked-bg);
-  border-color: var(--tyrian-focus-ring);
+  background-color: var(--vell-indicator-checked-bg);
+  border-color: var(--vell-focus-ring);
 }
 
 switch:checked > indicator > handle,
 switchdelegate:checked > indicator > handle {
-  background-color: var(--tyrian-on-accent);
-  border-color: var(--tyrian-focus-ring);
+  background-color: var(--vell-on-accent);
+  border-color: var(--vell-focus-ring);
 }
 
 checkbox:hovered > indicator,
@@ -153,7 +153,7 @@ radiodelegate:hovered > indicator,
 menuitem:hovered > indicator,
 switch:hovered > indicator,
 switchdelegate:hovered > indicator {
-  border-color: var(--tyrian-border-hover);
+  border-color: var(--vell-border-hover);
 }
 
 checkbox:disabled > indicator,
@@ -163,42 +163,42 @@ radiodelegate:disabled > indicator,
 menuitem:disabled > indicator,
 switch:disabled > indicator,
 switchdelegate:disabled > indicator {
-  background-color: var(--tyrian-control-disabled-bg);
-  border-color: var(--tyrian-border-color);
+  background-color: var(--vell-control-disabled-bg);
+  border-color: var(--vell-border-color);
 }
 
 radiobutton > indicator,
 radiodelegate > indicator,
 menuitem.exclusive > indicator {
-  border-radius: var(--tyrian-pill-radius);
+  border-radius: var(--vell-pill-radius);
 }
 
 checkbox:checked > indicator,
 checkdelegate:checked > indicator,
 menuitem:checked > indicator {
   icon-name: "checkmark-symbolic";
-  icon-color: var(--tyrian-on-accent);
+  icon-color: var(--vell-on-accent);
 }
 
 radiobutton:checked > indicator,
 radiodelegate:checked > indicator,
 menuitem.exclusive:checked > indicator {
   icon-name: "radio-symbolic";
-  icon-color: var(--tyrian-on-accent);
+  icon-color: var(--vell-on-accent);
 }
 
 switch > indicator > handle,
 switchdelegate > indicator > handle {
-  width: var(--tyrian-grid-unit);
-  height: var(--tyrian-grid-unit);
-  border-radius: var(--tyrian-pill-radius);
-  background-color: var(--tyrian-window-bg);
-  border: 1px solid var(--tyrian-border-color);
+  width: var(--vell-grid-unit);
+  height: var(--vell-grid-unit);
+  border-radius: var(--vell-pill-radius);
+  background-color: var(--vell-window-bg);
+  border: 1px solid var(--vell-border-color);
 }
 
 switch:visual-focus > indicator > handle,
 switchdelegate:visual-focus > indicator > handle {
-  outline: 2px solid var(--tyrian-focus-ring);
+  outline: 2px solid var(--vell-focus-ring);
 }
 
 checkbox.changed > indicator,
@@ -206,6 +206,6 @@ checkdelegate.changed > indicator,
 radiobutton.changed > indicator,
 radiodelegate.changed > indicator,
 switch.changed > indicator {
-  background-color: var(--tyrian-neutral-bg);
-  border: 1px solid var(--tyrian-neutral);
+  background-color: var(--vell-neutral-bg);
+  border: 1px solid var(--vell-neutral);
 }

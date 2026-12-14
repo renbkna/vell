@@ -127,7 +127,7 @@ export async function listIslandRestoreRoots(
     if (unreadable.length > 0) {
       throw unreadable.length === 1
         ? unreadable[0]
-        : new AggregateError(unreadable, 'Tyrian could not read several registry entries.');
+        : new AggregateError(unreadable, 'vell could not read several registry entries.');
     }
   } catch (error) {
     enumerationFailure = describeIslandShellFailure(error);
@@ -192,7 +192,7 @@ export async function readManagedAppRootRegistration(
   try {
     const record = parseManagedRootRecord(content, recordPath);
     if (record.appRoot !== appRoot) {
-      throw new Error(`Tyrian managed app root record does not own '${appRoot}'.`);
+      throw new Error(`vell managed app root record does not own '${appRoot}'.`);
     }
     return { kind: 'valid', desiredCssFile: record.desiredCssFile };
   } catch (error) {
@@ -266,7 +266,7 @@ async function readRegistryEntries(directoryPath: string): Promise<string[]> {
   const stats = await lstatIfExists(directoryPath);
   if (stats === undefined) return [];
   if (!stats.isDirectory()) {
-    throw new Error(`Tyrian managed app roots path is not a directory at '${directoryPath}'.`);
+    throw new Error(`vell managed app roots path is not a directory at '${directoryPath}'.`);
   }
   return (await fs.readdir(directoryPath)).toSorted();
 }
@@ -276,7 +276,7 @@ async function readRecordFile(recordPath: string): Promise<string | undefined> {
   const stats = await lstatIfExists(recordPath);
   if (stats === undefined) return undefined;
   if (!stats.isFile()) {
-    throw new Error(`Tyrian managed app root record is not a regular file at '${recordPath}'.`);
+    throw new Error(`vell managed app root record is not a regular file at '${recordPath}'.`);
   }
   return readTextFileIfExists(recordPath);
 }
@@ -299,10 +299,10 @@ async function identifyRecord(
     reason,
   });
   if ((await fs.lstat(recordPath)).isDirectory()) {
-    throw new Error(`Tyrian managed app root record is a directory at '${recordPath}'.`);
+    throw new Error(`vell managed app root record is a directory at '${recordPath}'.`);
   }
   if (!MANAGED_ROOT_RECORD_NAME_PATTERN.test(path.basename(recordPath))) {
-    return unidentifiable(`Tyrian managed app root record is invalid at '${recordPath}'.`);
+    return unidentifiable(`vell managed app root record is invalid at '${recordPath}'.`);
   }
 
   let content: string | undefined;
@@ -313,14 +313,14 @@ async function identifyRecord(
     return unidentifiable(errorMessage(error));
   }
   if (content === undefined) {
-    return unidentifiable(`Tyrian managed app root record vanished at '${recordPath}'.`);
+    return unidentifiable(`vell managed app root record vanished at '${recordPath}'.`);
   }
 
   let appRoot: unknown;
   try {
     appRoot = (JSON.parse(content) as { appRoot?: unknown }).appRoot;
   } catch {
-    return unidentifiable(`Tyrian managed app root record is invalid JSON at '${recordPath}'.`);
+    return unidentifiable(`vell managed app root record is invalid JSON at '${recordPath}'.`);
   }
   if (
     typeof appRoot !== 'string' ||
@@ -328,7 +328,7 @@ async function identifyRecord(
     (await canonicalizeAppRoot(appRoot)) !== appRoot ||
     buildManagedRootRecordPath(appRoot, environment.registryHome) !== recordPath
   ) {
-    return unidentifiable(`Tyrian managed app root record identity is invalid at '${recordPath}'.`);
+    return unidentifiable(`vell managed app root record identity is invalid at '${recordPath}'.`);
   }
 
   try {
@@ -377,7 +377,7 @@ function parseManagedRootRecord(content: string, recordPath: string): ManagedRoo
   try {
     parsed = JSON.parse(content) as typeof parsed;
   } catch {
-    throw new Error(`Tyrian managed app root record is invalid JSON at '${recordPath}'.`);
+    throw new Error(`vell managed app root record is invalid JSON at '${recordPath}'.`);
   }
 
   if (
@@ -388,7 +388,7 @@ function parseManagedRootRecord(content: string, recordPath: string): ManagedRoo
     !path.isAbsolute(parsed.appRoot)
   ) {
     throw new Error(
-      `Tyrian managed app root record is invalid: expected exactly an absolute appRoot and desiredCssFile at '${recordPath}'.`
+      `vell managed app root record is invalid: expected exactly an absolute appRoot and desiredCssFile at '${recordPath}'.`
     );
   }
   if (
@@ -396,7 +396,7 @@ function parseManagedRootRecord(content: string, recordPath: string): ManagedRoo
     (typeof parsed.desiredCssFile !== 'string' || !isIslandCssAssetName(parsed.desiredCssFile))
   ) {
     throw new Error(
-      `Tyrian managed app root record is invalid: desiredCssFile must be null or a CSS asset name at '${recordPath}'.`
+      `vell managed app root record is invalid: desiredCssFile must be null or a CSS asset name at '${recordPath}'.`
     );
   }
   return parsed as ManagedRootRecord;

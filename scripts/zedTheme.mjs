@@ -21,7 +21,7 @@ import { loadThemeRepository, readSourceTheme } from './themeSources.mjs';
  * @typedef {{ color: string; italic?: boolean; bold?: boolean }} ZedHighlight
  */
 
-const OUTPUT_PATH = 'apps/zed/themes/tyrian-night.json';
+const OUTPUT_PATH = 'apps/zed/themes/vell.json';
 const ZED_LICENSE_PATH = 'apps/zed/LICENSE';
 
 /**
@@ -30,7 +30,7 @@ const ZED_LICENSE_PATH = 'apps/zed/LICENSE';
 export function buildZedThemeFamily(repository = loadThemeRepository()) {
   return {
     $schema: 'https://zed.dev/schema/themes/v0.2.0.json',
-    name: 'Tyrian Night',
+    name: 'vell',
     author: 'renbkna',
     themes: repository.sources.map((source) =>
       buildZedTheme(

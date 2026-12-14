@@ -1,0 +1,10 @@
+{
+  "input-type": "css",
+  "name": "Indigo",
+  "description": "Indigo application style with generated vell colors.",
+  "license": "Apache-2.0",
+  "url": "https://github.com/renbkna/vell",
+  "authors": [
+    "renbkna"
+  ]
+}

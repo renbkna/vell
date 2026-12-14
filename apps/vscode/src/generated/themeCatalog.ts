@@ -1,43 +1,45 @@
-export const TYRIAN_THEME_CATALOG = [
+export const THEME_CATALOG = [
   {
     label: 'Indigo',
-    slug: 'tyrian-indigo',
+    slug: 'vell-indigo',
     isDefault: true,
-    islandCssFile: 'tyrian-indigo.css',
+    islandCssFile: 'vell-indigo.css',
   },
   {
     label: 'Iris',
-    slug: 'tyrian-iris',
+    slug: 'vell-iris',
     isDefault: false,
-    islandCssFile: 'tyrian-iris.css',
+    islandCssFile: 'vell-iris.css',
   },
   {
     label: 'Pastel',
-    slug: 'tyrian-pastel',
+    slug: 'vell-pastel',
     isDefault: false,
-    islandCssFile: 'tyrian-pastel.css',
+    islandCssFile: 'vell-pastel.css',
   },
   {
     label: 'Dawn',
-    slug: 'tyrian-dawn',
+    slug: 'vell-dawn',
     isDefault: false,
-    islandCssFile: 'tyrian-dawn.css',
+    islandCssFile: 'vell-dawn.css',
   },
 ] as const;
 
-export type TyrianThemeCatalogEntry = (typeof TYRIAN_THEME_CATALOG)[number];
-export type TyrianThemeLabel = TyrianThemeCatalogEntry['label'];
+export type ThemeCatalogEntry = (typeof THEME_CATALOG)[number];
+export type CatalogThemeLabel = ThemeCatalogEntry['label'];
 
-export const DEFAULT_TYRIAN_THEME_LABEL = 'Indigo';
+export const DEFAULT_THEME_LABEL = 'Indigo';
 
-export function isTyrianThemeLabel(theme: string | undefined): theme is TyrianThemeLabel {
-  return theme !== undefined && TYRIAN_THEME_CATALOG.some(({ label }) => label === theme);
+export function isCatalogThemeLabel(theme: string | undefined): theme is CatalogThemeLabel {
+  return theme !== undefined && THEME_CATALOG.some(({ label }) => label === theme);
 }
 
 export function getIslandCssFileForTheme(theme: string): string | undefined {
-  return TYRIAN_THEME_CATALOG.find(({ label }) => label === theme)?.islandCssFile;
+  return THEME_CATALOG.find(({ label }) => label === theme)?.islandCssFile;
 }
 
-export function isTyrianIslandCssFile(cssFile: string): boolean {
-  return TYRIAN_THEME_CATALOG.some(({ islandCssFile }) => islandCssFile === cssFile);
+// Resolve pre-rename preferences only when the corresponding style still ships.
+export function resolveIslandCssFile(cssFile: string): string | undefined {
+  const current = cssFile.replace(/^tyrian-/u, 'vell-');
+  return THEME_CATALOG.find(({ islandCssFile }) => islandCssFile === current)?.islandCssFile;
 }

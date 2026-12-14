@@ -10,7 +10,7 @@ const policy = readThemePigmentPolicy();
 
 describe('theme pigment policy authority', () => {
   test('a code role that takes the string pigment breaks the green-cyan reservation', () => {
-    const source = SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-indigo')!;
+    const source = SOURCE_THEMES.find(({ slug }) => slug === 'vell-indigo')!;
     const theme = structuredClone(sourceTheme(source));
     theme.syntax.function = theme.syntax.string;
 

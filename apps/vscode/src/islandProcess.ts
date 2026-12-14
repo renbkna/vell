@@ -56,7 +56,7 @@ export function runIslandJsonProcess<T>(command: string[], env?: NodeJS.ProcessE
         resolve(JSON.parse(stdout) as T);
       } catch (error) {
         reject(
-          new Error(`Tyrian Night CLI returned invalid output: ${errorMessage(error)}`, {
+          new Error(`vell CLI returned invalid output: ${errorMessage(error)}`, {
             cause: error,
           })
         );

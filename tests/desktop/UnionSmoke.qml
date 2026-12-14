@@ -6,7 +6,7 @@ ApplicationWindow {
     width: 720
     height: 520
     visible: true
-    title: "Tyrian Union Smoke"
+    title: "vell Union Smoke"
 
     Column {
         anchors.fill: parent
@@ -24,7 +24,7 @@ ApplicationWindow {
         TextField {
             width: 260
             placeholderText: "Text field"
-            text: "Tyrian"
+            text: "vell"
         }
 
         Row {

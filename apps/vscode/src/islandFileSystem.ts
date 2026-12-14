@@ -37,7 +37,7 @@ export function escapeRegExp(value: string): string {
 
 export async function canonicalizeAppRoot(appRoot: string): Promise<string> {
   if (appRoot.trim().length === 0) {
-    throw new Error('Tyrian VS Code app root must not be empty.');
+    throw new Error('vell VS Code app root must not be empty.');
   }
 
   const resolved = path.resolve(appRoot);
@@ -161,7 +161,7 @@ export async function applyFileMutations(
       if (current !== expectedContent) {
         throw new IslandShellFailure(
           'blocked',
-          `Tyrian Island target changed after planning at '${filePath}'; it was left untouched.`,
+          `vell Island target changed after planning at '${filePath}'; it was left untouched.`,
           { mutation: { externalDrift: true } }
         );
       }
@@ -173,7 +173,7 @@ export async function applyFileMutations(
   } catch (error) {
     if (!changed) throw error;
     throw new IslandPartialMutationError(
-      'Tyrian changed Island files before the operation failed; rerun it to complete.',
+      'vell changed Island files before the operation failed; rerun it to complete.',
       { physicalChanged: true },
       { cause: error }
     );

@@ -2,38 +2,38 @@ applicationwindow.inactive,
 .inactive applicationwindow,
 .inactive page,
 .inactive toolbar {
-  background-color: var(--tyrian-window-bg);
-  color: var(--tyrian-muted);
+  background-color: var(--vell-window-bg);
+  color: var(--vell-muted);
 }
 
 toolbar.footer {
-  border-top: 1px solid var(--tyrian-border-color);
+  border-top: 1px solid var(--vell-border-color);
 }
 
 drawer.modal,
 overlaydrawer.modal {
-  color: var(--tyrian-foreground);
-  background-color: var(--tyrian-panel-bg);
+  color: var(--vell-foreground);
+  background-color: var(--vell-panel-bg);
 }
 
 drawer[edge="left"],
 overlaydrawer[edge="left"] {
-  border-right: 1px solid var(--tyrian-border-color);
+  border-right: 1px solid var(--vell-border-color);
 }
 
 drawer[edge="right"],
 overlaydrawer[edge="right"] {
-  border-left: 1px solid var(--tyrian-border-color);
+  border-left: 1px solid var(--vell-border-color);
 }
 
 drawer[edge="top"],
 overlaydrawer[edge="top"] {
-  border-bottom: 1px solid var(--tyrian-border-color);
+  border-bottom: 1px solid var(--vell-border-color);
 }
 
 drawer[edge="bottom"],
 overlaydrawer[edge="bottom"] {
-  border-top: 1px solid var(--tyrian-border-color);
+  border-top: 1px solid var(--vell-border-color);
 }
 
 swipeview.horizontal,
@@ -42,71 +42,71 @@ swipeview.vertical {
 }
 
 scrollview.vertical-scroll {
-  padding-right: var(--tyrian-scrollbar-size);
+  padding-right: var(--vell-scrollbar-size);
 }
 
 scrollview.horizontal-scroll {
-  padding-bottom: var(--tyrian-scrollbar-size);
+  padding-bottom: var(--vell-scrollbar-size);
 }
 
 scrollview.framed-background {
-  background-color: var(--tyrian-panel-bg);
-  border: 1px solid var(--tyrian-border-color);
-  border-radius: var(--tyrian-radius-large);
+  background-color: var(--vell-panel-bg);
+  border: 1px solid var(--vell-border-color);
+  border-radius: var(--vell-radius-large);
 }
 
 splitview handle {
   width: 1px;
   height: 1px;
-  background-color: var(--tyrian-border-color);
+  background-color: var(--vell-border-color);
 }
 
 splitview handle:hovered,
 splitview handle:pressed {
-  background-color: var(--tyrian-border-hover);
+  background-color: var(--vell-border-hover);
 }
 
 splitview.horizontal handle {
-  margin-left: var(--tyrian-medium-spacing);
-  margin-right: var(--tyrian-medium-spacing);
+  margin-left: var(--vell-medium-spacing);
+  margin-right: var(--vell-medium-spacing);
 }
 
 splitview.vertical handle {
-  margin-top: var(--tyrian-medium-spacing);
-  margin-bottom: var(--tyrian-medium-spacing);
+  margin-top: var(--vell-medium-spacing);
+  margin-bottom: var(--vell-medium-spacing);
 }
 
 pageindicator {
-  spacing: var(--tyrian-small-spacing);
+  spacing: var(--vell-small-spacing);
 }
 
 pageindicatordelegate {
   width: 8px;
   height: 8px;
-  border-radius: var(--tyrian-pill-radius);
-  background-color: var(--tyrian-muted);
+  border-radius: var(--vell-pill-radius);
+  background-color: var(--vell-muted);
 }
 
 pageindicatordelegate:hovered {
-  background-color: var(--tyrian-border-hover);
+  background-color: var(--vell-border-hover);
 }
 
 pageindicatordelegate:pressed {
-  background-color: var(--tyrian-control-active-bg);
+  background-color: var(--vell-control-active-bg);
 }
 
 pageindicatordelegate.current {
-  background-color: var(--tyrian-fill-bg);
+  background-color: var(--vell-fill-bg);
 }
 
 frame,
 groupbox {
-  padding: var(--tyrian-small-spacing);
-  border: 1px solid var(--tyrian-border-color);
-  border-radius: var(--tyrian-radius-large);
+  padding: var(--vell-small-spacing);
+  border: 1px solid var(--vell-border-color);
+  border-radius: var(--vell-radius-large);
 }
 
 groupbox {
-  background-color: var(--tyrian-window-bg);
-  color: var(--tyrian-foreground);
+  background-color: var(--vell-window-bg);
+  color: var(--vell-foreground);
 }

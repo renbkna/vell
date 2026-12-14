@@ -146,7 +146,7 @@ export function syncIslandCss(repository, options = {}) {
     {
       check: options.check,
       ownership: [
-        { directory: inVscodePackage(VSCODE_ISLAND_DIRECTORY), match: /^tyrian-[^/]+\.css$/u },
+        { directory: inVscodePackage(VSCODE_ISLAND_DIRECTORY), match: /^vell-[^/]+\.css$/u },
       ],
     }
   );

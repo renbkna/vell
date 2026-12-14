@@ -34,7 +34,7 @@ Symbolic operators and namespace prefixes use secondary text. Word operators suc
 
 ### Verification
 
-Run `bun run color:audit -- --theme=tyrian-iris --diagnostics` for one palette. The report separates safety and pigment-policy violations from measurements such as OKLab distances and simulated color-vision differences. Use the [editor scenes](examples/theme-preview/README.md) to judge readability in context.
+Run `bun run color:audit -- --theme=vell-iris --diagnostics` for one palette. The report separates safety and pigment-policy violations from measurements such as OKLab distances and simulated color-vision differences. Use the [editor scenes](examples/theme-preview/README.md) to judge readability in context.
 
 The [README comparison](examples/theme-preview/generated/themes.svg) and [interactive preview](examples/theme-preview/zed-family-lab.html) share the same resolved palette. Both use hand-assigned syntax roles. Check the real editor for grammar scopes, language-server overrides, font weight and selection behavior.
 

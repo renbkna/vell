@@ -1,14 +1,14 @@
-# Tyrian Night for fish
+# vell for fish
 
 fish colours the command line (syntax, autosuggestions, pager); the terminal and Starship colour
 the rest.
 
-Link one variant's startup file as `tyrian-night.fish`, plus the greeting. From the checkout root
+Link one variant's startup file as `vell.fish`, plus the greeting. From the checkout root
 (rerun with another variant to switch; needs fish 3.5+ and fastfetch):
 
 ```fish
 mkdir -p ~/.config/fish/conf.d ~/.config/fish/functions
-ln -sfn (path resolve terminal/fish/conf.d/tyrian-indigo.fish) ~/.config/fish/conf.d/tyrian-night.fish
+ln -sfn (path resolve terminal/fish/conf.d/vell-indigo.fish) ~/.config/fish/conf.d/vell.fish
 ln -sfn (path resolve terminal/fish/functions/fish_greeting.fish) ~/.config/fish/functions/fish_greeting.fish
 ```
 
@@ -24,7 +24,7 @@ in other terminals.
 Colours only:
 
 ```fish
-source /path/to/tyrian-night/terminal/fish/themes/tyrian-indigo.fish
+source /path/to/vell/terminal/fish/themes/vell-indigo.fish
 ```
 
 Themes use `set -g`, so they never rewrite universal variables.

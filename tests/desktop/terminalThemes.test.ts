@@ -30,7 +30,7 @@ test('terminal theme assets match the generated neutral-role projections', () =>
 });
 
 test('each linked fish startup file finds its checkout and wires its own variant', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), `tyrian-fish-root-it's $x-`));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), `vell-fish-root-it's $x-`));
 
   try {
     const checkout = path.join(root, 'checkout');
@@ -55,7 +55,7 @@ test('each linked fish startup file finds its checkout and wires its own variant
 
     // Switching variants replaces the one documented link, as `ln -sfn` does.
     const confDir = path.join(root, 'home/conf.d');
-    const startupLink = path.join(confDir, 'tyrian-night.fish');
+    const startupLink = path.join(confDir, 'vell.fish');
     fs.mkdirSync(confDir, { recursive: true });
 
     for (const source of SOURCE_THEMES) {
@@ -71,7 +71,7 @@ test('each linked fish startup file finds its checkout and wires its own variant
           [
             'source $argv[1]',
             'set -p fish_function_path $argv[2]',
-            "echo (count (set --names --export | string match -r '^TYRIAN_NIGHT_'))",
+            "echo (count (set --names --export | string match -r '^VELL_'))",
             'printf "%s\\n" $fish_color_command $STARSHIP_CONFIG',
             'fish_greeting',
           ].join('; and '),
@@ -109,7 +109,7 @@ test('each linked fish startup file finds its checkout and wires its own variant
 });
 
 test('fish greeting prints nothing in a terminal without Kitty graphics', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-fish-plain-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-fish-plain-'));
 
   try {
     const greetingPath = path.join(root, 'fish_greeting.fish');
@@ -127,7 +127,7 @@ test('fish greeting prints nothing in a terminal without Kitty graphics', () => 
           'fish',
           '--no-config',
           '--command',
-          'set -g TYRIAN_NIGHT_ROOT /nonexistent; set -g TYRIAN_NIGHT_THEME tyrian-indigo; source $argv[1]; and fish_greeting',
+          'set -g VELL_ROOT /nonexistent; set -g VELL_THEME vell-indigo; source $argv[1]; and fish_greeting',
           greetingPath,
         ],
         { env: { ...env, ...terminal, PATH: `${root}:${process.env.PATH}` } }
@@ -143,7 +143,7 @@ test('fish greeting prints nothing in a terminal without Kitty graphics', () => 
 });
 
 test('fish greeting without the startup snippet reports the missing link', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-fish-greeting-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-fish-greeting-'));
 
   try {
     const greetingPath = path.join(root, 'fish_greeting.fish');
@@ -155,7 +155,7 @@ test('fish greeting without the startup snippet reports the missing link', () =>
 
     expect(fish.exitCode).toBe(1);
     expect(fish.stderr.toString()).toContain(
-      'link a terminal/fish/conf.d/tyrian-*.fish as ~/.config/fish/conf.d/tyrian-night.fish'
+      'link a terminal/fish/conf.d/vell-*.fish as ~/.config/fish/conf.d/vell.fish'
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -163,7 +163,7 @@ test('fish greeting without the startup snippet reports the missing link', () =>
 });
 
 test('terminal config generators require an admitted repository snapshot', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-terminal-admission-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-terminal-admission-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -173,7 +173,7 @@ test('terminal config generators require an admitted repository snapshot', () =>
     writeSourceData(themePath, recipe);
 
     expect(() => buildTerminalThemeAssets(loadThemeRepository(root))).toThrow(
-      "Theme 'tyrian-indigo' violates theme safety policy"
+      "Theme 'vell-indigo' violates theme safety policy"
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -181,7 +181,7 @@ test('terminal config generators require an admitted repository snapshot', () =>
 });
 
 test('terminal generation preserves unrelated files in mixed output directories', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-terminal-ownership-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-terminal-ownership-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -330,7 +330,7 @@ test('fish selected completion descriptions are readable and quieter than comple
 });
 
 test('fish selected description preserves a usable color between alpha byte steps', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-fish-selected-text-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-fish-selected-text-'));
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     const themePath = path.join(root, 'source/themes/pastel.cjs');
@@ -338,7 +338,7 @@ test('fish selected description preserves a usable color between alpha byte step
     recipe.oklch['ui:selection.active']![0] = 0.4887;
     writeSourceData(themePath, recipe);
     const fish = buildTerminalThemeAssets(loadThemeRepository(root)).find(
-      ({ path }) => path === 'terminal/fish/themes/tyrian-pastel.fish'
+      ({ path }) => path === 'terminal/fish/themes/vell-pastel.fish'
     )!.content;
     if (typeof fish !== 'string') throw new Error('The fish theme is a text asset.');
     const [, color, background] = fish.match(
@@ -371,7 +371,7 @@ test('fish themes derive shell syntax colors as session-scoped variables', () =>
 });
 
 test('Starship prompts select their own variant palette backed by neutral roles', () => {
-  const starshipConfig = requiredAsset('terminal/starship/tyrian-indigo.toml');
+  const starshipConfig = requiredAsset('terminal/starship/vell-indigo.toml');
 
   expect(starshipConfig).toContain('add_newline = true');
   expect(starshipConfig).toContain('format = """\n[▎](fg:accent)\\\n$username\\');
@@ -484,7 +484,7 @@ test('Fastfetch greetings are the Kitty portrait with the info block centred bes
 });
 
 test('greeting project rows list zoxide-ranked work trees with their git state', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-greeting-projects-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-greeting-projects-'));
 
   try {
     const git = (cwd: string, ...args: string[]) => {
@@ -530,7 +530,7 @@ test('greeting project rows list zoxide-ranked work trees with their git state',
       { mode: 0o755 }
     );
 
-    const config = JSON.parse(requiredAsset('terminal/fastfetch/tyrian-indigo.jsonc'));
+    const config = JSON.parse(requiredAsset('terminal/fastfetch/vell-indigo.jsonc'));
     const projects = config.modules.filter((module: { text?: string }) =>
       module.text?.includes('zoxide')
     );
@@ -663,10 +663,10 @@ test('fish startup snippets leave prompt init to the user config', () => {
   }
 });
 
-/** The test process's environment without a Tyrian setup inherited from the developer's shell. */
+/** The test process's environment without a vell setup inherited from the developer's shell. */
 function fishEnv(): Record<string, string | undefined> {
   return Object.fromEntries(
-    Object.entries(process.env).filter(([name]) => !name.startsWith('TYRIAN_NIGHT_'))
+    Object.entries(process.env).filter(([name]) => !name.startsWith('VELL_'))
   );
 }
 

@@ -127,7 +127,7 @@ async function readApplyReadiness(options: ApplyOptions): Promise<IslandShellApp
         kind: 'permission-required',
         status,
         writeAccess,
-        reason: 'Tyrian needs write access to the VS Code app files to manage Island UI.',
+        reason: 'vell needs write access to the VS Code app files to manage Island UI.',
       };
     }
 
@@ -143,8 +143,7 @@ async function readApplyReadiness(options: ApplyOptions): Promise<IslandShellApp
         kind: 'permission-required',
         status,
         writeAccess,
-        reason:
-          'Tyrian needs write access to the VS Code app files to inspect or update Island UI.',
+        reason: 'vell needs write access to the VS Code app files to inspect or update Island UI.',
       };
     }
 
@@ -221,7 +220,7 @@ export async function readIslandShellWriteAccess(
   return {
     writable: blockedPaths.length === 0,
     blockedPaths,
-    issues: blockedPaths.map(({ path: filePath }) => `Tyrian cannot write '${filePath}'.`),
+    issues: blockedPaths.map(({ path: filePath }) => `vell cannot write '${filePath}'.`),
   };
 }
 
@@ -256,7 +255,7 @@ export async function restoreIslandShell(
       if (!writeAccess.writable) {
         throw new IslandShellFailure(
           'permission-required',
-          `Tyrian needs write access to restore Classic UI: ${writeAccess.issues.join(' ')}`
+          `vell needs write access to restore Classic UI: ${writeAccess.issues.join(' ')}`
         );
       }
     }
@@ -317,7 +316,7 @@ async function convergeAfterDesiredState(
   } catch (error) {
     if (!recordChanged) throw error;
     throw new IslandPartialMutationError(
-      'Tyrian desired state was published, but the app files did not converge.',
+      'vell desired state was published, but the app files did not converge.',
       { registryChanged: true },
       { cause: error }
     );
@@ -406,21 +405,21 @@ export async function readIslandShellStatus(
   } catch (error) {
     if (!isPermissionError(error)) throw error;
     return uninspectedStatus(appRoot, 'unreadable', 'permission-denied', [
-      'Tyrian could not read its desired-state record for this VS Code installation due to permissions.',
+      'vell could not read its desired-state record for this VS Code installation due to permissions.',
     ]);
   }
 
   try {
     if (await isAppRootMissing(appRoot)) {
       return uninspectedStatus(appRoot, registration, 'missing', [
-        'Tyrian could not find this VS Code installation.',
+        'vell could not find this VS Code installation.',
       ]);
     }
     return (await inspectIslandRoot(appRoot, registration)).status;
   } catch (error) {
     if (isPermissionError(error)) {
       return uninspectedStatus(appRoot, registration, 'permission-denied', [
-        'Tyrian could not read the VS Code installation files due to permissions.',
+        'vell could not read the VS Code installation files due to permissions.',
       ]);
     }
     if (error instanceof IslandShellFailure && error.code === 'unsupported') {

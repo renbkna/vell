@@ -1,0 +1,19 @@
+[theme]
+name = "vell-dawn"
+
+[colors]
+Base = "#2D2332"
+Title = "#763D95"
+Important = "#763D95"
+Guidance = "#6A5C6F"
+Annotation = "#6A5C6F"
+Muted = "#6A5C6F"
+AlertInfo = "#2F6933"
+AlertWarn = "#745114"
+AlertError = "#763D95"
+SyntaxCommand = "#255BAD"
+SyntaxFlag = "#745114"
+SyntaxString = "#3C8343"
+SyntaxVariable = "#A85A8D"
+SyntaxOperator = "#784296"
+SyntaxComment = "#A99EB1"

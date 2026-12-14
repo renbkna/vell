@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tyrian Night · Family preview</title>
+  <title>vell · Family preview</title>
   <style>
     * { box-sizing: border-box }
     body { margin: 0; background: #111015; color: #efedf4; font: 14px/1.5 Inter, system-ui, sans-serif }
@@ -75,7 +75,7 @@
   <main>
     <header>
       <div>
-        <h1>Tyrian Night</h1>
+        <h1>vell</h1>
         <p>Current production family · A fixed editor and terminal scene with hand-assigned Rust roles.</p>
       </div>
       <label><input id="editing" type="checkbox" checked> Show focus, selection, search and diagnostics</label>
@@ -89,7 +89,7 @@
       <div class="frame">
         <div class="workspace">
           <aside>
-            <div>⌄ &nbsp; tyrian</div>
+            <div>⌄ &nbsp; vell</div>
             <div>　⌄ &nbsp; src</div>
             <div class="file">lib.rs</div>
             <div class="file current">theme.rs</div>
@@ -120,8 +120,8 @@
   </template>
   <script src="./generated/production-family.js"></script>
   <script>
-    const source = window.TYRIAN_PRODUCTION_FAMILY;
-    if (!Array.isArray(source)) throw new Error('Generated Tyrian production family is missing.');
+    const source = window.VELL_PRODUCTION_FAMILY;
+    if (!Array.isArray(source)) throw new Error('Generated vell production family is missing.');
     const family = document.querySelector('section');
     const nav = document.querySelector('nav');
     const editing = document.querySelector('#editing');

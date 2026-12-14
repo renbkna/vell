@@ -1,6 +1,6 @@
-window.TYRIAN_PRODUCTION_FAMILY = Object.freeze([
+window.VELL_PRODUCTION_FAMILY = Object.freeze([
   {
-    "id": "tyrian-indigo",
+    "id": "vell-indigo",
     "name": "Indigo",
     "isDefault": true,
     "description": "Mean semantic CAM16 M 46.7, mean semantic H-K APCA Lc 44.8.",
@@ -37,7 +37,7 @@ window.TYRIAN_PRODUCTION_FAMILY = Object.freeze([
     }
   },
   {
-    "id": "tyrian-iris",
+    "id": "vell-iris",
     "name": "Iris",
     "isDefault": false,
     "description": "Mean semantic CAM16 M 49.2, mean semantic H-K APCA Lc 44.5.",
@@ -74,7 +74,7 @@ window.TYRIAN_PRODUCTION_FAMILY = Object.freeze([
     }
   },
   {
-    "id": "tyrian-pastel",
+    "id": "vell-pastel",
     "name": "Pastel",
     "isDefault": false,
     "description": "Mean semantic CAM16 M 29.4, mean semantic H-K APCA Lc 65.0.",
@@ -111,7 +111,7 @@ window.TYRIAN_PRODUCTION_FAMILY = Object.freeze([
     }
   },
   {
-    "id": "tyrian-dawn",
+    "id": "vell-dawn",
     "name": "Dawn",
     "isDefault": false,
     "description": "Mean semantic CAM16 M 39.3, mean semantic H-K APCA Lc 76.6.",

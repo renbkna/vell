@@ -1,7 +1,7 @@
 * {
-  color: var(--tyrian-foreground);
-  icon-color: var(--tyrian-foreground);
-  icon-size: var(--tyrian-icon-small);
+  color: var(--vell-foreground);
+  icon-color: var(--vell-foreground);
+  icon-size: var(--vell-icon-small);
   layout-alignment: item start center 0;
   icon-alignment: content start center 0;
   text-alignment: content start center 1;
@@ -11,8 +11,8 @@ action,
 actiongroup,
 control,
 abstractbutton {
-  color: var(--tyrian-foreground);
-  icon-color: var(--tyrian-foreground);
+  color: var(--vell-foreground);
+  icon-color: var(--vell-foreground);
 }
 
 applicationwindow,
@@ -25,24 +25,24 @@ swipeview,
 dialog,
 drawer,
 overlaydrawer {
-  background-color: var(--tyrian-window-bg);
-  color: var(--tyrian-foreground);
+  background-color: var(--vell-window-bg);
+  color: var(--vell-foreground);
 }
 
 label {
-  color: var(--tyrian-foreground);
+  color: var(--vell-foreground);
 }
 
 label:disabled {
-  color: var(--tyrian-disabled-fg);
+  color: var(--vell-disabled-fg);
 }
 
 popup,
 menu,
 tooltip {
-  padding: var(--tyrian-large-spacing);
-  background-color: var(--tyrian-panel-raised-bg);
-  border: 1px solid var(--tyrian-border-color);
-  border-radius: var(--tyrian-radius-large);
-  box-shadow: var(--tyrian-shadow-elevation);
+  padding: var(--vell-large-spacing);
+  background-color: var(--vell-panel-raised-bg);
+  border: 1px solid var(--vell-border-color);
+  border-radius: var(--vell-radius-large);
+  box-shadow: var(--vell-shadow-elevation);
 }

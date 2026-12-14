@@ -364,7 +364,7 @@ function validateThemeCatalog(entries) {
       if (typeof value !== 'string' || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(value))
         throw new Error(`Invalid theme identifier '${value}'.`);
     }
-    const slug = `tyrian-${id}`;
+    const slug = `vell-${id}`;
     if (catalog.has(slug)) throw new Error(`Theme catalog slug '${slug}' is duplicated.`);
     if (!name || name.trim() !== name)
       throw new Error(`Theme '${slug}' must have a trimmed, non-empty name.`);

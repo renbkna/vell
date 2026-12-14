@@ -1,4 +1,4 @@
-window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze([
+window.VELL_UI_SURFACE_GUIDELINE = Object.freeze([
   {
     "appearance": "dark",
     "current": {
@@ -57,7 +57,7 @@ window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze([
       "ui:text.muted": "#86858F"
     },
     "guidelineMutedOnRaisedWcag": 4.61005091,
-    "id": "tyrian-indigo",
+    "id": "vell-indigo",
     "name": "Indigo",
     "roles": [
       {
@@ -253,7 +253,7 @@ window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze([
       "ui:text.muted": "#86858F"
     },
     "guidelineMutedOnRaisedWcag": 4.61005091,
-    "id": "tyrian-iris",
+    "id": "vell-iris",
     "name": "Iris",
     "roles": [
       {
@@ -449,7 +449,7 @@ window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze([
       "ui:text.muted": "#A89EAF"
     },
     "guidelineMutedOnRaisedWcag": 4.60502064,
-    "id": "tyrian-pastel",
+    "id": "vell-pastel",
     "name": "Pastel",
     "roles": [
       {
@@ -645,7 +645,7 @@ window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze([
       "ui:text.muted": "#75667A"
     },
     "guidelineMutedOnRaisedWcag": 5.09051188,
-    "id": "tyrian-dawn",
+    "id": "vell-dawn",
     "name": "Dawn",
     "roles": [
       {

@@ -356,9 +356,9 @@ ${panels.join('\n')}
 export function syncProductionFamilyPreview(repository, options = {}) {
   const themes = buildProductionFamilyPreview(repository);
   const familyContent =
-    'window.TYRIAN_PRODUCTION_FAMILY = Object.freeze(' + `${JSON.stringify(themes, null, 2)});\n`;
+    'window.VELL_PRODUCTION_FAMILY = Object.freeze(' + `${JSON.stringify(themes, null, 2)});\n`;
   const guidelineContent =
-    'window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze(' +
+    'window.VELL_UI_SURFACE_GUIDELINE = Object.freeze(' +
     `${JSON.stringify(buildUiSurfaceGuideline(repository), null, 2)});\n`;
 
   return syncGeneratedAssets(

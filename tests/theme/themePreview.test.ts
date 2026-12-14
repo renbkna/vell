@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import fs from 'node:fs';
 
+import { THEME_MODES, ThemePreviewController } from '../../assets/preview.js';
 import { themeColor } from '../../scripts/themeDefinition.mjs';
 import {
   buildProductionFamilyPreview,
@@ -16,7 +17,7 @@ test('production preview projects every catalog theme from resolved source roles
 
   expect(previews.map(({ id }) => id)).toEqual(catalogSources.map(({ slug }) => slug));
   expect(previews.filter(({ isDefault }) => isDefault).map(({ id }) => id)).toEqual([
-    'tyrian-indigo',
+    'vell-indigo',
   ]);
   for (const source of catalogSources) {
     const theme = readSourceTheme(source, repository);
@@ -56,9 +57,9 @@ test('the preview page loads the generated production family', () => {
   const html = fs.readFileSync('examples/theme-preview/zed-family-lab.html', 'utf8');
   expect(html).toContain('<script src="./generated/production-family.js"></script>');
   expect(html).toContain('Current production family');
-  expect(html).toContain('window.TYRIAN_PRODUCTION_FAMILY');
+  expect(html).toContain('window.VELL_PRODUCTION_FAMILY');
   expect(html).toContain('if (!Array.isArray(source))');
-  expect(html).not.toContain('TYRIAN_PRODUCTION_FAMILY ?? []');
+  expect(html).not.toContain('VELL_PRODUCTION_FAMILY ?? []');
   expect(html).toContain('fixed editor and terminal scene');
   for (const forbidden of ['N1', 'N2', 'N3', 'N4', 'commit-pinned', 'location.hash', 'candidate']) {
     expect(html.toLowerCase()).not.toContain(forbidden.toLowerCase());
@@ -80,6 +81,16 @@ test('UI surface guideline compares every catalog theme without overriding produ
 
   const html = fs.readFileSync('examples/theme-preview/ui-surface-guideline.html', 'utf8');
   expect(html).toContain('<script src="./generated/ui-surface-guideline.js"></script>');
-  expect(html).toContain('window.TYRIAN_UI_SURFACE_GUIDELINE');
+  expect(html).toContain('window.VELL_UI_SURFACE_GUIDELINE');
   expect(html).toContain('Non-Authoritative Comparison');
+});
+
+test('the TypeScript preview loads all four unprefixed labels from the generated catalog', async () => {
+  const controller = new ThemePreviewController();
+  expect(THEME_MODES.map(String)).toEqual(['indigo', 'iris', 'pastel', 'dawn']);
+  for (const mode of THEME_MODES) {
+    const tokens = await controller.readThemeManifest(mode);
+    expect(tokens.length).toBeGreaterThan(0);
+    expect(controller.summarize(mode)).toContain(`# ${mode[0]!.toUpperCase()}${mode.slice(1)}`);
+  }
 });

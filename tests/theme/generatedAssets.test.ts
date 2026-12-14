@@ -8,7 +8,7 @@ import { expect, test } from 'bun:test';
 import { syncGeneratedAssets } from '../../scripts/generatedAssets.mjs';
 
 test('generated asset sync owns an exact file set without deleting mixed-directory sources', () => {
-  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-generated-assets-'));
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-generated-assets-'));
 
   try {
     fs.mkdirSync(path.join(repoRoot, 'generated/nested'), { recursive: true });
@@ -46,7 +46,7 @@ test('generated asset sync owns an exact file set without deleting mixed-directo
 });
 
 test('generated asset sync rejects an asset outside its declared ownership before writing', () => {
-  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-generated-ownership-'));
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-generated-ownership-'));
 
   try {
     // The trailing slash names the same directory.
@@ -85,7 +85,7 @@ test('generated asset sync rejects an asset outside its declared ownership befor
 });
 
 test('an owned file path holding a directory fails before anything is removed or written', () => {
-  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-generated-owned-directory-'));
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-generated-owned-directory-'));
 
   try {
     fs.mkdirSync(path.join(repoRoot, 'LICENSE'));
@@ -104,8 +104,8 @@ test('an owned file path holding a directory fails before anything is removed or
 });
 
 test('generated asset sync admits every expected path before publishing any file', () => {
-  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-generated-symlink-'));
-  const outsideRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-generated-outside-'));
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-generated-symlink-'));
+  const outsideRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-generated-outside-'));
 
   try {
     const outsideFile = path.join(outsideRoot, 'outside.txt');
@@ -137,7 +137,7 @@ test('generated asset sync admits every expected path before publishing any file
 });
 
 test('the generator runner resolves the repository independently of cwd', () => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-generator-cwd-'));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-generator-cwd-'));
 
   try {
     execFileSync('node', [path.resolve('scripts/generate.mjs'), '--check', '--tracked'], {
@@ -150,7 +150,7 @@ test('the generator runner resolves the repository independently of cwd', () => 
 });
 
 test('script entry points run when invoked through a symbolic link to the checkout', () => {
-  const linkRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-entry-link-'));
+  const linkRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-entry-link-'));
   const linkedCheckout = path.join(linkRoot, 'checkout');
   const cssPath = path.join(linkRoot, 'entry.css');
 

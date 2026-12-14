@@ -14,8 +14,8 @@ import {
 } from '../../apps/vscode/src/islandShell.js';
 import {
   ISLAND_CSS_FILE_NAME,
-  TYRIAN_MARKER_END,
-  TYRIAN_MARKER_START,
+  ISLAND_MARKER_END,
+  ISLAND_MARKER_START,
   WORKBENCH_CHECKSUM_KEY,
   WORKBENCH_CSS_LINK,
   buildIslandLockPath,
@@ -48,7 +48,7 @@ let testRoot: string;
 
 beforeEach(async () => {
   previousHome = process.env.HOME;
-  testRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'tyrian-night-test-'));
+  testRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'vell-test-'));
   registryHome = path.join(testRoot, 'home');
   process.env.HOME = registryHome;
   await fs.mkdir(registryHome, { recursive: true });
@@ -462,7 +462,7 @@ test('status reports the restore plan that restore executes', async () => {
         registryHome,
       });
     },
-    'strip-tyrian-block': async (appRoot) => {
+    'strip-vell-block': async (appRoot) => {
       await applyIslandShell({
         appRoot,
         cssSourcePath: cssSource,
@@ -523,7 +523,7 @@ test('Restore quarantines an identifiable corrupt record for a missing root by g
   await expect(fs.stat(recordPath)).rejects.toThrow();
 });
 
-test('external checksum mismatches are reported but not treated as Tyrian self-healable state', async () => {
+test('external checksum mismatches are reported but not treated as vell self-healable state', async () => {
   const appRoot = await createAppRoot('external-mismatch', {
     checksumOverride: 'not-the-real-checksum',
   });
@@ -540,7 +540,7 @@ test('a desired style on an unpatched root is classified as managed-only', async
   await fs.mkdir(path.dirname(recordPath), { recursive: true });
   await fs.writeFile(
     recordPath,
-    JSON.stringify({ appRoot, desiredCssFile: 'tyrian-indigo.css' }, null, 2).concat('\n'),
+    JSON.stringify({ appRoot, desiredCssFile: 'vell-indigo.css' }, null, 2).concat('\n'),
     'utf8'
   );
 
@@ -582,7 +582,7 @@ test('an active patch whose stylesheet is gone is reported as broken backup', as
 
   await expect(readIslandShellStatus({ appRoot, registryHome })).resolves.toMatchObject({
     classification: 'broken-backup',
-    issues: expect.arrayContaining(['Tyrian marker is present but the stylesheet is missing.']),
+    issues: expect.arrayContaining(['vell marker is present but the stylesheet is missing.']),
   });
 });
 
@@ -622,7 +622,7 @@ test('a patched root without its desired-state record is classified as broken ba
     classification: 'broken-backup',
     verificationPassed: false,
     issues: expect.arrayContaining([
-      'Tyrian patch evidence exists without its required desired-state record.',
+      'vell patch evidence exists without its required desired-state record.',
     ]),
   });
 });
@@ -659,8 +659,8 @@ test('direct restore replaces a corrupt owned record with durable disabled state
 
 test('restore removes malformed Island blocks without deleting proof before verification', async () => {
   for (const [name, missingMarker] of [
-    ['missing-start', TYRIAN_MARKER_START],
-    ['missing-end', TYRIAN_MARKER_END],
+    ['missing-start', ISLAND_MARKER_START],
+    ['missing-end', ISLAND_MARKER_END],
   ] as const) {
     const appRoot = await createAppRoot(name);
     const cssSource = path.join(testRoot, `${name}.css`);
@@ -680,15 +680,15 @@ test('restore removes malformed Island blocks without deleting proof before veri
     await expect(readIslandShellStatus({ appRoot, registryHome })).resolves.toMatchObject({
       active: true,
       classification: 'broken-backup',
-      restorePlan: 'strip-tyrian-block',
+      restorePlan: 'strip-vell-block',
     });
     await expect(restoreIslandShell({ appRoot, registryHome })).resolves.toMatchObject({
       active: false,
       changed: true,
     });
     const restoredHtml = await fs.readFile(workbenchHtmlPath, 'utf8');
-    expect(restoredHtml).not.toContain(TYRIAN_MARKER_START);
-    expect(restoredHtml).not.toContain(TYRIAN_MARKER_END);
+    expect(restoredHtml).not.toContain(ISLAND_MARKER_START);
+    expect(restoredHtml).not.toContain(ISLAND_MARKER_END);
     expect(restoredHtml).not.toContain(ISLAND_CSS_FILE_NAME);
     await expectRestoredAppRoot(appRoot);
   }
@@ -713,7 +713,7 @@ for (const [name, replacement] of [
     '<link data-extra=yes href=./tyrian-night.island.css?cache=4#fragment media=all>',
   ],
 ] as const) {
-  test(`restore owns a ${name} link targeting the Tyrian stylesheet filename`, async () => {
+  test(`restore owns a ${name} link targeting the vell stylesheet filename`, async () => {
     const appRoot = await createAppRoot(name);
     const cssSource = path.join(testRoot, `${name}.css`);
     await fs.writeFile(cssSource, '.monaco-workbench { color: cyan; }\n', 'utf8');
@@ -740,8 +740,8 @@ for (const [name, replacement] of [
 
     const restoredHtml = await fs.readFile(workbenchHtmlPath, 'utf8');
     expect(restoredHtml).not.toContain(ISLAND_CSS_FILE_NAME);
-    expect(restoredHtml).not.toContain(TYRIAN_MARKER_START);
-    expect(restoredHtml).not.toContain(TYRIAN_MARKER_END);
+    expect(restoredHtml).not.toContain(ISLAND_MARKER_START);
+    expect(restoredHtml).not.toContain(ISLAND_MARKER_END);
   });
 }
 
@@ -783,7 +783,7 @@ test('status treats a stale Island manifest checksum as self-healable broken sta
     active: true,
     classification: 'broken-backup',
     issues: expect.arrayContaining([
-      'Tyrian manifest checksum does not match the current workbench HTML.',
+      'vell manifest checksum does not match the current workbench HTML.',
     ]),
   });
 
@@ -814,14 +814,14 @@ test('restore preserves post-apply workbench edits when the manifest no longer p
 
   await expect(readIslandShellStatus({ appRoot, registryHome })).resolves.toMatchObject({
     classification: 'broken-backup',
-    restorePlan: 'strip-tyrian-block',
+    restorePlan: 'strip-vell-block',
   });
 
   await restoreIslandShell({ appRoot, registryHome });
 
   const restoredHtml = await fs.readFile(workbenchHtmlPath, 'utf8');
   expect(restoredHtml).toContain('external workbench edit');
-  expect(restoredHtml).not.toContain(TYRIAN_MARKER_START);
+  expect(restoredHtml).not.toContain(ISLAND_MARKER_START);
   await expectRestoredAppRoot(appRoot);
 });
 
@@ -843,7 +843,7 @@ test('restore rejects a replaced backup pair whose hashes do not match the manif
 
   await expect(readIslandShellStatus({ appRoot, registryHome })).resolves.toMatchObject({
     classification: 'broken-backup',
-    restorePlan: 'strip-tyrian-block',
+    restorePlan: 'strip-vell-block',
   });
 
   await restoreIslandShell({ appRoot, registryHome });
@@ -885,16 +885,16 @@ test('status rejects CSS and patched product drift from the manifest receipt', a
     readIslandShellStatus({ appRoot: cssDriftRoot, registryHome })
   ).resolves.toMatchObject({
     classification: 'broken-backup',
-    restorePlan: 'strip-tyrian-block',
-    issues: expect.arrayContaining(['Tyrian manifest checksum does not match the injected CSS.']),
+    restorePlan: 'strip-vell-block',
+    issues: expect.arrayContaining(['vell manifest checksum does not match the injected CSS.']),
   });
   await expect(
     readIslandShellStatus({ appRoot: productDriftRoot, registryHome })
   ).resolves.toMatchObject({
     classification: 'broken-backup',
-    restorePlan: 'strip-tyrian-block',
+    restorePlan: 'strip-vell-block',
     issues: expect.arrayContaining([
-      'Tyrian manifest checksum does not match the current product.json.',
+      'vell manifest checksum does not match the current product.json.',
     ]),
   });
 });
@@ -917,7 +917,7 @@ test('status rejects drift between desired style and the physical manifest recei
     verificationPassed: false,
     receipt: { desiredCssFile: 'desired-first.css' },
     issues: expect.arrayContaining([
-      'Tyrian manifest style does not match the desired-state record.',
+      'vell manifest style does not match the desired-state record.',
     ]),
   });
 });
@@ -1285,7 +1285,7 @@ async function expectRestoredAppRoot(appRoot: string): Promise<void> {
   const html = await fs.readFile(workbenchHtmlPath, 'utf8');
   const product = await fs.readFile(productJsonPath, 'utf8');
 
-  expect(html).not.toContain(TYRIAN_MARKER_START);
+  expect(html).not.toContain(ISLAND_MARKER_START);
   expect(JSON.parse(product).checksums[WORKBENCH_CHECKSUM_KEY]).toBe(sha256Base64(html));
   await expectOnlyWorkbenchHtmlSidecarRemains(appRoot);
 }

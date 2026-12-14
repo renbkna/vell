@@ -22,7 +22,7 @@
     "includes": [
       "**",
       "!apps/vscode/themes/**",
-      "!apps/zed/themes/tyrian-night.json",
+      "!apps/zed/themes/vell.json",
       "!desktop/**",
       "!terminal/**",
       "!examples/theme-preview/diagnostic-error.ts",

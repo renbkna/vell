@@ -14,15 +14,10 @@ import { buildZedThemeFamily } from '../../scripts/zedTheme.mjs';
 
 test('Indigo and Iris share the ink recipe and neutral surfaces with distinct accents and syntax', () => {
   const { recipes, themes } = THEME_REPOSITORY;
-  expect([...themes.keys()]).toEqual([
-    'tyrian-indigo',
-    'tyrian-iris',
-    'tyrian-pastel',
-    'tyrian-dawn',
-  ]);
-  const indigo = themes.get('tyrian-indigo')!;
-  const iris = themes.get('tyrian-iris')!;
-  expect(recipes.get('tyrian-iris')).toBe(recipes.get('tyrian-indigo'));
+  expect([...themes.keys()]).toEqual(['vell-indigo', 'vell-iris', 'vell-pastel', 'vell-dawn']);
+  const indigo = themes.get('vell-indigo')!;
+  const iris = themes.get('vell-iris')!;
+  expect(recipes.get('vell-iris')).toBe(recipes.get('vell-indigo'));
   for (const role of [
     'surface.canvas',
     'surface.chrome',
@@ -171,13 +166,13 @@ test('all editor projections share the current semantic bindings', () => {
 
 test('the two dark palettes and the white counterpart keep their design anchors', () => {
   const { themes } = THEME_REPOSITORY;
-  const indigo = themes.get('tyrian-indigo')!;
+  const indigo = themes.get('vell-indigo')!;
   expect(indigo.ui['surface.canvas']).toBe('#040408');
   expect(indigo.ui['text.primary']).toBe('#E3E3E9');
   expect(indigo.ui['accent.focus']).toBe('#4F6ADB');
   expect(indigo.ui['link.primary']).toBe('#56A3E8');
   expect(indigo.ui['accent.cursor']).toBe('#648BEF');
-  expect(themes.get('tyrian-dawn')!.ui['surface.canvas']).toBe('#FFFFFF');
+  expect(themes.get('vell-dawn')!.ui['surface.canvas']).toBe('#FFFFFF');
   for (const theme of themes.values()) {
     const search = theme.ui['search.match.active']!;
     const selection = theme.ui['selection.primary']!;
@@ -188,7 +183,7 @@ test('the two dark palettes and the white counterpart keep their design anchors'
       expect(colors['editor.lineHighlightBorder']).toBe('#252731');
       expect(colors['tab.activeBorderTop']).toBe('#4F6ADB');
       expect(colors['list.activeSelectionBackground']).toBe('#1A1F50');
-    } else if (theme === themes.get('tyrian-iris')) {
+    } else if (theme === themes.get('vell-iris')) {
       expect(search).toBe('#8159CF70');
       expect(theme.ui['search.match.passive']).toBe('#8159CF3D');
       expect(colors['editor.lineHighlightBorder']).toBe('#252731');

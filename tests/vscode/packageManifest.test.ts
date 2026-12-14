@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { expect, test } from 'bun:test';
 
-import { TYRIAN_THEME_CATALOG } from '../../apps/vscode/src/generated/themeCatalog.js';
+import { THEME_CATALOG } from '../../apps/vscode/src/generated/themeCatalog.js';
 import { syncGeneratedContracts } from '../../scripts/generatedContracts.mjs';
 import { getDefaultThemeSource, loadThemeRepository } from '../../scripts/themeSources.mjs';
 import { syncVscodePackageAssets } from '../../scripts/vscodePackageAssets.mjs';
@@ -30,6 +30,11 @@ const THEME_CATALOG_PATH = inVscodePackage('src/generated/themeCatalog.ts');
 test('manifest declares the VS Code host and contribution contracts this extension depends on', () => {
   const manifest = readJson<ExtensionPackage>(VSCODE_PACKAGE_PATH);
 
+  expect(manifest).toMatchObject({
+    name: 'tyrian-night',
+    displayName: 'vell',
+    repository: { url: 'https://github.com/renbkna/vell.git' },
+  });
   expect(manifest.contributes.themes).toEqual(
     SOURCE_THEMES.map((source) => ({
       label: source.label,
@@ -42,7 +47,7 @@ test('manifest declares the VS Code host and contribution contracts this extensi
 
     expect(theme.name).toBe(themeContribution.label);
     expect(theme.type).toBe(themeContribution.uiTheme === 'vs' ? 'light' : 'dark');
-    expect(TYRIAN_THEME_CATALOG).toContainEqual(
+    expect(THEME_CATALOG).toContainEqual(
       expect.objectContaining({
         label: themeContribution.label,
         islandCssFile: `${pathBasename(themeContribution.path, '.json')}.css`,
@@ -52,7 +57,7 @@ test('manifest declares the VS Code host and contribution contracts this extensi
 });
 
 test('VS Code package license and icon are exact projections of repository assets', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-vscode-package-assets-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-vscode-package-assets-'));
 
   try {
     fs.mkdirSync(path.join(root, 'assets'), { recursive: true });
@@ -70,7 +75,7 @@ test('VS Code package license and icon are exact projections of repository asset
 });
 
 test('VS Code contribution generation resolves the injected catalog root', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-contract-root-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-contract-root-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -98,7 +103,7 @@ test('VS Code contribution generation resolves the injected catalog root', () =>
       ).contributes.themes
     ).toContainEqual(expect.objectContaining({ label: 'Injected Indigo' }));
     expect(readJson<{ files: string[] }>(path.join(root, VSCODE_PACKAGE_PATH)).files).toContain(
-      vscodeThemeFile('tyrian-indigo')
+      vscodeThemeFile('vell-indigo')
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -106,8 +111,8 @@ test('VS Code contribution generation resolves the injected catalog root', () =>
 });
 
 test('generated contracts cannot redirect the mixed-authority package manifest', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-contract-symlink-'));
-  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-contract-outside-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-contract-symlink-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'vell-contract-outside-'));
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
@@ -128,7 +133,7 @@ test('generated contracts cannot redirect the mixed-authority package manifest',
   }
 });
 
-test('VS Code companion settings example is parseable and aligned with Tyrian defaults', () => {
+test('VS Code companion settings example is parseable and aligned with vell defaults', () => {
   const settings = readJson<Record<string, unknown>>(inVscodePackage('settings.example.json'));
 
   expect(settings['workbench.colorTheme']).toBe(getDefaultThemeSource(SOURCE_THEMES).label);

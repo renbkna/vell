@@ -1,46 +1,45 @@
-# Tyrian Night for VS Code
+# vell for VS Code
 
-Choose **Indigo** for cobalt accents or **Iris** for violet on the same near-black canvas. **Pastel** has a softer dusk background and **Dawn** uses white. The example settings select Indigo.
+vell made themes. pun intended.
 
-After upgrading, reselect the theme by its short name. Night, Nocturne and Abyss are retired. For an existing Island installation using one of these styles, run **Restore Classic UI** and reload before switching. Apply Island UI again only if you want the patch.
+**Indigo** and **Iris** share a near-black background. Indigo uses blue functions. Iris uses violet. **Pastel** has a soft plum background. **Dawn** is white.
 
-Semantic highlighting is on by theme default, with token types mapped explicitly. Where a language server reports semantic tokens, parameters stay colored at every use, only function and type declarations are bold (references never are), readonly variables stay plain, mutable bindings are underlined (rust-analyzer) and deprecated symbols are struck through; rust-analyzer types whose fallback scope would land in the wrong role are pinned. Other languages use the TextMate colors.
+## setup
 
-The themes color a curated set of documented VS Code colors (control states, selection and focus, chat and inline chat, notebooks, testing, terminal symbol icons, gauges, agent sessions) and leave high-contrast-only borders, shadows and opacity at VS Code's defaults.
+1. search for `@id:renbkna.tyrian-night` in Extensions and install the extension.
+2. run **Preferences: Color Theme** and pick a theme.
 
-## Support
+requires VS Code 1.118 or later on Linux, macOS or Windows. selecting a theme leaves the application files alone.
 
-- Themes and the extension: VS Code 1.118 or newer on Linux, macOS and Windows. Installing or selecting a theme does not modify VS Code.
-- Island UI (Apply, Repair, Restore Classic UI, Doctor): Linux, macOS and Windows, with VS Code installed where your account can write it (on Windows a per-user install, not one under `Program Files`).
-- Tyrian never asks for administrator rights or changes file ownership or permissions.
+[settings.example.json](https://github.com/renbkna/vell/blob/HEAD/apps/vscode/settings.example.json) includes fonts, layout, terminal and language settings. copy the parts you want. `configuredByTheme` lets the theme enable semantic highlighting.
 
-## Install and select a theme
+## syntax
 
-1. Open the Extensions panel and install **Tyrian Night**.
-2. Run **Preferences: Color Theme** and select a Tyrian theme.
-
-[`settings.example.json`](https://github.com/renbkna/tyrian-night/blob/HEAD/apps/vscode/settings.example.json) is a complete example configuration (typography, workbench layout, terminal, per-language and extension settings); it is not applied automatically. It sets semantic highlighting to `configuredByTheme`, which follows the theme without forcing it on others.
+where the language server provides semantic tokens, parameters keep their color at every use. function and type definitions are bold. calls and references use normal weight. rust-analyzer marks mutable bindings with an underline. deprecated symbols have a strikethrough. other languages use the TextMate rules.
 
 ## Island UI
 
-An optional workbench patch. On unsupported platforms its commands report so and change nothing, and startup reconciliation is skipped.
+optional. Island UI patches the workbench on Linux, macOS and Windows. your account needs write access to the VS Code installation. on Windows, use a per-user install. vell never asks for administrator rights. on unsupported platforms, these commands leave the installation alone.
+
+if you used Island UI with Night, Nocturne or Abyss, restore Classic UI and reload before applying a different style.
 
 > [!WARNING]
-> Before uninstalling Tyrian Night, run **Tyrian Night: Restore Classic UI**, reload VS Code, and confirm the custom UI is gone. Uninstalling alone cannot remove an active patch.
+> before uninstalling vell, run **vell: Restore Classic UI** and reload VS Code. check that the patch is gone. uninstalling the extension alone leaves the patch in place.
 
-Commands: **Tyrian Night: Apply Island UI**, **Repair Island UI**, **Restore Classic UI**, **Doctor Island UI**.
+- **Apply Island UI** adds a stylesheet, links it in `workbench.html` and updates the checksum in `product.json`. vell checks the target files, backup hashes and write access first. avoid running it during a VS Code update.
+- **Repair Island UI** reapplies your saved style. startup checks use the same setting.
+- **Doctor Island UI** shows the state of each install, the restore plan and the recommended action.
+- **Restore Classic UI** uses backups only when the manifest and hashes match. otherwise it removes the patch and repairs the checksum.
 
-- **What Apply changes:** after preflighting the application root, stylesheet, current patch, backup receipts, checksums and write access, one stylesheet link in `workbench.html`, one CSS file and the matching `product.json` checksum. A target that changed after planning (for example during a VS Code update) stops the command before it is overwritten.
-- **Safe to interrupt:** every change holds one per-user lock the OS releases when the process exits (`flock` on Linux, `lockf` on macOS, both on `~/.tyrian-night/island.lock`; a named pipe on Windows), so a second window waits. Files are replaced atomically. Apply writes the stylesheet before its link and Restore removes the link first, so an interrupted command leaves VS Code loadable, and rerunning it finishes the job; the failure message says so. Doctor shows each installation's state, its restore plan and the recommended action. Startup reconciliation and Repair act on the saved style under the same lock, so a window starting during another's Apply cannot revert it.
-- **Backups:** kept beside the patched files, with the application root and hashes in a manifest. Restore uses them only when the full receipt proves they belong to the current patch; otherwise it removes Tyrian's files and repairs the checksum.
-- **Read-only installs:** package-managed VS Code may make application files read-only. Fix permissions through the package or system administrator, then retry Repair or Restore. Permission and partial-cleanup failures are reported, never hidden.
-- VS Code may say "Your installation appears to be corrupt" while Island UI is active, because `workbench.html` is patched on purpose.
+if a command stops halfway through, run it again. vell replaces files atomically, writes the stylesheet before linking it and removes the link before cleanup. one per-user lock serializes changes across windows. Linux and macOS keep the lock at `~/.tyrian-night/island.lock`. Windows uses a named pipe. the original paths and markers let vell recognize older patches.
 
-Island UI is based on [vscode-dark-islands](https://github.com/bwya77/vscode-dark-islands) by [bwya77](https://github.com/bwya77).
+if VS Code is read-only, check the permissions with your package manager or administrator. then retry Repair or Restore. VS Code may report a corrupt installation while the patch is active.
 
-## Build this product
+based on [vscode-dark-islands](https://github.com/bwya77/vscode-dark-islands) by [bwya77](https://github.com/bwya77).
 
-From the repository root:
+## build
+
+from the repository root
 
 ```sh
 bun install --frozen-lockfile
@@ -50,6 +49,6 @@ bun run package:vscode
 
 `apps/vscode/package.json` owns extension metadata, dependencies and the `bundle` script. `scripts/generatedContracts.mjs` writes its `main`, `icon`, `files` and `contributes.themes`: paths come from `scripts/vscodePackageLayout.mjs`, the copied LICENSE and icon from `scripts/vscodePackageAssets.mjs`, and theme labels from the theme catalog. Edit those sources, not `package.json`. A new `bundle` entry needs its output added to the layout.
 
-## License
+## license
 
-[Apache License 2.0](https://github.com/renbkna/tyrian-night/blob/HEAD/LICENSE)
+[Apache License 2.0](https://github.com/renbkna/vell/blob/HEAD/LICENSE)

@@ -1,11 +1,15 @@
-# Tyrian Night for Zed
+# vell for Zed
 
-Choose **Indigo** for cobalt or **Iris** for violet on the same ink background. **Pastel** uses pale tints on dusk and **Dawn** uses white. The example settings pair Indigo with Dawn.
+four themes. **Indigo** and **Iris** share a near-black background. **Pastel** is softer. **Dawn** is white.
 
-After upgrading, change saved theme names such as `Tyrian Indigo` to `Indigo`. Night, Nocturne and Abyss are retired. The dev extension itself is still called Tyrian Night.
+run `zed: install dev extension` from the command palette and select this directory. choose a theme by name.
 
-Install it locally with `zed: install dev extension` and select this `apps/zed` directory.
+## settings
 
-For closest parity with the VS Code package, treat `settings.example.json` as the authoritative companion settings file and copy it into your Zed `settings.json` where supported. The theme extension owns colors, including a calm six-depth bracket palette; font family, font features, line height, UI font, text rendering, the bracket-colorization toggle, indent guides, inlay hints, panels, AI posture, edit-prediction posture, language servers, formatters, file type mapping, terminal contrast, and semantic-token mode are Zed user settings.
+[settings.example.json](settings.example.json) pairs Indigo with Dawn. it also includes font, bracket, inlay hint and semantic token settings. copy the parts you want into your Zed settings.
 
-For registry publishing from the parent repository, add this extension as a submodule/path entry with `path = "apps/zed"`.
+if your settings still say `Tyrian Indigo`, change it to `Indigo`. the extension ID is still `tyrian-night-theme`.
+
+## publishing
+
+for the Zed extension registry, use the [vell repository](https://github.com/renbkna/vell) with `path = "apps/zed"`.

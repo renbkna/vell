@@ -1,4 +1,4 @@
-# Tyrian Night for foot
+# vell for foot
 
 `themes/` holds one theme per variant; dark variants fill `[colors-dark]`, Dawn fills
 `[colors-light]`. foot's `[csd]` title-bar section is not per color theme, so each variant's
@@ -7,9 +7,9 @@ switches between its dark and light theme, the title bar keeps the included vari
 both directories into `~/.config/foot/`, then in `~/.config/foot/foot.ini`:
 
 ```ini
-include=~/.config/foot/themes/tyrian-indigo.ini
-include=~/.config/foot/themes/tyrian-dawn.ini
-include=~/.config/foot/csd/tyrian-indigo.ini
+include=~/.config/foot/themes/vell-indigo.ini
+include=~/.config/foot/themes/vell-dawn.ini
+include=~/.config/foot/csd/vell-indigo.ini
 
 [main]
 initial-color-theme=dark

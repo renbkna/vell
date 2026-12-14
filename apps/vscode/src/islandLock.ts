@@ -114,6 +114,6 @@ export async function holdPipeLock(pipePath: string, waitSeconds: number): Promi
 function lockTimeout(): IslandShellFailure {
   return new IslandShellFailure(
     'blocked',
-    `Another Tyrian Night Island operation held the Island lock for ${LOCK_WAIT_SECONDS} seconds.`
+    `Another vell Island operation held the Island lock for ${LOCK_WAIT_SECONDS} seconds.`
   );
 }
