@@ -1,97 +1,158 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="A compact Zed-style preview of the current Tyrian production family." />
-    <title>Tyrian production family preview</title>
-    <style>
-      :root {
-        color-scheme: dark;
-        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-        background: #08070b;
-        color: #ddd8e3;
-      }
-      * { box-sizing: border-box; }
-      body { margin: 0; min-width: 320px; background: radial-gradient(circle at 20% 0%, #302044, transparent 32rem), #08070b; }
-      .page { width: min(1500px, calc(100% - 32px)); margin: auto; padding: 40px 0 72px; }
-      header { max-width: 780px; margin-bottom: 30px; }
-      .eyebrow { margin: 0 0 10px; color: #bd8de0; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-      h1 { margin: 0 0 12px; font-size: clamp(2rem, 5vw, 4.4rem); letter-spacing: -.055em; line-height: .98; }
-      header p { margin: 0; color: #aaa3b1; line-height: 1.6; }
-      .family { display: grid; gap: 24px; }
-      .recipe { overflow: hidden; border: 1px solid color-mix(in srgb, var(--border), #fff 8%); border-radius: 16px; background: var(--canvas); box-shadow: 0 20px 70px #0008; }
-      .recipe-heading { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: baseline; justify-content: space-between; padding: 18px 20px; background: var(--raised); border-bottom: 1px solid var(--border); }
-      .recipe-heading h2 { margin: 0; color: var(--text); font-size: 1.1rem; }
-      .recipe-heading p { margin: 0; color: var(--secondary); font-size: .78rem; }
-      .scene { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, .8fr); }
-      .editor, .terminal { min-width: 0; padding: 18px 20px; }
-      .editor { border-right: 1px solid var(--border); }
-      .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; color: var(--muted); font-size: .68rem; }
-      .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--data); }
-      .dot.rust { background: var(--warning); }
-      pre { overflow: auto; margin: 0; color: var(--text); font: .76rem/1.65 "JetBrains Mono", "SFMono-Regular", Consolas, monospace; }
-      code span { color: var(--variable); }
-      .control { color: var(--control); } .declaration { color: var(--declaration); } .function { color: var(--function); } .type { color: var(--type); }
-      .data { color: var(--data); } .string { color: var(--string); } .literal { color: var(--literal); } .definition { font-weight: 700; }
-      .comment { color: var(--comment); } .punctuation { color: var(--punctuation); }
-      .diagnostic { text-decoration: underline wavy var(--error); text-decoration-thickness: 1px; }
-      .terminal { background: color-mix(in srgb, var(--canvas) 78%, var(--field)); }
-      .terminal pre { color: var(--secondary); }
-      .prompt { color: var(--success); } .output { color: var(--info); } .warning { color: var(--warning); }
-      .swatches { display: grid; grid-template-columns: repeat(8, 1fr); height: 9px; }
-      .swatches i { background: var(--swatch); }
-      @media (max-width: 760px) {
-        .page { width: min(100% - 20px, 600px); padding-top: 24px; }
-        .scene { grid-template-columns: 1fr; }
-        .editor { border-right: 0; border-bottom: 1px solid var(--border); }
-        .recipe-heading { padding: 14px 16px; }
-        .editor, .terminal { padding: 15px 16px; }
-      }
-    </style>
-  </head>
-  <body>
-    <main class="page">
-      <header>
-        <p class="eyebrow">Current production family</p>
-        <h1>Tyrian in a working editor.</h1>
-        <p>Each card is rendered from the generated production projection. The fixed editor and terminal scene keeps the comparison consistent across every catalog recipe.</p>
-      </header>
-      <section id="family" class="family" aria-label="Current production family"></section>
-    </main>
-    <script src="./generated/production-family.js"></script>
-    <script>
-      const family = document.querySelector('#family');
-      const source = window.TYRIAN_PRODUCTION_FAMILY;
-      if (!Array.isArray(source)) {
-        throw new Error('Generated Tyrian production family is missing.');
-      }
-      const code = (palette) => `
-<span class="declaration">fn</span> <span class="function definition">render</span>&lt;<span class="type">Theme</span>&gt;(
-  <span class="data">palette</span>: <span class="type">Theme</span>,
-) -&gt; <span class="type">Result</span> {
-  <span class="comment">// Keep the active state visible while editing.</span>
-  <span class="declaration">let</span> <span>accent</span> = <span class="string">"${palette.accent}"</span>;
-  <span class="control">return</span> <span class="function">draw</span>(<span>accent</span>, <span class="data">palette</span>, <span class="literal">2</span>);
-}`;
-      for (const recipe of source) {
-        const card = document.createElement('article');
-        const p = recipe.palette;
-        card.className = 'recipe';
-        card.style.cssText = Object.entries(p).map(([key, value]) => `--${key}:${value}`).join(';');
-        card.innerHTML = `
-          <div class="recipe-heading"><h2>${recipe.name}</h2><p>${recipe.description}</p></div>
-          <div class="scene">
-            <div class="editor"><div class="bar"><i class="dot"></i>theme.rs <span>·</span> ${recipe.energy}</div><pre><code>${code(p)}</code></pre></div>
-            <div class="terminal"><div class="bar"><i class="dot rust"></i>terminal</div><pre><span class="prompt">$</span> tyrian preview --theme ${recipe.id}
-<span class="output">✓ editor palette loaded</span>
-<span class="output">✓ semantic roles resolved</span>
-<span class="warning">! selection and diagnostics visible</span>
-<span class="prompt">$</span> _</pre></div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tyrian Night · Family preview</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #111015; color: #efedf4; font: 14px/1.5 Inter, system-ui, sans-serif }
+    main { width: min(96%, 1580px); margin: 32px auto 60px }
+    header, .heading, nav, footer, .tabs { display: flex; align-items: center; gap: 12px }
+    header, .heading, footer { justify-content: space-between; flex-wrap: wrap }
+    header { padding-bottom: 20px; border-bottom: 1px solid #37343e }
+    h1 { font-size: 30px; letter-spacing: -.05em; margin: 0 0 4px }
+    p { margin: 0; color: #b6b2c1 }
+    nav { flex-wrap: wrap; margin: 20px 0 26px; gap: 6px }
+    button { font: inherit; background: transparent; padding: 6px 12px; color: #c5c1cf; border: 1px solid transparent; border-radius: 6px; cursor: pointer }
+    button[aria-pressed=true] { border-color: #60576f; background: #322c3e; color: #fff }
+    button:hover { background: #25222d }
+    label { cursor: pointer }
+    input { accent-color: #cf9af5; vertical-align: middle }
+    :focus-visible { outline: 2px solid #e1b4ff; outline-offset: 3px }
+    section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 600px), 1fr)); gap: 32px 22px }
+    article { min-width: 0 }
+    .heading { margin-bottom: 10px }
+    h2 { font-size: 16px; margin: 0 }
+    small { color: #aba6b7; font: 12px monospace }
+    .frame { background: var(--chrome); border: 1px solid var(--border); border-radius: 9px; color: var(--sidebarText); overflow: hidden }
+    .workspace { display: grid; grid-template-columns: minmax(128px, 21%) minmax(0, 1fr) }
+    aside { padding: 12px 6px; background: var(--sidebar); border-right: 1px solid var(--border); font-size: 13px }
+    aside div { padding: 3px 8px; border-radius: 4px; white-space: nowrap }
+    aside .file { padding-left: 26px }
+    aside .current { background: var(--selected); color: var(--text) }
+    .editor { min-width: 0; background: var(--canvas) }
+    .tabs { background: var(--chrome); gap: 0; color: var(--muted); font-size: 13px }
+    .tabs span { padding: 8px 16px; border-right: 1px solid var(--border) }
+    .tabs span:first-child { color: var(--text); background: var(--canvas) }
+    .editing .tabs span:first-child { box-shadow: inset 0 2px var(--focus) }
+    pre { margin: 0; overflow-x: auto; font: 400 16px/1.6 "Monaspace Neon", "JetBrains Mono", monospace }
+    .code { white-space: normal; color: var(--punctuation); padding: 16px 0 20px; counter-reset: row 11 }
+    .row { white-space: pre; display: block; min-width: max-content; padding-right: 16px }
+    .row::before { display: inline-block; counter-increment: row; content: counter(row); width: 3.2em; padding-right: 1.4em; text-align: right; color: var(--muted); font-size: .86em }
+    .declaration { color: var(--declaration) }
+    .function { color: var(--function) }
+    .control { color: var(--control); font-style: italic }
+    .data { color: var(--data) }
+    .type { color: var(--type) }
+    .string { color: var(--string) }
+    .variable { color: var(--variable) }
+    .literal { color: var(--literal) }
+    .comment { color: var(--comment); font-style: italic }
+    .operator { color: var(--secondary) }
+    .editing .line { background: var(--line) }
+    .editing .line::before { color: var(--text) }
+    .editing .caret { box-shadow: 2px 0 var(--cursor) }
+    .editing .selection { background: var(--selection) }
+    .editing .match { background: var(--search) }
+    .editing .diagnostic { text-decoration: wavy underline var(--error); text-underline-offset: 3px }
+    .terminal { padding: 12px 18px; font-size: 14px; color: var(--terminal); border-top: 1px solid var(--border) }
+    .prompt { color: var(--success) }
+    footer { border-top: 1px solid var(--border); padding: 5px 12px; font-size: 12px }
+    footer span:last-child { color: var(--link); text-decoration: underline }
+    .swatches { display: flex; gap: 4px; margin-top: 10px }
+    .swatches span { height: 6px; border-radius: 2px; flex: 1 }
+    details { margin-top: 10px; color: #b6b2c1; font-size: 12px }
+    summary { cursor: pointer }
+    @media (max-width: 660px) {
+      aside { display: none }
+      .workspace { grid-template-columns: minmax(0, 1fr) }
+      pre { font-size: 14px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Tyrian Night</h1>
+        <p>Current production family · A fixed editor and terminal scene with hand-assigned Rust roles.</p>
+      </div>
+      <label><input id="editing" type="checkbox" checked> Show focus, selection, search and diagnostics</label>
+    </header>
+    <nav aria-label="Theme preview"></nav>
+    <section class="editing" aria-label="Theme comparisons"></section>
+  </main>
+  <template>
+    <article>
+      <div class="heading"><h2></h2><small></small></div>
+      <div class="frame">
+        <div class="workspace">
+          <aside>
+            <div>⌄ &nbsp; tyrian</div>
+            <div>　⌄ &nbsp; src</div>
+            <div class="file">lib.rs</div>
+            <div class="file current">theme.rs</div>
+            <div class="file">render.rs</div>
+          </aside>
+          <div class="editor">
+            <div class="tabs"><span>theme.rs &nbsp; ×</span><span>render.rs</span></div>
+            <pre class="code"><span class="row"><span class="declaration">pub fn</span> <b class="function">resolve</b>(<span class="data">key</span>: <span class="operator">&amp;</span><span class="type">str</span>) <span class="operator">-&gt;</span> <span class="type">Color</span> {</span>
+<span class="row">    <span class="comment">// Keep the canvas quiet.</span></span>
+<span class="row">    <span class="declaration">let</span> <span class="variable">theme</span> <span class="operator">=</span> <span class="function">load_theme</span>(<span class="string selection">"local"</span>);</span>
+<span class="row">    <span class="declaration">let</span> <span class="variable">base</span> <span class="operator">=</span> <span class="variable">theme</span>.<span class="function">canvas</span>();</span>
+<span class="row"> </span>
+<span class="row line">    <span class="control">match</span> <span class="data caret">key</span> {</span>
+<span class="row">        <span class="string">"focus"</span> <span class="operator">=&gt;</span> <span class="variable">theme</span>.<span class="function">accent</span>(),</span>
+<span class="row">        <span class="string">"line"</span> <span class="operator">=&gt;</span> <span class="variable match">base</span>.<span class="function diagnostic">lift</span>(<span class="literal">0.04</span>),</span>
+<span class="row">        <span class="variable">_</span> <span class="operator">=&gt;</span> <span class="variable">base</span>,</span>
+<span class="row">    }</span>
+<span class="row">}</span></pre>
+            <pre class="terminal"><span class="prompt">❯</span> cargo test <span class="operator">--lib</span>
+<span class="prompt">ok</span>   theme::tests::contrast</pre>
           </div>
-          <div class="swatches" aria-label="${recipe.name} palette"><i style="--swatch:var(--canvas)"></i><i style="--swatch:var(--accent)"></i><i style="--swatch:var(--control)"></i><i style="--swatch:var(--function)"></i><i style="--swatch:var(--type)"></i><i style="--swatch:var(--data)"></i><i style="--swatch:var(--string)"></i><i style="--swatch:var(--error)"></i></div>`;
-        family.append(card);
+        </div>
+        <footer><span>main &nbsp; / &nbsp; src / theme.rs</span><span>Go to definition</span></footer>
+      </div>
+      <div class="swatches"></div>
+      <details><summary>Color measurements</summary><p></p></details>
+    </article>
+  </template>
+  <script src="./generated/production-family.js"></script>
+  <script>
+    const source = window.TYRIAN_PRODUCTION_FAMILY;
+    if (!Array.isArray(source)) throw new Error('Generated Tyrian production family is missing.');
+    const family = document.querySelector('section');
+    const nav = document.querySelector('nav');
+    const editing = document.querySelector('#editing');
+    editing.onchange = () => family.classList.toggle('editing', editing.checked);
+    editing.onchange();
+    for (const recipe of source) {
+      const card = document.querySelector('template').content.firstElementChild.cloneNode(true);
+      const palette = recipe.palette;
+      for (const [key, value] of Object.entries(palette)) card.style.setProperty('--' + key, value);
+      card.id = recipe.id;
+      card.querySelector('h2').textContent = recipe.name;
+      card.querySelector('small').textContent = palette.canvas + '   /   ' + palette.sidebar;
+      card.querySelector('details p').textContent = recipe.description;
+      for (const role of ['variable', 'control', 'declaration', 'function', 'type', 'data', 'string', 'literal', 'comment']) {
+        const swatch = document.createElement('span');
+        swatch.style.backgroundColor = palette[role];
+        swatch.title = role + ' ' + palette[role];
+        card.querySelector('.swatches').append(swatch);
       }
-    </script>
-  </body>
+      family.append(card);
+    }
+    for (const { id, name } of [{ id: '', name: 'All' }, ...source]) {
+      const button = document.createElement('button');
+      button.textContent = name.replace(/^Tyrian /, '');
+      button.setAttribute('aria-pressed', String(!id));
+      button.onclick = () => {
+        for (const tab of nav.children) tab.setAttribute('aria-pressed', String(tab === button));
+        for (const card of family.children) card.hidden = Boolean(id && card.id !== id);
+      };
+      nav.append(button);
+    }
+  </script>
+</body>
 </html>

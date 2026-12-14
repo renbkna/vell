@@ -1,3 +1,4 @@
+import { loadThemeRepository } from '../../scripts/themeSources.mjs';
 import { readSourceData, writeSourceData } from '../support/sourceData.js';
 import { SOURCE_THEMES, sourceTheme } from '../support/themes.js';
 import { expect, test } from 'bun:test';
@@ -31,7 +32,6 @@ const UNION_TOKEN_CONTRACT = [
   '--tyrian-control-bg: var(--tyrian-surface-low);',
   '--tyrian-row-selected-bg: var(--tyrian-selection);',
   '--tyrian-indicator-checked-bg: var(--tyrian-accent);',
-  '--tyrian-focus-ring: var(--tyrian-accent);',
   '--tyrian-radius-small: 4px;',
   '--tyrian-radius-medium: 5px;',
   '--tyrian-radius-large: 10px;',
@@ -64,7 +64,7 @@ test('desktop generation resolves catalog identity from the injected repository 
     writeSourceData(themePath, theme);
 
     const generated = new Map(
-      buildDesktopThemeAssets(root).map((asset) => [asset.path, asset.content])
+      buildDesktopThemeAssets(loadThemeRepository(root)).map((asset) => [asset.path, asset.content])
     );
     expect(generated.get('desktop/kde/color-schemes/TyrianNight.colors')).toContain(
       'Name=Injected Desktop Night'
@@ -88,7 +88,7 @@ test('KDE color schemes consume neutral surface, accent, and text roles', () => 
     for (const name of ['Colors:View', 'Colors:Window']) {
       expect(kdeSection(colorScheme, name)).toMatchObject({
         BackgroundNormal: kdeRgb(sourceColor(theme, 'ui:surface.canvas')),
-        DecorationFocus: kdeRgb(sourceColor(theme, 'ui:accent.primary')),
+        DecorationFocus: kdeRgb(sourceColor(theme, 'ui:accent.focus')),
         ForegroundNormal: kdeRgb(sourceColor(theme, 'ui:text.primary')),
       });
     }
@@ -110,7 +110,7 @@ test('Plasma desktop-theme colors consume the KDE palette without owning ColorEf
     expect(kdeSection(plasmaColors, 'General').ColorScheme).toBe(schemeId);
     expect(kdeSection(plasmaColors, 'Colors:Window')).toMatchObject({
       BackgroundNormal: kdeRgb(sourceColor(theme, 'ui:surface.canvas')),
-      DecorationFocus: kdeRgb(sourceColor(theme, 'ui:accent.primary')),
+      DecorationFocus: kdeRgb(sourceColor(theme, 'ui:accent.focus')),
     });
     expect(plasmaColors).not.toContain('[ColorEffects:');
   }
@@ -151,6 +151,9 @@ test('Union CSS styles combine generated Tyrian tokens with the editable rice te
       JSON.parse(requiredAsset(`desktop/kde/union/styles/${schemeId}/metadata.json`))
     ).toMatchObject({ 'input-type': 'css', name: theme.name });
 
+    expect(unionStyle).toContain(
+      `--tyrian-focus-ring: ${sourceColor(theme, 'ui:accent.focus').toLowerCase()}`
+    );
     expect(unionStyle).toStartWith(`/*\n * ${theme.name} Union CSS style.\n`);
     expect(unionStyle).toContain(
       `
@@ -206,6 +209,7 @@ test('Plasma widget skin derives popup, search, task, and row surfaces from Tyri
     const surfaceLow = sourceColor(theme, 'ui:surface.sidebar');
     const selection = sourceColor(theme, 'ui:selection.active');
     const accent = sourceColor(theme, 'ui:accent.primary');
+    const focus = sourceColor(theme, 'ui:accent.focus');
     const launcherBackground = requiredAsset(
       `desktop/kde/plasma/desktoptheme/${schemeId}/dialogs/background.svg`
     );
@@ -230,7 +234,7 @@ test('Plasma widget skin derives popup, search, task, and row surfaces from Tyri
     expect(launcherBackground).not.toContain('#1e1e20');
     expect(svgFill(lineEdit, 'base-center')).toBe(surfaceLow);
     expect(svgFill(lineEdit, 'focus-center')).toBe(surface);
-    expect(svgFill(lineEdit, 'focus-top')).toBe(accent);
+    expect(svgFill(lineEdit, 'focus-top')).toBe(focus);
     expect(viewItem).toContain(`id="selected-center"`);
     expect(viewItem).toContain(`fill="${selection}"`);
     expect(viewItem).toContain(`fill="${surface}"`);
@@ -250,22 +254,22 @@ test('Plasma widget skin derives popup, search, task, and row surfaces from Tyri
     expect(tasks).toContain(`id="east-focus-center"`);
     expect(tasks).toContain(`fill="${accent}"`);
     expect(tasks).toContain(
-      `id="focus-top" x="15" y="68" width="30" height="3" fill="${accent}" opacity=".95"`
+      `id="focus-top" x="15" y="68" width="30" height="3" fill="${focus}" opacity=".95"`
     );
     expect(tasks).toContain(
-      `id="focus-left" x="12" y="71" width="3" height="14" fill="${accent}" opacity="0"`
+      `id="focus-left" x="12" y="71" width="3" height="14" fill="${focus}" opacity="0"`
     );
     expect(tasks).toContain(
-      `id="focus-right" x="45" y="71" width="3" height="14" fill="${accent}" opacity="0"`
+      `id="focus-right" x="45" y="71" width="3" height="14" fill="${focus}" opacity="0"`
     );
     expect(tasks).toContain(
-      `id="north-focus-bottom" x="63" y="85" width="30" height="3" fill="${accent}" opacity=".95"`
+      `id="north-focus-bottom" x="63" y="85" width="30" height="3" fill="${focus}" opacity=".95"`
     );
     expect(tasks).toContain(
-      `id="west-focus-right" x="141" y="71" width="3" height="14" fill="${accent}" opacity=".95"`
+      `id="west-focus-right" x="141" y="71" width="3" height="14" fill="${focus}" opacity=".95"`
     );
     expect(tasks).toContain(
-      `id="east-focus-left" x="156" y="71" width="3" height="14" fill="${accent}" opacity=".95"`
+      `id="east-focus-left" x="156" y="71" width="3" height="14" fill="${focus}" opacity=".95"`
     );
     expect(tasks).not.toContain('fill="#fff"');
     expect(tasks).not.toContain('fill="#6e6e70"');

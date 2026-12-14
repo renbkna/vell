@@ -1,6 +1,5 @@
 // @ts-check
 
-import path from 'node:path';
 import { measureContrast } from './colorScience.mjs';
 import { opaqueHex } from './colorUtils.mjs';
 import { syncGeneratedAssets } from './generatedAssets.mjs';
@@ -12,8 +11,6 @@ import {
   vscodeThemeFile,
 } from './vscodePackageLayout.mjs';
 import { loadVscodeProjection } from './vscodeProjection.mjs';
-
-const repoRoot = path.resolve(import.meta.dirname, '..');
 
 /**
  * @param {import('./themeDefinition.mjs').ThemeDefinition} theme
@@ -74,8 +71,7 @@ function enforceContrastContract(colors, pairs, themeName) {
   }
 }
 
-export function collectVscodeThemeAssets(root = repoRoot) {
-  const repository = loadThemeRepository(root);
+export function collectVscodeThemeAssets(repository = loadThemeRepository()) {
   const projection = loadVscodeProjection(repository.definition);
 
   return repository.sources.map((source) => ({
@@ -101,12 +97,12 @@ function projectColors(target, projection, resolve) {
 }
 
 /**
- * @param {string} root
+ * @param {import('./themeSources.mjs').ThemeRepository} repository
  * @param {{ check?: boolean }} [options]
  * @returns {string[]}
  */
-export function syncVscodeThemes(root, options = {}) {
-  return syncGeneratedAssets(collectVscodeThemeAssets(root), root, {
+export function syncVscodeThemes(repository, options = {}) {
+  return syncGeneratedAssets(collectVscodeThemeAssets(repository), repository.root, {
     check: options.check,
     ownership: [{ directory: inVscodePackage(VSCODE_THEMES_DIRECTORY), match: /\.json$/u }],
   });

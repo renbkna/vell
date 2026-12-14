@@ -17,7 +17,6 @@ import { recolourGreyscalePng } from './indexedPng.mjs';
 import { themeColor as requireThemeColor, TERMINAL_ANSI_ROLES } from './themeDefinition.mjs';
 import { loadThemeRepository, readSourceTheme } from './themeSources.mjs';
 
-const defaultRepoRoot = path.resolve(import.meta.dirname, '..');
 /**
  * The greeting portrait's tones: assets/tyrian-fetch.webp at 480x480 in greyscale, darkened
  * towards a soft oval around the head so the cut-out has no edge. It sits beside the generator,
@@ -99,11 +98,10 @@ const TERMINAL_GENERATED_OWNERSHIP = [
 ];
 
 /**
- * @param {string} [repoRoot]
+ * @param {import('./themeSources.mjs').ThemeRepository} [repository]
  * @returns {GeneratedAsset[]}
  */
-export function buildTerminalThemeAssets(repoRoot = defaultRepoRoot) {
-  const repository = loadThemeRepository(repoRoot);
+export function buildTerminalThemeAssets(repository = loadThemeRepository()) {
   const portrait = fs.readFileSync(FETCH_PORTRAIT_SOURCE);
   const sourceThemes = repository.sources.map((source) => ({
     source,
@@ -161,12 +159,12 @@ export function buildTerminalThemeAssets(repoRoot = defaultRepoRoot) {
 }
 
 /**
- * @param {string} repoRoot
+ * @param {import('./themeSources.mjs').ThemeRepository} repository
  * @param {{ check?: boolean }} [options]
  * @returns {string[]}
  */
-export function syncTerminalThemeAssets(repoRoot, options = {}) {
-  return syncGeneratedAssets(buildTerminalThemeAssets(repoRoot), repoRoot, {
+export function syncTerminalThemeAssets(repository, options = {}) {
+  return syncGeneratedAssets(buildTerminalThemeAssets(repository), repository.root, {
     check: options.check,
     ownership: TERMINAL_GENERATED_OWNERSHIP,
   });

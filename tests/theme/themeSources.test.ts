@@ -216,7 +216,7 @@ test('injected repository role membership is validated by that repository contex
 
     const repository = loadThemeRepository(root);
     expect(repository.definition.requiredThemeRoles.ui).toContain('injected.owner.role');
-    expect(repository.sources).toHaveLength(6);
+    expect(repository.sources).toHaveLength(5);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -385,7 +385,7 @@ test('production snapshots reject unreadable palettes while inspection snapshots
     expect(() => loadThemeRepository(root)).toThrow(
       "Theme 'tyrian-nocturne' violates theme safety policy"
     );
-    expect(() => collectVscodeThemeAssets(root)).toThrow(
+    expect(() => collectVscodeThemeAssets(loadThemeRepository(root))).toThrow(
       "Theme 'tyrian-nocturne' violates theme safety policy"
     );
 
@@ -480,7 +480,8 @@ test('the energy line must step its saturation bands and canvases down in order'
     writeSourceData(familyPath, family);
     const deepestPath = path.join(root, `source/themes/${deepest}.cjs`);
     const recipe = readSourceData<any>(deepestPath);
-    recipe.oklch['ui:surface.canvas'][0] = 0.11;
+    const nextRecipe = readSourceData<any>(path.join(root, `source/themes/${next}.cjs`));
+    recipe.oklch['ui:surface.canvas'] = nextRecipe.oklch['ui:surface.canvas'];
     writeSourceData(deepestPath, recipe);
     expect(() => loadThemeRepository(root)).toThrow('canvas lightness order is violated');
   } finally {
@@ -523,7 +524,7 @@ test('production snapshots reject a duplicate bracket color at non-adjacent dept
     expect(() => loadThemeRepository(root)).toThrow(
       "Theme 'tyrian-nocturne' violates theme safety policy"
     );
-    expect(() => buildZedThemeFamily(root)).toThrow(
+    expect(() => buildZedThemeFamily(loadThemeRepository(root))).toThrow(
       "Theme 'tyrian-nocturne' violates theme safety policy"
     );
 
@@ -668,11 +669,11 @@ test('family relationship validation rejects syntax saturation drift', () => {
 test('family relationship validation rejects syntax hierarchy drift', () => {
   const cases: Array<[string, string, number, string]> = [
     // Leads one point above supports no longer lead.
-    ['tyrian-nocturne', 'lead', 50.5, "Theme 'tyrian-nocturne' syntax tier 'lead' over 'support'"],
+    ['tyrian-nocturne', 'lead', 55, "Theme 'tyrian-nocturne' syntax tier 'lead' over 'support'"],
     // On a light canvas higher contrast is darker, so these declarations outrank supports.
     ['tyrian-dawn', 'structure', 74, "Theme 'tyrian-dawn' syntax tier 'support' over 'structure'"],
     // Comments as strong as declaration keywords no longer recede.
-    ['tyrian-night', 'quiet', 43, "Theme 'tyrian-night' syntax tier 'structure' over 'quiet'"],
+    ['tyrian-night', 'quiet', 46, "Theme 'tyrian-night' syntax tier 'structure' over 'quiet'"],
   ];
   for (const [slug, tier, target, message] of cases) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyrian-family-syntax-hierarchy-'));
@@ -865,8 +866,8 @@ test('terminal and Zed generation do not require the VS Code projection file', (
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
 
     expect(fs.existsSync(path.join(root, 'scripts/projections/vscodeColors.cjs'))).toBe(false);
-    expect(() => buildTerminalThemeAssets(root)).not.toThrow();
-    expect(() => buildZedThemeFamily(root)).not.toThrow();
+    expect(() => buildTerminalThemeAssets(loadThemeRepository(root))).not.toThrow();
+    expect(() => buildZedThemeFamily(loadThemeRepository(root))).not.toThrow();
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -991,7 +992,7 @@ test('VS Code generation consumes the projection from the injected repository ro
     projection.ui['surface.canvas'].push('injectedOwner.background');
     writeSourceData(path.join(root, 'scripts/projections/vscodeColors.cjs'), projection);
 
-    const nightAsset = collectVscodeThemeAssets(root).find(
+    const nightAsset = collectVscodeThemeAssets(loadThemeRepository(root)).find(
       (asset) => asset.path === 'apps/vscode/themes/tyrian-night.json'
     );
     const generated = JSON.parse(nightAsset!.content) as {

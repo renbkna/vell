@@ -292,11 +292,10 @@ test('Zed theme asset matches the generated projection of the neutral themes', (
   expect(zedTheme.name).toBe('Tyrian Night');
   expect(zedTheme.author).toBe('renbkna');
   expect(zedTheme.themes.map((theme) => [theme.name, theme.appearance])).toEqual([
-    ['Tyrian Night', 'dark'],
     ['Tyrian Nocturne', 'dark'],
-    ['Tyrian Pastel', 'dark'],
-    ['Tyrian Abyss', 'dark'],
     ['Tyrian Indigo', 'dark'],
+    ['Tyrian Night', 'dark'],
+    ['Tyrian Pastel', 'dark'],
     ['Tyrian Dawn', 'light'],
   ]);
 });
@@ -329,7 +328,7 @@ test('Zed generation resolves theme membership and identity from the injected ro
     }>(themePath);
     theme.name = 'Injected Zed Night';
     const injected = {
-      'ui:surface.canvas': [0.135, 0.02],
+      'ui:surface.canvas': [0.19, 0.02],
       'ui:status.error': [0.76, 0.137],
       'terminal:ansi.red': [0.63, 0.11],
     } satisfies Record<string, [number, number]>;
@@ -355,15 +354,16 @@ test('Zed generation resolves theme membership and identity from the injected ro
     );
     const baseline = sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-night')!);
 
-    const generated = buildZedThemeFamily(root) as ZedThemeFamily;
-    expect(generated.themes[0]?.name).toBe('Injected Zed Night');
-    expect(generated.themes[0]?.style['editor.background']).toBe(color('ui:surface.canvas'));
-    expect(generated.themes[0]?.style.syntax.function?.color).toBe(resolved.syntax.function);
+    const generated = buildZedThemeFamily(repository) as ZedThemeFamily;
+    const injectedTheme = generated.themes.find(({ name }) => name === theme.name)!;
+    expect(injectedTheme.name).toBe('Injected Zed Night');
+    expect(injectedTheme.style['editor.background']).toBe(color('ui:surface.canvas'));
+    expect(injectedTheme.style.syntax.function?.color).toBe(resolved.syntax.function);
     expect(resolved.syntax.function).not.toBe(baseline.syntax.function);
-    expect(generated.themes[0]?.style.accents[0]).toBe(resolved.brackets.depth1);
+    expect(injectedTheme.style.accents[0]).toBe(resolved.brackets.depth1);
     expect(resolved.brackets.depth1).not.toBe(baseline.brackets.depth1);
-    expect(generated.themes[0]?.style.error).toBe(color('ui:status.error'));
-    expect(generated.themes[0]?.style['terminal.ansi.red']).toBe(color('terminal:ansi.red'));
+    expect(injectedTheme.style.error).toBe(color('ui:status.error'));
+    expect(injectedTheme.style['terminal.ansi.red']).toBe(color('terminal:ansi.red'));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -379,7 +379,7 @@ test('Zed generation owns the complete themes directory', () => {
     fs.writeFileSync(path.join(root, 'apps/zed/themes/stale.json'), '{}\n');
     fs.writeFileSync(path.join(root, 'apps/zed/themes/nested/stale.txt'), 'stale\n');
 
-    syncZedThemeFamily(root);
+    syncZedThemeFamily(loadThemeRepository(root));
 
     expect(fs.readdirSync(path.join(root, 'apps/zed/themes'))).toEqual(['tyrian-night.json']);
     expect(fs.readFileSync(path.join(root, 'apps/zed/LICENSE'))).toEqual(
@@ -415,8 +415,8 @@ test('Zed theme maps UI, syntax, and terminal colors from their neutral owners',
     expect(theme.style['search.match_background']).toBe(source.ui['search.match.passive']);
     expect(theme.style.players[0]?.cursor).toBe(source.ui['accent.cursor']);
     expect(theme.style.accents[0]).toBe(themeColor(source, 'brackets:depth1'));
-    expect(theme.style['pane.focused_border']).toBe(source.ui['accent.primary']);
-    expect(theme.style['panel.focused_border']).toBe(source.ui['accent.primary']);
+    expect(theme.style['pane.focused_border']).toBe(source.ui['accent.focus']);
+    expect(theme.style['panel.focused_border']).toBe(source.ui['accent.focus']);
     expect(
       apcaContrast(theme.style['text.disabled'], theme.style['element.disabled'])
     ).toBeGreaterThanOrEqual(25);

@@ -1,6 +1,6 @@
 # Tyrian Night for Zed
 
-Zed theme extension for Tyrian Abyss, Tyrian Night, Tyrian Nocturne, Tyrian Pastel, Tyrian Indigo, and Tyrian Dawn.
+Choose Tyrian Nocturne for deep plum or Tyrian Indigo for cool ink. Tyrian Night, Tyrian Pastel and Tyrian Dawn offer softer dark, pastel and white variants. If you previously selected Tyrian Abyss, change that entry to Tyrian Nocturne in your Zed settings.
 
 Install it locally with `zed: install dev extension` and select this `apps/zed` directory.
 

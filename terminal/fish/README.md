@@ -24,7 +24,7 @@ in other terminals.
 Colours only:
 
 ```fish
-source /path/to/tyrian-night/terminal/fish/themes/tyrian-abyss.fish
+source /path/to/tyrian-night/terminal/fish/themes/tyrian-nocturne.fish
 ```
 
 Themes use `set -g`, so they never rewrite universal variables.

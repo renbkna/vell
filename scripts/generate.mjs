@@ -1,6 +1,5 @@
 // @ts-check
 
-import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { syncDesktopThemeAssets } from './desktopThemes.mjs';
@@ -8,23 +7,26 @@ import { syncGeneratedContracts } from './generatedContracts.mjs';
 import { syncIslandCss } from './islandCss.mjs';
 import { syncTerminalThemeAssets } from './terminalThemes.mjs';
 import { syncProductionFamilyPreview } from './themePreview.mjs';
+import { loadThemeRepository } from './themeSources.mjs';
 import { syncVscodePackageAssets } from './vscodePackageAssets.mjs';
 import { syncVscodeThemes } from './vscodeThemes.mjs';
 import { syncZedThemeFamily } from './zedTheme.mjs';
-
-const repoRoot = path.resolve(import.meta.dirname, '..');
 
 /**
  * The generator registry. `tracked` outputs are committed because consumers
  * read them from the repository; the rest are build products.
  *
- * @type {ReadonlyArray<{ product: 'vscode' | 'zed' | 'desktop'; tracked: boolean; sync: (root: string, options: { check: boolean }) => string[] }>}
+ * @type {ReadonlyArray<{ product: 'vscode' | 'zed' | 'desktop'; tracked: boolean; sync: (repository: import('./themeSources.mjs').ThemeRepository, options: { check: boolean }) => string[] }>}
  */
 const GENERATORS = [
   { product: 'vscode', tracked: true, sync: syncGeneratedContracts },
   { product: 'vscode', tracked: true, sync: syncVscodeThemes },
   { product: 'vscode', tracked: false, sync: syncIslandCss },
-  { product: 'vscode', tracked: false, sync: syncVscodePackageAssets },
+  {
+    product: 'vscode',
+    tracked: false,
+    sync: ({ root }, options) => syncVscodePackageAssets(root, options),
+  },
   { product: 'vscode', tracked: true, sync: syncProductionFamilyPreview },
   { product: 'zed', tracked: true, sync: syncZedThemeFamily },
   { product: 'desktop', tracked: true, sync: syncTerminalThemeAssets },
@@ -59,7 +61,9 @@ const selected = GENERATORS.filter(
 if (selected.length === 0) {
   throw new Error('The selected product has no generators matching the tracked filter.');
 }
-const stale = selected.flatMap(({ sync }) => sync(repoRoot, { check: values.check }));
+// Resolve and audit one snapshot per invocation, shared by every projection.
+const repository = loadThemeRepository();
+const stale = selected.flatMap(({ sync }) => sync(repository, { check: values.check }));
 
 if (stale.length > 0) {
   console.error(

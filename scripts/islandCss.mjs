@@ -16,7 +16,6 @@ import {
 } from './vscodePackageLayout.mjs';
 
 const EFFECT_PROFILES_PATH = 'source/islandEffects.cjs';
-const defaultRepoRoot = path.resolve(import.meta.dirname, '..');
 
 /**
  * @typedef {{
@@ -37,13 +36,12 @@ const ROOT_LAYOUT_TOKENS = {
 
 /**
  * @param {IslandCssTheme} theme
- * @param {string} repoRoot
  * @param {import('./themeSources.mjs').ThemeRepository} repository
  * @returns {string}
  */
-function renderIslandCss(theme, repoRoot, repository) {
+function renderIslandCss(theme, repository) {
   const baseCss = fs.readFileSync(
-    path.join(repoRoot, inVscodePackage(VSCODE_ISLAND_BASE_TEMPLATE)),
+    path.join(repository.root, inVscodePackage(VSCODE_ISLAND_BASE_TEMPLATE)),
     'utf8'
   );
   const sourceTheme = readSourceTheme(theme.source, repository);
@@ -71,15 +69,14 @@ ${baseCss}`;
 }
 
 /**
- * @param {string} [repoRoot]
+ * @param {import('./themeSources.mjs').ThemeRepository} [repository]
  * @returns {Array<{ outputPath: string; css: string }>}
  */
-export function buildAllIslandCss(repoRoot = defaultRepoRoot) {
-  const repository = loadThemeRepository(repoRoot);
-  const profiles = readIslandEffectProfiles(repoRoot, repository.sources);
+export function buildAllIslandCss(repository = loadThemeRepository()) {
+  const profiles = readIslandEffectProfiles(repository.root, repository.sources);
   return projectIslandCssThemes(repository.sources, profiles).map((theme) => ({
     outputPath: theme.outputPath,
-    css: renderIslandCss(theme, repoRoot, repository),
+    css: renderIslandCss(theme, repository),
   }));
 }
 
@@ -135,14 +132,17 @@ export function readIslandEffectProfiles(repoRoot, sourceThemes) {
 }
 
 /**
- * @param {string} repoRoot
+ * @param {import('./themeSources.mjs').ThemeRepository} repository
  * @param {{ check?: boolean }} [options]
  * @returns {string[]}
  */
-export function syncIslandCss(repoRoot, options = {}) {
+export function syncIslandCss(repository, options = {}) {
   return syncGeneratedAssets(
-    buildAllIslandCss(repoRoot).map(({ outputPath, css }) => ({ path: outputPath, content: css })),
-    repoRoot,
+    buildAllIslandCss(repository).map(({ outputPath, css }) => ({
+      path: outputPath,
+      content: css,
+    })),
+    repository.root,
     {
       check: options.check,
       ownership: [

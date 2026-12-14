@@ -19,7 +19,7 @@ import {
   syncTerminalThemeAssets,
 } from '../../scripts/terminalThemes.mjs';
 import { TERMINAL_ANSI_ROLES, themeColor } from '../../scripts/themeDefinition.mjs';
-import { getTerminalDefaultThemeSource } from '../../scripts/themeSources.mjs';
+import { getTerminalDefaultThemeSource, loadThemeRepository } from '../../scripts/themeSources.mjs';
 
 const assets = new Map(buildTerminalThemeAssets().map((asset) => [asset.path, asset.content]));
 
@@ -167,13 +167,13 @@ test('terminal config generators require an admitted repository snapshot', () =>
 
   try {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
-    const themePath = path.join(root, 'source/themes/tyrian-abyss.cjs');
+    const themePath = path.join(root, 'source/themes/tyrian-nocturne.cjs');
     const recipe = readSourceData(themePath) as { syntax: { contrast: Record<string, number> } };
     recipe.syntax.contrast.plain = 50;
     writeSourceData(themePath, recipe);
 
-    expect(() => buildTerminalThemeAssets(root)).toThrow(
-      "Theme 'tyrian-abyss' violates theme safety policy"
+    expect(() => buildTerminalThemeAssets(loadThemeRepository(root))).toThrow(
+      "Theme 'tyrian-nocturne' violates theme safety policy"
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -196,7 +196,7 @@ test('terminal generation preserves unrelated files in mixed output directories'
       fs.writeFileSync(path.join(root, filePath), 'manual\n');
     }
 
-    syncTerminalThemeAssets(root);
+    syncTerminalThemeAssets(loadThemeRepository(root));
 
     for (const assetPath of assets.keys()) {
       expect(fs.existsSync(path.join(root, assetPath))).toBe(true);
@@ -337,7 +337,7 @@ test('fish selected description preserves a usable color between alpha byte step
     const recipe = readSourceData(themePath) as { oklch: Record<string, [number, number]> };
     recipe.oklch['ui:selection.active']![0] = 0.4887;
     writeSourceData(themePath, recipe);
-    const fish = buildTerminalThemeAssets(root).find(
+    const fish = buildTerminalThemeAssets(loadThemeRepository(root)).find(
       ({ path }) => path === 'terminal/fish/themes/tyrian-pastel.fish'
     )!.content;
     if (typeof fish !== 'string') throw new Error('The fish theme is a text asset.');

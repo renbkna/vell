@@ -131,9 +131,9 @@ vimcmd_symbol = "[ ❮](fg:focus)"
 disabled = false
 
 [palettes.tyrian_nocturne]
-surface = "#1D1434"
-text = "#D0C8DA"
-muted = "#887F98"
+surface = "#221D31"
+text = "#DAD3E3"
+muted = "#8F879D"
 accent = "#AE55D9"
 focus = "#B873DF"
 command = "#8080CD"

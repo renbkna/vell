@@ -12,17 +12,15 @@
     "assets/icon.png",
     "out/extension.js",
     "out/islandCli.js",
-    "island/tyrian-night.css",
     "island/tyrian-nocturne.css",
-    "island/tyrian-pastel.css",
-    "island/tyrian-abyss.css",
     "island/tyrian-indigo.css",
+    "island/tyrian-night.css",
+    "island/tyrian-pastel.css",
     "island/tyrian-dawn.css",
-    "themes/tyrian-night.json",
     "themes/tyrian-nocturne.json",
-    "themes/tyrian-pastel.json",
-    "themes/tyrian-abyss.json",
     "themes/tyrian-indigo.json",
+    "themes/tyrian-night.json",
+    "themes/tyrian-pastel.json",
     "themes/tyrian-dawn.json"
   ],
   "engines": {
@@ -46,29 +44,24 @@
   "contributes": {
     "themes": [
       {
-        "label": "Tyrian Night",
-        "uiTheme": "vs-dark",
-        "path": "./themes/tyrian-night.json"
-      },
-      {
         "label": "Tyrian Nocturne",
         "uiTheme": "vs-dark",
         "path": "./themes/tyrian-nocturne.json"
       },
       {
-        "label": "Tyrian Pastel",
-        "uiTheme": "vs-dark",
-        "path": "./themes/tyrian-pastel.json"
-      },
-      {
-        "label": "Tyrian Abyss",
-        "uiTheme": "vs-dark",
-        "path": "./themes/tyrian-abyss.json"
-      },
-      {
         "label": "Tyrian Indigo",
         "uiTheme": "vs-dark",
         "path": "./themes/tyrian-indigo.json"
+      },
+      {
+        "label": "Tyrian Night",
+        "uiTheme": "vs-dark",
+        "path": "./themes/tyrian-night.json"
+      },
+      {
+        "label": "Tyrian Pastel",
+        "uiTheme": "vs-dark",
+        "path": "./themes/tyrian-pastel.json"
       },
       {
         "label": "Tyrian Dawn",

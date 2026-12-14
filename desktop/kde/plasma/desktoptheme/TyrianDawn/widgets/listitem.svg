@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="48" height="55" version="1.1" viewBox="0 0 48 55" xmlns="http://www.w3.org/2000/svg">
  <g>
-  <rect id="separator" x="8" y="54" width="40" height="1" fill="#C8B8CF" opacity=".7"/>
+  <rect id="separator" x="8" y="54" width="40" height="1" fill="#D4CBD9" opacity=".7"/>
   <rect id="normal-center" x="10" y="10" width="9" height="9" fill="#000000" opacity="0"/>
   <rect id="normal-top" x="10" y="8" width="9" height="2" fill="#000000" opacity="0"/>
   <rect id="normal-right" x="19" y="10" width="2" height="9" fill="#000000" opacity="0"/>
@@ -12,14 +12,14 @@
   <rect id="normal-bottomright" x="19" y="19" width="2" height="2" fill="#000000" opacity="0"/>
   <rect id="normal-bottomleft" x="8" y="19" width="2" height="2" fill="#000000" opacity="0"/>
   <rect id="hover-center" x="30" y="10" width="9" height="9" fill="#DEDAEF" opacity=".72"/>
-  <rect id="hover-top" x="30" y="8" width="9" height="2" fill="#C8B8CF" opacity=".38"/>
-  <rect id="hover-right" x="39" y="10" width="2" height="9" fill="#C8B8CF" opacity=".38"/>
-  <rect id="hover-bottom" x="30" y="19" width="9" height="2" fill="#C8B8CF" opacity=".38"/>
-  <rect id="hover-left" x="28" y="10" width="2" height="9" fill="#C8B8CF" opacity=".38"/>
-  <rect id="hover-topleft" x="28" y="8" width="2" height="2" fill="#C8B8CF" opacity=".38"/>
-  <rect id="hover-topright" x="39" y="8" width="2" height="2" fill="#C8B8CF" opacity=".38"/>
-  <rect id="hover-bottomright" x="39" y="19" width="2" height="2" fill="#C8B8CF" opacity=".38"/>
-  <rect id="hover-bottomleft" x="28" y="19" width="2" height="2" fill="#C8B8CF" opacity=".38"/>
+  <rect id="hover-top" x="30" y="8" width="9" height="2" fill="#D4CBD9" opacity=".38"/>
+  <rect id="hover-right" x="39" y="10" width="2" height="9" fill="#D4CBD9" opacity=".38"/>
+  <rect id="hover-bottom" x="30" y="19" width="9" height="2" fill="#D4CBD9" opacity=".38"/>
+  <rect id="hover-left" x="28" y="10" width="2" height="9" fill="#D4CBD9" opacity=".38"/>
+  <rect id="hover-topleft" x="28" y="8" width="2" height="2" fill="#D4CBD9" opacity=".38"/>
+  <rect id="hover-topright" x="39" y="8" width="2" height="2" fill="#D4CBD9" opacity=".38"/>
+  <rect id="hover-bottomright" x="39" y="19" width="2" height="2" fill="#D4CBD9" opacity=".38"/>
+  <rect id="hover-bottomleft" x="28" y="19" width="2" height="2" fill="#D4CBD9" opacity=".38"/>
   <rect id="pressed-center" x="10" y="30" width="9" height="9" fill="#DEDAEF" opacity=".74"/>
   <rect id="pressed-top" x="10" y="28" width="9" height="2" fill="#784296" opacity=".50"/>
   <rect id="pressed-right" x="19" y="30" width="2" height="9" fill="#784296" opacity=".50"/>

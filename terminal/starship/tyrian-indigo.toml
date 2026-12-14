@@ -132,10 +132,10 @@ disabled = false
 
 [palettes.tyrian_indigo]
 surface = "#1D1E24"
-text = "#E3E3E9"
-muted = "#7E7E87"
+text = "#F0EEF5"
+muted = "#858590"
 accent = "#4F6ADB"
-focus = "#648BEF"
+focus = "#D1EDFD"
 command = "#46A8C2"
 success = "#3C9D6C"
 danger = "#DB6D76"

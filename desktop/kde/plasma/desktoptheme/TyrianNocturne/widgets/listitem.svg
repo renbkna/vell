@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="48" height="55" version="1.1" viewBox="0 0 48 55" xmlns="http://www.w3.org/2000/svg">
  <g>
-  <rect id="separator" x="8" y="54" width="40" height="1" fill="#372248" opacity=".7"/>
+  <rect id="separator" x="8" y="54" width="40" height="1" fill="#2C2136" opacity=".7"/>
   <rect id="normal-center" x="10" y="10" width="9" height="9" fill="#000000" opacity="0"/>
   <rect id="normal-top" x="10" y="8" width="9" height="2" fill="#000000" opacity="0"/>
   <rect id="normal-right" x="19" y="10" width="2" height="9" fill="#000000" opacity="0"/>
@@ -11,16 +11,16 @@
   <rect id="normal-topright" x="19" y="8" width="2" height="2" fill="#000000" opacity="0"/>
   <rect id="normal-bottomright" x="19" y="19" width="2" height="2" fill="#000000" opacity="0"/>
   <rect id="normal-bottomleft" x="8" y="19" width="2" height="2" fill="#000000" opacity="0"/>
-  <rect id="hover-center" x="30" y="10" width="9" height="9" fill="#1D1434" opacity=".72"/>
-  <rect id="hover-top" x="30" y="8" width="9" height="2" fill="#372248" opacity=".38"/>
-  <rect id="hover-right" x="39" y="10" width="2" height="9" fill="#372248" opacity=".38"/>
-  <rect id="hover-bottom" x="30" y="19" width="9" height="2" fill="#372248" opacity=".38"/>
-  <rect id="hover-left" x="28" y="10" width="2" height="9" fill="#372248" opacity=".38"/>
-  <rect id="hover-topleft" x="28" y="8" width="2" height="2" fill="#372248" opacity=".38"/>
-  <rect id="hover-topright" x="39" y="8" width="2" height="2" fill="#372248" opacity=".38"/>
-  <rect id="hover-bottomright" x="39" y="19" width="2" height="2" fill="#372248" opacity=".38"/>
-  <rect id="hover-bottomleft" x="28" y="19" width="2" height="2" fill="#372248" opacity=".38"/>
-  <rect id="pressed-center" x="10" y="30" width="9" height="9" fill="#1D1434" opacity=".74"/>
+  <rect id="hover-center" x="30" y="10" width="9" height="9" fill="#221D31" opacity=".72"/>
+  <rect id="hover-top" x="30" y="8" width="9" height="2" fill="#2C2136" opacity=".38"/>
+  <rect id="hover-right" x="39" y="10" width="2" height="9" fill="#2C2136" opacity=".38"/>
+  <rect id="hover-bottom" x="30" y="19" width="9" height="2" fill="#2C2136" opacity=".38"/>
+  <rect id="hover-left" x="28" y="10" width="2" height="9" fill="#2C2136" opacity=".38"/>
+  <rect id="hover-topleft" x="28" y="8" width="2" height="2" fill="#2C2136" opacity=".38"/>
+  <rect id="hover-topright" x="39" y="8" width="2" height="2" fill="#2C2136" opacity=".38"/>
+  <rect id="hover-bottomright" x="39" y="19" width="2" height="2" fill="#2C2136" opacity=".38"/>
+  <rect id="hover-bottomleft" x="28" y="19" width="2" height="2" fill="#2C2136" opacity=".38"/>
+  <rect id="pressed-center" x="10" y="30" width="9" height="9" fill="#221D31" opacity=".74"/>
   <rect id="pressed-top" x="10" y="28" width="9" height="2" fill="#AE55D9" opacity=".50"/>
   <rect id="pressed-right" x="19" y="30" width="2" height="9" fill="#AE55D9" opacity=".50"/>
   <rect id="pressed-bottom" x="10" y="39" width="9" height="2" fill="#AE55D9" opacity=".50"/>
@@ -29,7 +29,7 @@
   <rect id="pressed-topright" x="19" y="28" width="2" height="2" fill="#AE55D9" opacity=".50"/>
   <rect id="pressed-bottomright" x="19" y="39" width="2" height="2" fill="#AE55D9" opacity=".50"/>
   <rect id="pressed-bottomleft" x="8" y="39" width="2" height="2" fill="#AE55D9" opacity=".50"/>
-  <rect id="section-center" x="30" y="30" width="9" height="9" fill="#311941" opacity=".82"/>
+  <rect id="section-center" x="30" y="30" width="9" height="9" fill="#392547" opacity=".82"/>
   <rect id="section-top" x="30" y="28" width="9" height="2" fill="#AE55D9" opacity=".62"/>
   <rect id="section-right" x="39" y="30" width="2" height="9" fill="#AE55D9" opacity=".62"/>
   <rect id="section-bottom" x="30" y="39" width="9" height="2" fill="#AE55D9" opacity=".62"/>

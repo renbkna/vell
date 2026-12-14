@@ -9,9 +9,9 @@ Generated from `source/themes/`:
 Apply a variant by copying (Caelestia watches these files, so links don't work):
 
 ```sh
-cp desktop/caelestia/state/tyrian-abyss.scheme.json ~/.local/state/caelestia/scheme.json
-cp desktop/caelestia/state/tyrian-abyss.sequences.txt ~/.local/state/caelestia/sequences.txt
-cp desktop/caelestia/hypr/tyrian-abyss.lua ~/.config/hypr/scheme/current.lua
+cp desktop/caelestia/state/tyrian-nocturne.scheme.json ~/.local/state/caelestia/scheme.json
+cp desktop/caelestia/state/tyrian-nocturne.sequences.txt ~/.local/state/caelestia/sequences.txt
+cp desktop/caelestia/hypr/tyrian-nocturne.lua ~/.config/hypr/scheme/current.lua
 ```
 
 If `hyprctl -j status` reports `hyprlang`, copy the `.conf` module to `current.conf` instead.

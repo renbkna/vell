@@ -1,7 +1,7 @@
 // @ts-check
 
 import { readOwnedGeneratedFile, syncGeneratedAssets } from './generatedAssets.mjs';
-import { getDefaultThemeSource, readThemeSources } from './themeSources.mjs';
+import { getDefaultThemeSource } from './themeSources.mjs';
 import { VSCODE_PACKAGE_COPIED_FILES } from './vscodePackageAssets.mjs';
 import {
   inVscodePackage,
@@ -134,20 +134,20 @@ function buildPackageThemeContractAsset(sourceThemes, root) {
 }
 
 /**
- * @param {string} root
+ * @param {import('./themeSources.mjs').ThemeRepository} repository
  * @param {{ check?: boolean }} [options]
  * @returns {string[]}
  */
-export function syncGeneratedContracts(root, options = {}) {
+export function syncGeneratedContracts(repository, options = {}) {
   const check = options.check ?? false;
-  const sourceThemes = readThemeSources(root);
+  const sourceThemes = repository.sources;
   const generatedContracts = [
     { path: themeCatalogOutputPath, content: buildThemeCatalogTs(sourceThemes) },
     { path: packageLayoutOutputPath, content: buildPackageLayoutTs() },
-    buildPackageThemeContractAsset(sourceThemes, root),
+    buildPackageThemeContractAsset(sourceThemes, repository.root),
   ];
 
-  return syncGeneratedAssets(generatedContracts, root, {
+  return syncGeneratedAssets(generatedContracts, repository.root, {
     check,
     ownership: GENERATED_CONTRACT_OWNERSHIP,
   });

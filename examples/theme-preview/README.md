@@ -8,6 +8,9 @@ For family design work, open [`zed-family-lab.html`](zed-family-lab.html) in a b
 generated at runtime from `generated/production-family.js`, the projection produced by
 `scripts/themePreview.mjs`; the page does not maintain a second palette definition. Each card
 uses the same fixed editor and terminal scene so current catalog recipes can be compared directly.
+Select a name to isolate a theme. Toggle editing states to compare the active line, a selected string,
+a search match and a diagnostic. The Rust roles are hand-assigned. Use the actual editors for grammar,
+language-server precedence and font rendering.
 
 For UI surface elevation and UI text comparison, open [`ui-surface-guideline.html`](ui-surface-guideline.html).
 It loads `generated/ui-surface-guideline.js` (also emitted by `scripts/themePreview.mjs`) and places

@@ -12,7 +12,7 @@
   "display": {
     "separator": "",
     "color": {
-      "output": "#D0C8DA"
+      "output": "#DAD3E3"
     },
     "key": {
       "type": "none"
@@ -28,7 +28,7 @@
       },
       "color": {
         "elapsed": "#AE55D9",
-        "total": "#372248"
+        "total": "#2C2136"
       },
       "width": 14
     },
@@ -50,35 +50,35 @@
     {
       "type": "command",
       "key": " ",
-      "text": ". /etc/os-release; printf '\\033[38;2;136;127;152m%s  ·  %s  ·  %s  ·  ' \"$ID\" \"${XDG_CURRENT_DESKTOP:-tty}\" \"${SHELL##*/}\"; awk '{printf \"up %dh %dm\", $1/3600, $1%3600/60}' /proc/uptime"
+      "text": ". /etc/os-release; printf '\\033[38;2;143;135;157m%s  ·  %s  ·  %s  ·  ' \"$ID\" \"${XDG_CURRENT_DESKTOP:-tty}\" \"${SHELL##*/}\"; awk '{printf \"up %dh %dm\", $1/3600, $1%3600/60}' /proc/uptime"
     },
     "break",
     {
       "type": "command",
       "key": " ",
-      "text": "M=$(printf '\\033[38;2;136;127;152m'); Y=$(printf '\\033[38;2;201;149;70m'); d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e \"$p/.git\" ] && printf '%s\\n' \"$p\"; done | sed -n '1p'); [ -n \"$d\" ] || exit 0; n=$({ git -C \"$d\" status --porcelain 2>/dev/null && echo ok; } | awk 'END { if ($0 == \"ok\") print NR - 1 }'); a=$(git -C \"$d\" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0); t=$(git -C \"$d\" log -1 --format=%ct 2>/dev/null); case \"$n\" in \"\") s=\"${Y}unknown\" ;; 0) s=\"${M}clean\" ;; *) s=\"$Y$n changed\" ;; esac; if [ \"$a\" -gt 0 ]; then s=\"$s$M  ·  $Y↑$a\"; fi; if [ -n \"$t\" ]; then e=$(($(date +%s) - t)); if [ \"$e\" -lt 3600 ]; then t=\"$((e / 60))m\"; elif [ \"$e\" -lt 86400 ]; then t=\"$((e / 3600))h\"; elif [ \"$e\" -lt 604800 ]; then t=\"$((e / 86400))d\"; elif [ \"$e\" -lt 31536000 ]; then t=\"$((e / 604800))w\"; else t=\"$((e / 31536000))y\"; fi; s=\"$s$M  ·  $t\"; fi; printf '%-16.15s%s' \"${d##*/}\" \"$s\""
+      "text": "M=$(printf '\\033[38;2;143;135;157m'); Y=$(printf '\\033[38;2;201;149;70m'); d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e \"$p/.git\" ] && printf '%s\\n' \"$p\"; done | sed -n '1p'); [ -n \"$d\" ] || exit 0; n=$({ git -C \"$d\" status --porcelain 2>/dev/null && echo ok; } | awk 'END { if ($0 == \"ok\") print NR - 1 }'); a=$(git -C \"$d\" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0); t=$(git -C \"$d\" log -1 --format=%ct 2>/dev/null); case \"$n\" in \"\") s=\"${Y}unknown\" ;; 0) s=\"${M}clean\" ;; *) s=\"$Y$n changed\" ;; esac; if [ \"$a\" -gt 0 ]; then s=\"$s$M  ·  $Y↑$a\"; fi; if [ -n \"$t\" ]; then e=$(($(date +%s) - t)); if [ \"$e\" -lt 3600 ]; then t=\"$((e / 60))m\"; elif [ \"$e\" -lt 86400 ]; then t=\"$((e / 3600))h\"; elif [ \"$e\" -lt 604800 ]; then t=\"$((e / 86400))d\"; elif [ \"$e\" -lt 31536000 ]; then t=\"$((e / 604800))w\"; else t=\"$((e / 31536000))y\"; fi; s=\"$s$M  ·  $t\"; fi; printf '%-16.15s%s' \"${d##*/}\" \"$s\""
     },
     {
       "type": "command",
       "key": " ",
-      "text": "M=$(printf '\\033[38;2;136;127;152m'); Y=$(printf '\\033[38;2;201;149;70m'); d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e \"$p/.git\" ] && printf '%s\\n' \"$p\"; done | sed -n '2p'); [ -n \"$d\" ] || exit 0; n=$({ git -C \"$d\" status --porcelain 2>/dev/null && echo ok; } | awk 'END { if ($0 == \"ok\") print NR - 1 }'); a=$(git -C \"$d\" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0); t=$(git -C \"$d\" log -1 --format=%ct 2>/dev/null); case \"$n\" in \"\") s=\"${Y}unknown\" ;; 0) s=\"${M}clean\" ;; *) s=\"$Y$n changed\" ;; esac; if [ \"$a\" -gt 0 ]; then s=\"$s$M  ·  $Y↑$a\"; fi; if [ -n \"$t\" ]; then e=$(($(date +%s) - t)); if [ \"$e\" -lt 3600 ]; then t=\"$((e / 60))m\"; elif [ \"$e\" -lt 86400 ]; then t=\"$((e / 3600))h\"; elif [ \"$e\" -lt 604800 ]; then t=\"$((e / 86400))d\"; elif [ \"$e\" -lt 31536000 ]; then t=\"$((e / 604800))w\"; else t=\"$((e / 31536000))y\"; fi; s=\"$s$M  ·  $t\"; fi; printf '%-16.15s%s' \"${d##*/}\" \"$s\""
+      "text": "M=$(printf '\\033[38;2;143;135;157m'); Y=$(printf '\\033[38;2;201;149;70m'); d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e \"$p/.git\" ] && printf '%s\\n' \"$p\"; done | sed -n '2p'); [ -n \"$d\" ] || exit 0; n=$({ git -C \"$d\" status --porcelain 2>/dev/null && echo ok; } | awk 'END { if ($0 == \"ok\") print NR - 1 }'); a=$(git -C \"$d\" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0); t=$(git -C \"$d\" log -1 --format=%ct 2>/dev/null); case \"$n\" in \"\") s=\"${Y}unknown\" ;; 0) s=\"${M}clean\" ;; *) s=\"$Y$n changed\" ;; esac; if [ \"$a\" -gt 0 ]; then s=\"$s$M  ·  $Y↑$a\"; fi; if [ -n \"$t\" ]; then e=$(($(date +%s) - t)); if [ \"$e\" -lt 3600 ]; then t=\"$((e / 60))m\"; elif [ \"$e\" -lt 86400 ]; then t=\"$((e / 3600))h\"; elif [ \"$e\" -lt 604800 ]; then t=\"$((e / 86400))d\"; elif [ \"$e\" -lt 31536000 ]; then t=\"$((e / 604800))w\"; else t=\"$((e / 31536000))y\"; fi; s=\"$s$M  ·  $t\"; fi; printf '%-16.15s%s' \"${d##*/}\" \"$s\""
     },
     {
       "type": "command",
       "key": " ",
-      "text": "M=$(printf '\\033[38;2;136;127;152m'); Y=$(printf '\\033[38;2;201;149;70m'); d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e \"$p/.git\" ] && printf '%s\\n' \"$p\"; done | sed -n '3p'); [ -n \"$d\" ] || exit 0; n=$({ git -C \"$d\" status --porcelain 2>/dev/null && echo ok; } | awk 'END { if ($0 == \"ok\") print NR - 1 }'); a=$(git -C \"$d\" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0); t=$(git -C \"$d\" log -1 --format=%ct 2>/dev/null); case \"$n\" in \"\") s=\"${Y}unknown\" ;; 0) s=\"${M}clean\" ;; *) s=\"$Y$n changed\" ;; esac; if [ \"$a\" -gt 0 ]; then s=\"$s$M  ·  $Y↑$a\"; fi; if [ -n \"$t\" ]; then e=$(($(date +%s) - t)); if [ \"$e\" -lt 3600 ]; then t=\"$((e / 60))m\"; elif [ \"$e\" -lt 86400 ]; then t=\"$((e / 3600))h\"; elif [ \"$e\" -lt 604800 ]; then t=\"$((e / 86400))d\"; elif [ \"$e\" -lt 31536000 ]; then t=\"$((e / 604800))w\"; else t=\"$((e / 31536000))y\"; fi; s=\"$s$M  ·  $t\"; fi; printf '%-16.15s%s' \"${d##*/}\" \"$s\""
+      "text": "M=$(printf '\\033[38;2;143;135;157m'); Y=$(printf '\\033[38;2;201;149;70m'); d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e \"$p/.git\" ] && printf '%s\\n' \"$p\"; done | sed -n '3p'); [ -n \"$d\" ] || exit 0; n=$({ git -C \"$d\" status --porcelain 2>/dev/null && echo ok; } | awk 'END { if ($0 == \"ok\") print NR - 1 }'); a=$(git -C \"$d\" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0); t=$(git -C \"$d\" log -1 --format=%ct 2>/dev/null); case \"$n\" in \"\") s=\"${Y}unknown\" ;; 0) s=\"${M}clean\" ;; *) s=\"$Y$n changed\" ;; esac; if [ \"$a\" -gt 0 ]; then s=\"$s$M  ·  $Y↑$a\"; fi; if [ -n \"$t\" ]; then e=$(($(date +%s) - t)); if [ \"$e\" -lt 3600 ]; then t=\"$((e / 60))m\"; elif [ \"$e\" -lt 86400 ]; then t=\"$((e / 3600))h\"; elif [ \"$e\" -lt 604800 ]; then t=\"$((e / 86400))d\"; elif [ \"$e\" -lt 31536000 ]; then t=\"$((e / 604800))w\"; else t=\"$((e / 31536000))y\"; fi; s=\"$s$M  ·  $t\"; fi; printf '%-16.15s%s' \"${d##*/}\" \"$s\""
     },
     {
       "type": "command",
       "key": " ",
-      "text": "M=$(printf '\\033[38;2;136;127;152m'); Y=$(printf '\\033[38;2;201;149;70m'); d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e \"$p/.git\" ] && printf '%s\\n' \"$p\"; done | sed -n '4p'); [ -n \"$d\" ] || exit 0; n=$({ git -C \"$d\" status --porcelain 2>/dev/null && echo ok; } | awk 'END { if ($0 == \"ok\") print NR - 1 }'); a=$(git -C \"$d\" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0); t=$(git -C \"$d\" log -1 --format=%ct 2>/dev/null); case \"$n\" in \"\") s=\"${Y}unknown\" ;; 0) s=\"${M}clean\" ;; *) s=\"$Y$n changed\" ;; esac; if [ \"$a\" -gt 0 ]; then s=\"$s$M  ·  $Y↑$a\"; fi; if [ -n \"$t\" ]; then e=$(($(date +%s) - t)); if [ \"$e\" -lt 3600 ]; then t=\"$((e / 60))m\"; elif [ \"$e\" -lt 86400 ]; then t=\"$((e / 3600))h\"; elif [ \"$e\" -lt 604800 ]; then t=\"$((e / 86400))d\"; elif [ \"$e\" -lt 31536000 ]; then t=\"$((e / 604800))w\"; else t=\"$((e / 31536000))y\"; fi; s=\"$s$M  ·  $t\"; fi; printf '%-16.15s%s' \"${d##*/}\" \"$s\""
+      "text": "M=$(printf '\\033[38;2;143;135;157m'); Y=$(printf '\\033[38;2;201;149;70m'); d=$(zoxide query -l 2>/dev/null | while IFS= read -r p; do [ -e \"$p/.git\" ] && printf '%s\\n' \"$p\"; done | sed -n '4p'); [ -n \"$d\" ] || exit 0; n=$({ git -C \"$d\" status --porcelain 2>/dev/null && echo ok; } | awk 'END { if ($0 == \"ok\") print NR - 1 }'); a=$(git -C \"$d\" rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0); t=$(git -C \"$d\" log -1 --format=%ct 2>/dev/null); case \"$n\" in \"\") s=\"${Y}unknown\" ;; 0) s=\"${M}clean\" ;; *) s=\"$Y$n changed\" ;; esac; if [ \"$a\" -gt 0 ]; then s=\"$s$M  ·  $Y↑$a\"; fi; if [ -n \"$t\" ]; then e=$(($(date +%s) - t)); if [ \"$e\" -lt 3600 ]; then t=\"$((e / 60))m\"; elif [ \"$e\" -lt 86400 ]; then t=\"$((e / 3600))h\"; elif [ \"$e\" -lt 604800 ]; then t=\"$((e / 86400))d\"; elif [ \"$e\" -lt 31536000 ]; then t=\"$((e / 604800))w\"; else t=\"$((e / 31536000))y\"; fi; s=\"$s$M  ·  $t\"; fi; printf '%-16.15s%s' \"${d##*/}\" \"$s\""
     },
     "break",
     {
       "type": "disk",
       "key": " ",
       "folders": "/",
-      "format": "{##887F98}disk  {size-percentage-bar}{##887F98}  {size-used} / {size-total}{#}"
+      "format": "{##8F879D}disk  {size-percentage-bar}{##8F879D}  {size-used} / {size-total}{#}"
     }
   ]
 }

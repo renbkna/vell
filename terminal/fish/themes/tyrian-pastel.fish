@@ -1,14 +1,14 @@
 set -g fish_color_normal DDD6E5
-set -g fish_color_command A2C1F8
-set -g fish_color_keyword DAB1F3
-set -g fish_color_quote 96C59B
+set -g fish_color_command A6C3F9
+set -g fish_color_keyword DCB4F6
+set -g fish_color_quote 94C399
 set -g fish_color_redirection 93AFE2
 set -g fish_color_end C4A1E3
 set -g fish_color_error FC94A6 --bold --underline=curly
-set -g fish_color_param E0A9CA
+set -g fish_color_param DEA7C8
 set -g fish_color_valid_path 74AF7F --underline
 set -g fish_color_option DDB780
-set -g fish_color_comment 988FA0
+set -g fish_color_comment 9D94A5
 set -g fish_color_selection DDD6E5 --background=564565
 set -g fish_color_operator C4A1E3
 set -g fish_color_escape DDB780

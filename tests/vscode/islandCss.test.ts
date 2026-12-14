@@ -1,3 +1,4 @@
+import { loadThemeRepository } from '../../scripts/themeSources.mjs';
 import { readSourceData, writeSourceData } from '../support/sourceData.js';
 import { SOURCE_THEMES, sourceTheme } from '../support/themes.js';
 import fs from 'node:fs';
@@ -53,10 +54,11 @@ test('Island CSS generation resolves catalog identity from the injected reposito
       h: definition.familyContract.pigmentHues['ui:accent.glow']!.core!,
     });
 
-    expect(buildAllIslandCss(root)[0]?.css).toContain('Injected Island Night - Custom UI Styles');
-    expect(buildAllIslandCss(root)[0]?.css).toContain(
-      `--islands-accent-glow-rgb: ${rgbChannels(injected)};`
-    );
+    const css = buildAllIslandCss(loadThemeRepository(root)).find(({ outputPath }) =>
+      outputPath.endsWith('/tyrian-night.css')
+    )!.css;
+    expect(css).toContain('Injected Island Night - Custom UI Styles');
+    expect(css).toContain(`--islands-accent-glow-rgb: ${rgbChannels(injected)};`);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -145,10 +147,10 @@ test('Island effect profiles are complete, referenced, and used', () => {
     expect(Object.keys(readIslandEffectProfiles(root, SOURCE_THEMES))).toEqual(Object.keys(valid));
 
     const incomplete = structuredClone(valid);
-    delete incomplete.abyss!['--islands-aurora-tail'];
+    delete incomplete.pastel!['--islands-aurora-tail'];
     writeProfiles(incomplete);
     expect(() => readIslandEffectProfiles(root, SOURCE_THEMES)).toThrow(
-      "Island effect profile 'abyss' must define the same tokens"
+      "Island effect profile 'pastel' must define the same tokens"
     );
 
     const { dawn: _dawn, ...missing } = valid;
@@ -178,14 +180,14 @@ test('an effect profile cannot redefine a palette or layout token', () => {
     fs.cpSync('source', path.join(root, 'source'), { recursive: true });
     fs.mkdirSync(path.join(root, path.dirname(BASE_TEMPLATE)), { recursive: true });
     fs.copyFileSync(BASE_TEMPLATE, path.join(root, BASE_TEMPLATE));
-    expect(buildAllIslandCss(root)).toHaveLength(SOURCE_THEMES.length);
+    expect(buildAllIslandCss(loadThemeRepository(root))).toHaveLength(SOURCE_THEMES.length);
 
     for (const token of ['--islands-border', '--islands-panel-radius']) {
       const overlapping = Object.fromEntries(
         Object.entries(valid).map(([name, tokens]) => [name, { ...tokens, [token]: '0' }])
       );
       writeSourceData(profilesPath, overlapping);
-      expect(() => buildAllIslandCss(root)).toThrow(
+      expect(() => buildAllIslandCss(loadThemeRepository(root))).toThrow(
         `Island CSS token '${token}' is defined by both`
       );
     }
@@ -205,7 +207,7 @@ test('the Island base template cannot reference an undefined token', () => {
       `${fs.readFileSync(BASE_TEMPLATE, 'utf8')}.x { color: var(--islands-missing); }\n`
     );
 
-    expect(() => buildAllIslandCss(root)).toThrow(
+    expect(() => buildAllIslandCss(loadThemeRepository(root))).toThrow(
       `${VSCODE_ISLAND_BASE_TEMPLATE} references undefined tokens: --islands-missing.`
     );
   } finally {

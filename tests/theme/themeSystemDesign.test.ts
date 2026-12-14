@@ -13,13 +13,12 @@ import { themeColor } from '../../scripts/themeDefinition.mjs';
 import { buildVscodeTheme } from '../../scripts/vscodeThemes.mjs';
 import { buildZedThemeFamily } from '../../scripts/zedTheme.mjs';
 
-test('the family has six palettes with distinct canvases', () => {
+test('the family has five palettes with distinct canvases', () => {
   expect(SOURCE_THEMES.map(({ slug }) => slug)).toEqual([
-    'tyrian-night',
     'tyrian-nocturne',
-    'tyrian-pastel',
-    'tyrian-abyss',
     'tyrian-indigo',
+    'tyrian-night',
+    'tyrian-pastel',
     'tyrian-dawn',
   ]);
 
@@ -32,7 +31,7 @@ test('the family has six palettes with distinct canvases', () => {
 test('the family contract fixes hue identity and proves each declared energy tier', () => {
   const repository = THEME_REPOSITORY;
   const family = repository.definition.familyContract;
-  expect(family.canonical).toBe('tyrian-abyss');
+  expect(family.canonical).toBe('tyrian-nocturne');
   expect(family.energyLine.hueProfile).toBe('core');
   expect(
     Object.values(family.energyLine.variants).every((variant) => !('hueProfile' in variant))
@@ -115,23 +114,17 @@ test('all editor projections share the current semantic bindings', () => {
       style: { syntax: Record<string, { color: string; font_style?: string }> };
     }>;
   };
-  const current = family.themes.find(({ name }) => name === 'Tyrian Nocturne')!;
-  const light = family.themes.find(({ name }) => name === 'Tyrian Dawn')!;
-  const currentSource = SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-nocturne')!;
-  const currentTheme = sourceTheme(currentSource);
-  const lightSource = SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-dawn')!;
-  const lightTheme = sourceTheme(lightSource);
-  const currentVscode = buildVscodeTheme(currentTheme, VSCODE_PROJECTION);
-  const lightVscode = buildVscodeTheme(lightTheme, VSCODE_PROJECTION);
-  const grammarColor = (theme: typeof currentVscode, scope: string) =>
+  const projections = SOURCE_THEMES.map((source) => {
+    const theme = sourceTheme(source);
+    const zed = family.themes.find(({ name }) => name === theme.name)!;
+    return { theme, zed, vscode: buildVscodeTheme(theme, VSCODE_PROJECTION) };
+  });
+  const grammarColor = (theme: ReturnType<typeof buildVscodeTheme>, scope: string) =>
     theme.tokenColors.find((token) => token.scope.includes(scope))!.settings.foreground;
 
-  expect(current.style.syntax.link_uri.color).toBe(themeColor(currentTheme, 'syntax:file'));
-  expect(current.style.syntax.link_uri.color).not.toBe(current.style.syntax.type.color);
-  for (const [zed, vscode, theme] of [
-    [current, currentVscode, currentTheme],
-    [light, lightVscode, lightTheme],
-  ] as const) {
+  for (const { zed, vscode, theme } of projections) {
+    expect(zed.style.syntax.link_uri.color).not.toBe(zed.style.syntax.type.color);
+    expect(grammarColor(vscode, 'markup.underline.link')).toBe(themeColor(theme, 'syntax:file'));
     const literal = themeColor(theme, 'syntax:literal');
     const secondary = themeColor(theme, 'ui:text.secondary');
     const control = themeColor(theme, 'syntax:control');
@@ -171,11 +164,24 @@ test('all editor projections share the current semantic bindings', () => {
       expect(zed.style.syntax[capture]!.color).toBe(themeColor(theme, role));
     }
   }
-  for (const [zed, vscode, theme] of [
-    [current, currentVscode, currentTheme],
-    [light, lightVscode, lightTheme],
-  ] as const) {
-    expect(zed.style.syntax.link_uri.color).toBe(themeColor(theme, 'syntax:file'));
-    expect(grammarColor(vscode, 'markup.underline.link')).toBe(themeColor(theme, 'syntax:file'));
+});
+
+test('the two dark palettes and the white counterpart keep their design anchors', () => {
+  const { themes } = THEME_REPOSITORY;
+  const indigo = themes.get('tyrian-indigo')!;
+  expect(indigo.ui['surface.canvas']).toBe('#040408');
+  expect(indigo.ui['text.primary']).toBe('#F0EEF5');
+  expect(indigo.ui['accent.focus']).toBe('#FF3AD7');
+  expect(indigo.ui['link.primary']).toBe('#6BDEFF');
+  expect(indigo.ui['accent.cursor']).toBe('#D1EDFD');
+  expect(themes.get('tyrian-dawn')!.ui['surface.canvas']).toBe('#FFFFFF');
+  for (const theme of themes.values()) {
+    const search = theme.ui['search.match.active']!;
+    const selection = theme.ui['selection.primary']!;
+    expect(search.slice(0, 7)).not.toBe(selection.slice(0, 7));
+    const colors = buildVscodeTheme(theme, VSCODE_PROJECTION).colors;
+    expect(colors['editor.lineHighlightBorder']).toBeUndefined();
+    expect(colors['tab.activeBorderTop']).toBeUndefined();
+    expect(colors['tab.activeBorder']).toBe(theme.ui['accent.primary']);
   }
 });

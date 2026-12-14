@@ -137,11 +137,11 @@ test('VS Code projection covers required state, chat, notebook, testing, termina
   }
 });
 
-test('VS Code projection reserves maximum-accent outlines for focus and primary indicators', () => {
+test('VS Code projection projects focus outlines separately from hover and quiet borders', () => {
   for (const source of SOURCE_THEMES) {
     const theme = sourceTheme(source);
     const projected = buildVscodeTheme(theme, VSCODE_PROJECTION);
-    const focus = themeColor(theme, 'ui:accent.primary');
+    const focus = themeColor(theme, 'ui:accent.focus');
     const hover = themeColor(theme, 'ui:border.hover');
     const quiet = themeColor(theme, 'ui:border.default');
 
@@ -155,7 +155,7 @@ test('VS Code projection reserves maximum-accent outlines for focus and primary 
 });
 
 test('VS Code generation enforces its owned foreground/background contrast contract', () => {
-  const night = sourceTheme(SOURCE_THEMES[0]!);
+  const night = sourceTheme(SOURCE_THEMES.find(({ slug }) => slug === 'tyrian-night')!);
   expect(() => buildVscodeTheme(night, VSCODE_PROJECTION)).not.toThrow();
 
   const broken = structuredClone(night);

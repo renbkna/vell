@@ -7,7 +7,6 @@ import {
   hexToOklch,
   hkApcaContrast,
   maximumSrgbChroma,
-  oklchToHex,
 } from '../../scripts/colorScience.mjs';
 import {
   evaluateSyntaxSaturationBand,
@@ -41,9 +40,9 @@ function solve(
   saturation: number,
   band?: import('../../scripts/themeDefinition.mjs').SaturationBand
 ) {
-  const solved = solveSyntaxPigments({
+  return solveSyntaxPigments({
     appearance,
-    band,
+    band: band ?? { minimum: 0, maximum: 120 },
     canvas,
     coloredPigments: new Set(['syntax:control', 'syntax:function', 'syntax:data', 'syntax:string']),
     hierarchy,
@@ -56,12 +55,6 @@ function solve(
       chroma: { 'syntax:comment': 0.05, 'syntax:variable': 0.02 },
     },
   });
-  return Object.fromEntries(
-    Object.entries(solved).map(([pigment, [L, C]]) => [
-      pigment,
-      oklchToHex({ L, C, h: hues[pigment] ?? Number.NaN }),
-    ])
-  ) as Record<string, string>;
 }
 
 const tierOf = (pigment: string) =>

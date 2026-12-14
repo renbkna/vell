@@ -110,14 +110,6 @@ export function auditThemeSnapshot(snapshot) {
 }
 
 /**
- * @param {string} root
- * @returns {ReadonlyArray<ThemeSource>}
- */
-export function readThemeSources(root) {
-  return loadThemeRepository(root).sources;
-}
-
-/**
  * @param {ThemeSource} source
  * @param {ThemeRepository} repository
  * @returns {ThemeDefinition}

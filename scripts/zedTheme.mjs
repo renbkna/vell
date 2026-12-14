@@ -23,14 +23,11 @@ import { loadThemeRepository, readSourceTheme } from './themeSources.mjs';
 
 const OUTPUT_PATH = 'apps/zed/themes/tyrian-night.json';
 const ZED_LICENSE_PATH = 'apps/zed/LICENSE';
-const defaultRepoRoot = path.resolve(import.meta.dirname, '..');
 
 /**
- * @param {string} [repoRoot]
+ * @param {import('./themeSources.mjs').ThemeRepository} [repository]
  */
-export function buildZedThemeFamily(repoRoot = defaultRepoRoot) {
-  const repository = loadThemeRepository(repoRoot);
-
+export function buildZedThemeFamily(repository = loadThemeRepository()) {
   return {
     $schema: 'https://zed.dev/schema/themes/v0.2.0.json',
     name: 'Tyrian Night',
@@ -45,20 +42,20 @@ export function buildZedThemeFamily(repoRoot = defaultRepoRoot) {
 }
 
 /**
- * @param {string} repoRoot
+ * @param {import('./themeSources.mjs').ThemeRepository} repository
  * @param {{ check?: boolean }} [options]
  * @returns {string[]}
  */
-export function syncZedThemeFamily(repoRoot, options = {}) {
+export function syncZedThemeFamily(repository, options = {}) {
   return syncGeneratedAssets(
     [
       {
         path: OUTPUT_PATH,
-        content: `${JSON.stringify(buildZedThemeFamily(repoRoot), null, 2)}\n`,
+        content: `${JSON.stringify(buildZedThemeFamily(repository), null, 2)}\n`,
       },
-      { path: ZED_LICENSE_PATH, content: fs.readFileSync(path.join(repoRoot, 'LICENSE')) },
+      { path: ZED_LICENSE_PATH, content: fs.readFileSync(path.join(repository.root, 'LICENSE')) },
     ],
-    repoRoot,
+    repository.root,
     {
       check: options.check,
       ownership: [{ directory: path.posix.dirname(OUTPUT_PATH) }, { file: ZED_LICENSE_PATH }],
@@ -91,7 +88,7 @@ function buildZedTheme(theme, bracketRoles) {
       'background.appearance': 'opaque',
       border: ui('border.tab'),
       'border.disabled': ui('border.tab'),
-      'border.focused': ui('accent.primary'),
+      'border.focused': ui('accent.focus'),
       'border.selected': ui('accent.primary'),
       'border.transparent': withHexAlpha(ui('border.tab'), '00'),
       'border.variant': ui('border.default'),
@@ -156,10 +153,10 @@ function buildZedTheme(theme, bracketRoles) {
       modified: ui('status.modified'),
       'modified.background': ui('status.modifiedBackground'),
       'modified.border': ui('status.modified'),
-      'pane.focused_border': ui('accent.primary'),
+      'pane.focused_border': ui('accent.focus'),
       'pane_group.border': ui('border.tab'),
       'panel.background': ui('surface.chrome'),
-      'panel.focused_border': ui('accent.primary'),
+      'panel.focused_border': ui('accent.focus'),
       'panel.indent_guide': ui('editor.indentGuide.normal'),
       'panel.indent_guide_active': ui('editor.indentGuide.active'),
       'panel.indent_guide_hover': ui('editor.indentGuide.active'),

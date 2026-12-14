@@ -2,23 +2,23 @@
 <svg width="74" height="103" version="1.1" viewBox="0 0 74 103" xmlns="http://www.w3.org/2000/svg">
  <g>
   <rect id="base-center" x="15" y="15" width="54" height="16" fill="#030306" opacity=".96"/>
-  <rect id="base-top" x="15" y="12" width="54" height="3" fill="#26272F" opacity=".55"/>
-  <rect id="base-right" x="69" y="15" width="3" height="16" fill="#26272F" opacity=".55"/>
-  <rect id="base-bottom" x="15" y="31" width="54" height="3" fill="#26272F" opacity=".55"/>
-  <rect id="base-left" x="12" y="15" width="3" height="16" fill="#26272F" opacity=".55"/>
-  <rect id="base-topleft" x="12" y="12" width="3" height="3" fill="#26272F" opacity=".55"/>
-  <rect id="base-topright" x="69" y="12" width="3" height="3" fill="#26272F" opacity=".55"/>
-  <rect id="base-bottomright" x="69" y="31" width="3" height="3" fill="#26272F" opacity=".55"/>
-  <rect id="base-bottomleft" x="12" y="31" width="3" height="3" fill="#26272F" opacity=".55"/>
+  <rect id="base-top" x="15" y="12" width="54" height="3" fill="#1C1E2B" opacity=".55"/>
+  <rect id="base-right" x="69" y="15" width="3" height="16" fill="#1C1E2B" opacity=".55"/>
+  <rect id="base-bottom" x="15" y="31" width="54" height="3" fill="#1C1E2B" opacity=".55"/>
+  <rect id="base-left" x="12" y="15" width="3" height="16" fill="#1C1E2B" opacity=".55"/>
+  <rect id="base-topleft" x="12" y="12" width="3" height="3" fill="#1C1E2B" opacity=".55"/>
+  <rect id="base-topright" x="69" y="12" width="3" height="3" fill="#1C1E2B" opacity=".55"/>
+  <rect id="base-bottomright" x="69" y="31" width="3" height="3" fill="#1C1E2B" opacity=".55"/>
+  <rect id="base-bottomleft" x="12" y="31" width="3" height="3" fill="#1C1E2B" opacity=".55"/>
   <rect id="focus-center" x="15" y="50" width="54" height="16" fill="#1D1E24" opacity=".96"/>
-  <rect id="focus-top" x="15" y="47" width="54" height="3" fill="#4F6ADB" opacity=".86"/>
-  <rect id="focus-right" x="69" y="50" width="3" height="16" fill="#4F6ADB" opacity=".86"/>
-  <rect id="focus-bottom" x="15" y="66" width="54" height="3" fill="#4F6ADB" opacity=".86"/>
-  <rect id="focus-left" x="12" y="50" width="3" height="16" fill="#4F6ADB" opacity=".86"/>
-  <rect id="focus-topleft" x="12" y="47" width="3" height="3" fill="#4F6ADB" opacity=".86"/>
-  <rect id="focus-topright" x="69" y="47" width="3" height="3" fill="#4F6ADB" opacity=".86"/>
-  <rect id="focus-bottomright" x="69" y="66" width="3" height="3" fill="#4F6ADB" opacity=".86"/>
-  <rect id="focus-bottomleft" x="12" y="66" width="3" height="3" fill="#4F6ADB" opacity=".86"/>
+  <rect id="focus-top" x="15" y="47" width="54" height="3" fill="#FF3AD7" opacity=".86"/>
+  <rect id="focus-right" x="69" y="50" width="3" height="16" fill="#FF3AD7" opacity=".86"/>
+  <rect id="focus-bottom" x="15" y="66" width="54" height="3" fill="#FF3AD7" opacity=".86"/>
+  <rect id="focus-left" x="12" y="50" width="3" height="16" fill="#FF3AD7" opacity=".86"/>
+  <rect id="focus-topleft" x="12" y="47" width="3" height="3" fill="#FF3AD7" opacity=".86"/>
+  <rect id="focus-topright" x="69" y="47" width="3" height="3" fill="#FF3AD7" opacity=".86"/>
+  <rect id="focus-bottomright" x="69" y="66" width="3" height="3" fill="#FF3AD7" opacity=".86"/>
+  <rect id="focus-bottomleft" x="12" y="66" width="3" height="3" fill="#FF3AD7" opacity=".86"/>
   <rect id="hover-center" x="15" y="85" width="54" height="16" fill="#1D1E24" opacity=".92"/>
   <rect id="hover-top" x="15" y="82" width="54" height="3" fill="#2B2F41" opacity=".62"/>
   <rect id="hover-right" x="69" y="85" width="3" height="16" fill="#2B2F41" opacity=".62"/>

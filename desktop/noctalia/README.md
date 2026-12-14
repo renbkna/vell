@@ -8,7 +8,6 @@ Link the palettes you want into `~/.config/noctalia/palettes/`:
 
 ```sh
 mkdir -p ~/.config/noctalia/palettes
-ln -s "$PWD/desktop/noctalia/palettes/Tyrian Abyss.json" ~/.config/noctalia/palettes/
 ln -s "$PWD/desktop/noctalia/palettes/Tyrian Nocturne.json" ~/.config/noctalia/palettes/
 ln -s "$PWD/desktop/noctalia/palettes/Tyrian Night.json" ~/.config/noctalia/palettes/
 ln -s "$PWD/desktop/noctalia/palettes/Tyrian Pastel.json" ~/.config/noctalia/palettes/
@@ -18,7 +17,7 @@ ln -s "$PWD/desktop/noctalia/palettes/Tyrian Indigo.json" ~/.config/noctalia/pal
 Activate a palette from **Settings → Theme → Custom**, via IPC:
 
 ```sh
-noctalia msg color-scheme-set custom "Tyrian Abyss"
+noctalia msg color-scheme-set custom "Tyrian Nocturne"
 ```
 
 or in `~/.config/noctalia/config.toml`:
@@ -26,5 +25,5 @@ or in `~/.config/noctalia/config.toml`:
 ```toml
 [theme]
 source = "custom"
-custom_palette = "Tyrian Abyss"
+custom_palette = "Tyrian Nocturne"
 ```

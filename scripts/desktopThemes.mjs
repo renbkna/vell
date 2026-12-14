@@ -1,7 +1,5 @@
 // @ts-check
 
-import path from 'node:path';
-
 import { apcaContrast } from './colorScience.mjs';
 import { opaqueHex, opaqueHexDigits, parseHexColor } from './colorUtils.mjs';
 import { syncGeneratedAssets } from './generatedAssets.mjs';
@@ -12,8 +10,6 @@ import {
 } from './themeDefinition.mjs';
 import { loadThemeRepository, readSourceTheme } from './themeSources.mjs';
 import { readLintedUnionSourceCss } from './union/lintUnionCss.mjs';
-
-const defaultRepoRoot = path.resolve(import.meta.dirname, '..');
 
 /** What every generated KDE package (Plasma theme, Union style) says about itself. */
 const KDE_PACKAGE = Object.freeze({
@@ -58,6 +54,7 @@ const UNION_TOKENS_PLACEHOLDER = '  /* TYRIAN_GENERATED_TOKENS */';
  *   muted: string;
  *   fieldPlaceholder: string;
  *   accent: string;
+ *   focus: string;
  *   accentHover: string;
  *   onAccent: string;
  *   selection: string;
@@ -119,12 +116,11 @@ export function caelestiaFlavour(slug) {
 }
 
 /**
- * @param {string} [repoRoot]
+ * @param {import('./themeSources.mjs').ThemeRepository} [repository]
  * @returns {GeneratedTextAsset[]}
  */
-export function buildDesktopThemeAssets(repoRoot = defaultRepoRoot) {
-  const repository = loadThemeRepository(repoRoot);
-  const unionCssTemplate = readLintedUnionSourceCss(repoRoot);
+export function buildDesktopThemeAssets(repository = loadThemeRepository()) {
+  const unionCssTemplate = readLintedUnionSourceCss(repository.root);
   const resolved = repository.sources.map((source) => {
     const theme = readSourceTheme(source, repository);
     return { source, theme, palette: buildDesktopPalette(theme) };
@@ -210,12 +206,12 @@ export function buildDesktopThemeAssets(repoRoot = defaultRepoRoot) {
 }
 
 /**
- * @param {string} repoRoot
+ * @param {import('./themeSources.mjs').ThemeRepository} repository
  * @param {{ check?: boolean }} [options]
  * @returns {string[]}
  */
-export function syncDesktopThemeAssets(repoRoot, options = {}) {
-  return syncGeneratedAssets(buildDesktopThemeAssets(repoRoot), repoRoot, {
+export function syncDesktopThemeAssets(repository, options = {}) {
+  return syncGeneratedAssets(buildDesktopThemeAssets(repository), repository.root, {
     check: options.check,
     ownership: DESKTOP_GENERATED_OWNERSHIP,
   });
@@ -241,6 +237,7 @@ function buildDesktopPalette(theme) {
     muted: desktopColor(theme, 'ui:editor.lineNumber.normal'),
     fieldPlaceholder: desktopColor(theme, 'ui:text.muted'),
     accent: desktopColor(theme, 'ui:accent.primary'),
+    focus: desktopColor(theme, 'ui:accent.focus'),
     accentHover: desktopColor(theme, 'ui:buttons.hover.background'),
     onAccent: desktopColor(theme, 'ui:text.onAccent'),
     selection: desktopColor(theme, 'ui:selection.active'),
@@ -276,7 +273,7 @@ function buildDesktopPalette(theme) {
  */
 function buildKdeColorScheme(schemeId, schemeName, palette, options) {
   const foregrounds = {
-    DecorationFocus: palette.accent,
+    DecorationFocus: palette.focus,
     DecorationHover: palette.accentHover,
     ForegroundActive: palette.accent,
     ForegroundInactive: palette.muted,
@@ -326,7 +323,7 @@ function buildKdeColorScheme(schemeId, schemeName, palette, options) {
     section('Colors:Selection', {
       BackgroundAlternate: palette.selectionAlt,
       BackgroundNormal: palette.selection,
-      DecorationFocus: palette.accent,
+      DecorationFocus: palette.focus,
       DecorationHover: palette.accentHover,
       ForegroundActive: palette.foreground,
       ForegroundInactive: palette.foreground,
@@ -533,7 +530,7 @@ function buildUnionCssTokens(palette) {
     ['--tyrian-fill-bg', 'var(--tyrian-accent)'],
     ['--tyrian-border-color', 'var(--tyrian-border)'],
     ['--tyrian-border-hover', palette.borderHover],
-    ['--tyrian-focus-ring', 'var(--tyrian-accent)'],
+    ['--tyrian-focus-ring', palette.focus],
     ['--tyrian-overlay-modal-bg', 'rgba(0, 0, 0, 0.35)'],
     ['--tyrian-overlay-modeless-bg', 'rgba(0, 0, 0, 0.18)'],
     ['--tyrian-shadow-elevation', '0px 2px 24px 0px rgba(0, 0, 0, 0.28)'],
@@ -645,7 +642,7 @@ function buildLineEditSvg(palette) {
   return `${svgHeader(74, 103)}
  <g>
 ${frameRects('base', 12, 12, 60, 22, 3, palette.surfaceLow, palette.border, '.96', '.55')}
-${frameRects('focus', 12, 47, 60, 22, 3, palette.surface, palette.accent, '.96', '.86')}
+${frameRects('focus', 12, 47, 60, 22, 3, palette.surface, palette.focus, '.96', '.86')}
 ${frameRects('hover', 12, 82, 60, 22, 3, palette.surface, palette.accentHover, '.92', '.62')}
  </g>
  <g fill="#ff00ff">
@@ -784,7 +781,7 @@ function buildTasksSvg(palette) {
     {
       name: 'focus',
       fill: palette.selection,
-      indicator: palette.accent,
+      indicator: palette.focus,
       fillOpacity: '.24',
       indicatorOpacity: '.95',
     },

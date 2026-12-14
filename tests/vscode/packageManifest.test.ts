@@ -8,7 +8,7 @@ import { expect, test } from 'bun:test';
 
 import { TYRIAN_THEME_CATALOG } from '../../apps/vscode/src/generated/themeCatalog.js';
 import { syncGeneratedContracts } from '../../scripts/generatedContracts.mjs';
-import { getDefaultThemeSource } from '../../scripts/themeSources.mjs';
+import { getDefaultThemeSource, loadThemeRepository } from '../../scripts/themeSources.mjs';
 import { syncVscodePackageAssets } from '../../scripts/vscodePackageAssets.mjs';
 import {
   inVscodePackage,
@@ -82,7 +82,8 @@ test('VS Code contribution generation resolves the injected catalog root', () =>
     writeSourceData(themePath, theme);
 
     const packageBeforeCheck = fs.readFileSync(path.join(root, VSCODE_PACKAGE_PATH), 'utf8');
-    expect(syncGeneratedContracts(root, { check: true })).toEqual([
+    const repository = loadThemeRepository(root);
+    expect(syncGeneratedContracts(repository, { check: true })).toEqual([
       VSCODE_PACKAGE_PATH,
       inVscodePackage('src/generated/packageLayout.ts'),
       THEME_CATALOG_PATH,
@@ -90,15 +91,15 @@ test('VS Code contribution generation resolves the injected catalog root', () =>
     expect(fs.readFileSync(path.join(root, VSCODE_PACKAGE_PATH), 'utf8')).toBe(packageBeforeCheck);
     expect(fs.existsSync(path.join(root, THEME_CATALOG_PATH))).toBe(false);
 
-    syncGeneratedContracts(root);
+    syncGeneratedContracts(repository);
     expect(fs.readFileSync(path.join(root, THEME_CATALOG_PATH), 'utf8')).toContain(
       "label: 'Injected Tyrian Night'"
     );
     expect(
       readJson<{ contributes: { themes: Array<{ label: string }> } }>(
         path.join(root, VSCODE_PACKAGE_PATH)
-      ).contributes.themes[0]?.label
-    ).toBe('Injected Tyrian Night');
+      ).contributes.themes
+    ).toContainEqual(expect.objectContaining({ label: 'Injected Tyrian Night' }));
     expect(readJson<{ files: string[] }>(path.join(root, VSCODE_PACKAGE_PATH)).files).toContain(
       vscodeThemeFile('tyrian-night')
     );
@@ -119,7 +120,9 @@ test('generated contracts cannot redirect the mixed-authority package manifest',
     fs.writeFileSync(outsidePackage, outsideContent);
     fs.symlinkSync(outsidePackage, path.join(root, VSCODE_PACKAGE_PATH));
 
-    expect(() => syncGeneratedContracts(root)).toThrow('Generated path must not contain symlinks');
+    expect(() => syncGeneratedContracts(loadThemeRepository(root))).toThrow(
+      'Generated path must not contain symlinks'
+    );
     expect(fs.readFileSync(outsidePackage, 'utf8')).toBe(outsideContent);
     expect(fs.existsSync(path.join(root, THEME_CATALOG_PATH))).toBe(false);
   } finally {

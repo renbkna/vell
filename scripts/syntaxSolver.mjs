@@ -45,7 +45,7 @@ export const PLAIN_TARGET = 'plain';
  * matte richness ceiling, always kept within `GAMUT_MARGIN`.
  * @param {number | undefined} maximumRichness
  */
-export function effectiveGamutMargin(maximumRichness) {
+function effectiveGamutMargin(maximumRichness) {
   return maximumRichness === undefined ? GAMUT_MARGIN : Math.min(GAMUT_MARGIN, maximumRichness);
 }
 
@@ -113,17 +113,17 @@ export function syntaxColorfulnessCeilings(hierarchy, referenceColorfulness) {
  *   hierarchy: readonly SyntaxHierarchyTier[];
  *   plainPigment: string;
  *   coloredPigments: ReadonlySet<string>;
- *   band?: SaturationBand;
+ *   band: SaturationBand;
  *   owner: string;
  * }} input
- * @returns {Record<string, [number, number]>}
+ * @returns {Record<string, string>}
  */
 export function solveSyntaxPigments(input) {
   const { band, canvas, appearance, targets, hierarchy, plainPigment, coloredPigments, owner } =
     input;
   const canvasLightness = hexToOklch(canvas).L;
-  const margin = effectiveGamutMargin(band?.maximumRichness);
-  if (band && !(targets.saturation >= band.minimum && targets.saturation <= band.maximum)) {
+  const margin = effectiveGamutMargin(band.maximumRichness);
+  if (!(targets.saturation >= band.minimum && targets.saturation <= band.maximum)) {
     throw new Error(
       `${owner} syntax colorfulness target ${targets.saturation} must be within ${band.minimum}..${band.maximum}.`
     );
@@ -133,23 +133,21 @@ export function solveSyntaxPigments(input) {
    * @param {string} pigment
    * @param {number} target
    * @param {{
-   *   targetM?: number;
    *   tierCeilingM?: number;
    *   measureSignedContrast?: (text: string, background: string) => number;
    * }} [options]
-   * @returns {[number, number]}
+   * @returns {string}
    */
   const solve = (pigment, target, options = {}) => {
     const {
-      targetM = targets.saturation,
       tierCeilingM = Number.POSITIVE_INFINITY,
       measureSignedContrast = signedHkApcaContrast,
     } = options;
     const hue = input.hue(pigment);
     const isColored = coloredPigments.has(pigment);
-    const strictUpperM = Math.min(tierCeilingM, band?.maximum ?? Number.POSITIVE_INFINITY);
+    const strictUpperM = Math.min(tierCeilingM, band.maximum);
 
-    let capM = Math.min(targetM, strictUpperM);
+    let capM = Math.min(targets.saturation, strictUpperM);
     let gamutCap = margin;
     for (let retry = 0; retry <= CEILING_RETRIES; retry += 1) {
       const chromaAt = buildChromaModel({
@@ -173,24 +171,16 @@ export function solveSyntaxPigments(input) {
         target,
       });
       const chroma = chromaAt(lightness);
-      if (!isColored) return [lightness, chroma];
       const renderedHex = oklchToHex({ C: chroma, L: lightness, h: hue ?? Number.NaN });
+      if (!isColored) return renderedHex;
       const richnessOk = gamutRelativeRichness(renderedHex) <= margin;
-      if (band === undefined) {
-        const renderedM = cam16Colorfulness(renderedHex, canvas);
-        if (richnessOk && renderedM <= strictUpperM) return [lightness, chroma];
-        if (!richnessOk) gamutCap *= CEILING_RETRY_FACTOR;
-        if (renderedM > strictUpperM) capM *= CEILING_RETRY_FACTOR;
-        continue;
-      }
-
       const { value, minimum, maximum } = evaluateSyntaxSaturationBand(
         renderedHex,
         canvas,
         band,
         tierCeilingM
       );
-      if (richnessOk && value >= minimum && value <= maximum) return [lightness, chroma];
+      if (richnessOk && value >= minimum && value <= maximum) return renderedHex;
       if (!richnessOk) gamutCap *= CEILING_RETRY_FACTOR;
       if (value > maximum) capM *= CEILING_RETRY_FACTOR;
       else if (value < minimum) capM = Math.min(strictUpperM, capM / CEILING_RETRY_FACTOR);
@@ -200,22 +190,14 @@ export function solveSyntaxPigments(input) {
     );
   };
 
-  /** @type {Record<string, [number, number]>} */
+  /** @type {Record<string, string>} */
   const solved = {};
-  const [lead, ...lowerTiers] = hierarchy;
-  if (!lead) throw new Error(`${owner} syntax hierarchy has no lead tier.`);
-  for (const pigment of lead.pigments) {
-    solved[pigment] = solve(pigment, tierTarget(targets, lead.tier, owner));
-  }
   const targetCeilings = syntaxColorfulnessCeilings(hierarchy, targets.saturation);
-  for (const { tier, pigments } of lowerTiers) {
+  for (const { tier, pigments } of hierarchy) {
+    const target = tierTarget(targets, tier, owner);
     for (const pigment of pigments) {
-      const colored = coloredPigments.has(pigment);
-      const tierCeiling = targetCeilings.get(pigment);
-      solved[pigment] = solve(pigment, tierTarget(targets, tier, owner), {
-        targetM: colored ? (tierCeiling ?? targets.saturation) : 0,
-        tierCeilingM: colored ? (tierCeiling ?? Number.POSITIVE_INFINITY) : Infinity,
-      });
+      const ceiling = targetCeilings.get(pigment);
+      solved[pigment] = solve(pigment, target, { tierCeilingM: ceiling });
     }
   }
   solved[plainPigment] = solve(plainPigment, tierTarget(targets, PLAIN_TARGET, owner), {
@@ -242,7 +224,7 @@ export function solveSyntaxPigments(input) {
 function buildChromaModel({ canvas, capM, colored, gamutCap, hue, pigment, targets }) {
   if (hue === null) return () => 0;
   if (!colored) {
-    const chroma = targets.chroma[pigment] ?? 0;
+    const chroma = targets.chroma[pigment];
     return (lightness) => Math.min(chroma, GAMUT_MARGIN * maximumSrgbChroma(lightness, hue));
   }
   return (lightness) => {

@@ -23,6 +23,9 @@ test('production preview projects every catalog theme from resolved source roles
     const preview = previews.find(({ id }) => id === source.slug);
     expect(preview).toBeDefined();
     if (!preview) continue;
+    expect(preview.palette.selection).toBe(theme.ui['selection.primary']);
+    expect(preview.palette.search).toBe(theme.ui['search.match.active']);
+    expect(preview.palette.focus).toBe(theme.ui['accent.focus']);
     expect(preview.palette.canvas).toBe(themeColor(theme, 'ui:surface.canvas'));
     expect(preview.palette.accent).toBe(themeColor(theme, 'ui:accent.primary'));
     expect(preview.palette.function).toBe(themeColor(theme, 'syntax:function'));

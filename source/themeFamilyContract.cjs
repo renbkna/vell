@@ -7,7 +7,7 @@ const activeAccentHues = {
 
 /** @type {import('../scripts/themeDefinition.mjs', { with: { 'resolution-mode': 'import' } }).ThemeFamilyContract} */
 const themeFamilyContract = {
-  canonical: 'tyrian-abyss',
+  canonical: 'tyrian-nocturne',
   semanticPigments: [
     'ui:accent.primary',
     'syntax:control',
@@ -85,7 +85,7 @@ const themeFamilyContract = {
   },
   energyLine: {
     hueProfile: 'core',
-    canvasLightnessOrder: ['tyrian-abyss', 'tyrian-nocturne', 'tyrian-night'],
+    canvasLightnessOrder: ['tyrian-nocturne', 'tyrian-night'],
     variants: {
       'tyrian-night': {
         syntaxSaturation: {
@@ -96,16 +96,9 @@ const themeFamilyContract = {
       },
       'tyrian-nocturne': {
         syntaxSaturation: {
-          minimum: 50,
-          maximum: 58,
-          maximumRichness: 0.72,
-        },
-      },
-      'tyrian-abyss': {
-        syntaxSaturation: {
-          minimum: 64,
-          maximum: 72,
-          maximumRichness: 0.88,
+          minimum: 56,
+          maximum: 64,
+          maximumRichness: 0.82,
         },
       },
     },
@@ -346,7 +339,7 @@ const themeFamilyContract = {
       core: 312.146994,
       pastel: 310.652922,
       dawn: 312.002479,
-      indigo: 266,
+      indigo: 232.83459,
     },
     'ui:accent.effect': activeAccentHues,
     'ui:accent.glow': {
@@ -391,12 +384,8 @@ const themeFamilyContract = {
       dawn: 311.078493,
       indigo: 274,
     },
-    'ui:editor.activeLineBorder': {
-      core: 310.532141,
-      pastel: 307.023825,
-      dawn: 316.414778,
-      indigo: 274,
-    },
+    'ui:accent.focus': { core: 313, pastel: 308, dawn: 312, indigo: 338.005198 },
+    'ui:link.primary': { core: 255, pastel: 260, dawn: 252, indigo: 219.359396 },
     'ui:editor.gutter.background': {
       core: 290,
       pastel: 290,
@@ -552,7 +541,7 @@ const themeFamilyContract = {
       core: 305.798859,
       pastel: 306.813127,
       dawn: 314.281316,
-      indigo: 284,
+      indigo: 299.238012,
     },
     'ui:text.secondary': {
       core: 302.902158,

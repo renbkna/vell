@@ -1,7 +1,5 @@
 // @ts-check
 
-import path from 'node:path';
-
 import {
   contrastRatio,
   hexToOklch,
@@ -20,7 +18,6 @@ import {
   readSourceTheme,
 } from './themeSources.mjs';
 
-const defaultRepoRoot = path.resolve(import.meta.dirname, '..');
 const PRODUCTION_PREVIEW_PATH = 'examples/theme-preview/generated/production-family.js';
 const UI_GUIDELINE_PATH = 'examples/theme-preview/generated/ui-surface-guideline.js';
 const UI_GAMUT_MARGIN = 0.92;
@@ -63,10 +60,9 @@ const UI_GUIDELINE_ACCENT_ROLES = Object.freeze([
 /**
  * Builds the browser preview from the same resolved definitions consumed by
  * editor, terminal, and desktop generators.
- * @param {string} [repoRoot]
+ * @param {import('./themeSources.mjs').ThemeRepository} [repository]
  */
-export function buildProductionFamilyPreview(repoRoot = defaultRepoRoot) {
-  const repository = loadThemeRepository(repoRoot);
+export function buildProductionFamilyPreview(repository = loadThemeRepository()) {
   const family = repository.definition.familyContract;
 
   return repository.sources.map((source) => {
@@ -77,9 +73,11 @@ export function buildProductionFamilyPreview(repoRoot = defaultRepoRoot) {
     const semanticContrast = meanSemanticContrast(theme, family.semanticPigments);
     const classification = source.isDefault
       ? 'canonical family center'
-      : position === 'energy-line'
-        ? 'energy-line variant'
-        : `${position} branch`;
+      : position === 'cool-shift'
+        ? 'indigo counterpart'
+        : position === 'energy-line'
+          ? 'energy-line variant'
+          : `${position} branch`;
 
     return {
       id: source.slug,
@@ -91,15 +89,21 @@ export function buildProductionFamilyPreview(repoRoot = defaultRepoRoot) {
       palette: {
         canvas,
         sidebar: themeColor(theme, 'ui:surface.sidebar'),
-        raised: themeColor(theme, 'ui:surface.raised'),
-        field: themeColor(theme, 'ui:surface.field'),
-        hover: themeColor(theme, 'ui:surface.hover'),
         border: themeColor(theme, 'ui:border.default'),
         text: themeColor(theme, 'ui:text.primary'),
         secondary: themeColor(theme, 'ui:text.secondary'),
         muted: themeColor(theme, 'ui:text.muted'),
         accent: themeColor(theme, 'ui:accent.primary'),
-        glow: themeColor(theme, 'ui:accent.effect'),
+        chrome: themeColor(theme, 'ui:surface.chrome'),
+        sidebarText: themeColor(theme, 'ui:text.sidebar'),
+        focus: themeColor(theme, 'ui:accent.focus'),
+        link: themeColor(theme, 'ui:link.primary'),
+        cursor: themeColor(theme, 'ui:accent.cursor'),
+        line: themeColor(theme, 'ui:editor.activeLine'),
+        selection: themeColor(theme, 'ui:selection.primary'),
+        selected: themeColor(theme, 'ui:selection.active'),
+        search: themeColor(theme, 'ui:search.match.active'),
+        terminal: themeColor(theme, 'terminal:foreground'),
         control: themeColor(theme, 'syntax:control'),
         declaration: themeColor(theme, 'syntax:declaration'),
         function: themeColor(theme, 'syntax:function'),
@@ -111,8 +115,6 @@ export function buildProductionFamilyPreview(repoRoot = defaultRepoRoot) {
         literal: themeColor(theme, 'syntax:literal'),
         variable: themeColor(theme, 'syntax:variable'),
         error: themeColor(theme, 'ui:status.error'),
-        warning: themeColor(theme, 'ui:status.warning'),
-        info: themeColor(theme, 'ui:status.info'),
         success: themeColor(theme, 'ui:status.success'),
       },
     };
@@ -123,10 +125,9 @@ export function buildProductionFamilyPreview(repoRoot = defaultRepoRoot) {
  * Non-authoritative OKLr UI-surface elevation and surface-solved UI-text
  * comparison built alongside each hand-authored catalog theme. Never gates
  * admission or feeds back into production palettes.
- * @param {string} [repoRoot]
+ * @param {import('./themeSources.mjs').ThemeRepository} [repository]
  */
-export function buildUiSurfaceGuideline(repoRoot = defaultRepoRoot) {
-  const repository = loadThemeRepository(repoRoot);
+export function buildUiSurfaceGuideline(repository = loadThemeRepository()) {
   const family = repository.definition.familyContract;
 
   return repository.sources.map((source) => {
@@ -317,23 +318,23 @@ function deriveUiSurfaceGuideline(theme, classification, family) {
 }
 
 /**
- * @param {string} repoRoot
+ * @param {import('./themeSources.mjs').ThemeRepository} repository
  * @param {{ check?: boolean }} [options]
  */
-export function syncProductionFamilyPreview(repoRoot, options = {}) {
+export function syncProductionFamilyPreview(repository, options = {}) {
   const familyContent =
     'window.TYRIAN_PRODUCTION_FAMILY = Object.freeze(' +
-    `${JSON.stringify(buildProductionFamilyPreview(repoRoot), null, 2)});\n`;
+    `${JSON.stringify(buildProductionFamilyPreview(repository), null, 2)});\n`;
   const guidelineContent =
     'window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze(' +
-    `${JSON.stringify(buildUiSurfaceGuideline(repoRoot), null, 2)});\n`;
+    `${JSON.stringify(buildUiSurfaceGuideline(repository), null, 2)});\n`;
 
   return syncGeneratedAssets(
     [
       { content: familyContent, path: PRODUCTION_PREVIEW_PATH },
       { content: guidelineContent, path: UI_GUIDELINE_PATH },
     ],
-    repoRoot,
+    repository.root,
     {
       check: options.check,
       ownership: [{ directory: 'examples/theme-preview/generated' }],

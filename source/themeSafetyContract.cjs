@@ -157,6 +157,20 @@ const themeSafetyContract = {
       minimum: 4.5,
     },
     {
+      id: 'readable-link',
+      foreground: 'ui:link.primary',
+      background: 'ui:surface.canvas',
+      metric: 'wcag',
+      minimum: 4.5,
+    },
+    ...['canvas', 'field', 'raised'].map((surface) => ({
+      id: `outline-on-${surface}`,
+      foreground: 'ui:accent.focus',
+      background: `ui:surface.${surface}`,
+      metric: /** @type {const} */ ('wcag'),
+      minimum: 3,
+    })),
+    {
       id: 'focus-on-canvas',
       foreground: 'ui:accent.primary',
       background: 'ui:surface.canvas',

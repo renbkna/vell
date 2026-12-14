@@ -1,25 +1,21 @@
 /** @type {import('../scripts/themeSources.mjs', { with: { 'resolution-mode': 'import' } }).ThemeCatalogEntry[]} */
 const themeCatalog = [
   {
-    slug: 'tyrian-night',
+    slug: 'tyrian-nocturne',
+    terminalDefault: true,
     islandEffects: 'neutral-dark',
   },
   {
-    slug: 'tyrian-nocturne',
+    slug: 'tyrian-indigo',
+    islandEffects: 'neutral-dark',
+  },
+  {
+    slug: 'tyrian-night',
     islandEffects: 'neutral-dark',
   },
   {
     slug: 'tyrian-pastel',
     islandEffects: 'pastel',
-  },
-  {
-    slug: 'tyrian-abyss',
-    terminalDefault: true,
-    islandEffects: 'abyss',
-  },
-  {
-    slug: 'tyrian-indigo',
-    islandEffects: 'neutral-dark',
   },
   {
     slug: 'tyrian-dawn',

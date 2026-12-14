@@ -21,31 +21,34 @@ The root `package.json` owns the Bun version (`packageManager`) and the Node.js 
 
 ## Family
 
-Six expressions of one semantic system, not near-duplicate palettes:
+Nocturne and Indigo are the two starting points. [Compare the five themes](examples/theme-preview/README.md) with the same code, selections and search results.
 
 | Theme | Character |
 |---|---|
-| **Night** | Quiet plum-black: Abyss's grammar at 60% of its saturation, the softest plain text |
-| **Nocturne** | The tempered middle step: 80% of Abyss's saturation on plum-black |
-| **Pastel** | The pastel model: equally soft light tints on a dusk-plum editor |
-| **Abyss** | Default and reference: the deepest editor and the richest matte jewel tones |
-| **Indigo** | Ink-first cool shift: `#040408` ink + bone-white variables and neutral charcoal desktop with surgical cobalt-indigo focus, paired with a 6-color H-K matte palette (deep purple/ultraviolet keywords, cobalt functions, ice-cyan types, seafoam strings, smoky amethyst data, moonlight gold literals) |
-| **Dawn** | Daylight: the same grammar, deep and vivid on lavender-tinted paper |
+| **Nocturne** | Very dark plum with jewel tones and bright control flow. The default for dark examples and terminal exports. |
+| **Indigo** | Near-black ink with cool paper text, blue and violet code, cobalt selection, pink focus and cyan links. |
+| **Night** | Nocturne's hues on a lighter, smoky plum canvas with gentler syntax. |
+| **Pastel** | Pale tints and a brighter dusk canvas with a soft frame. |
+| **Dawn** | Nocturne's semantic roles on white, with a lavender-gray frame. The light default. |
+
+### Moving from Abyss
+
+Abyss has retired. Select **Tyrian Nocturne** in Zed and VS Code. For linked terminal and desktop files, replace `tyrian-abyss` with `tyrian-nocturne` or `TyrianAbyss` with `TyrianNocturne` in the link target and update your selected theme. For Noctalia use `Tyrian Nocturne.json`. If you used the Abyss Island patch, restore Classic UI and reload before switching. The repository does not edit your settings.
 
 ### Color roles
 
-- **Purple** owns identity, focus, control flow and selected emphasis; declaration, modifier and import keywords use a calmer purple.
-- Every other category keeps its own color: salmon errors (ANSI red too), amber warnings, peach literals (numbers, booleans, `null`/`nil`/`None`, regular expressions), green strings and success, dusty-blue functions, smoky-indigo structural types, cool-rose data (parameters, keys, attributes, named constants) and blue information. Plain identifiers have their own color, separate from UI text.
-- **Green through cyan** is reserved, as brand policy, for strings, success states, hints and ANSI green.
-- ANSI names are protocol slots; each theme owns how they render.
-- **Brackets** use a dedicated six-depth palette in the quiet syntax tier, so nesting never outranks the code it frames; the safety contract keeps the depths distinct.
+- Nocturne, Night, Pastel and Dawn use purple for identity and control flow, blue for functions, violet for types, rose for data, green for strings and peach for literals. Indigo shifts toward cooler hues with seafoam strings and gold literals.
+- Indigo uses the violet static design kit's paper, pink, cyan and ice for UI text, focus, links and the cursor. Cobalt stays in selection and accents so the pink highlight is small.
+- Search uses warm amber. Selection uses the identity accent. Errors remain salmon, warnings amber and success green. The pigment policy reserves the OKLCH hue interval from 100° through 205° for green roles.
+- ANSI names are protocol slots. Each theme owns their colors.
+- Brackets use six distinct colors in the quiet syntax tier.
 
 ## Palette
 
-- **Steps.** Abyss is the semantic base. Night, Nocturne and Abyss share one hue profile: Nocturne takes about 80% and Night about 60% of Abyss's saturation per syntax role, with editor depth and plain-text contrast stepping down alongside. Pastel and Dawn use related branch hue profiles.
+- **Family.** Nocturne and Night share a hue profile. Pastel and Dawn stay close to Nocturne. Indigo has its own cool profile. Each recipe owns the contrast of plain identifiers, functions and control flow, supporting syntax, declarations and quiet marks.
 - **Derived syntax.** Each recipe sets contrast targets per syntax tier, a CAM16 colorfulness target, and OKLCH chroma for near-neutral pigments. The solver derives syntax and bracket colors against the editor canvas. Plain text, achromatic text, and dark-on-light text use standard APCA-W3. For light-on-dark chromatic text, Tyrian applies 35% of the Hellwig et al. (2022) lightness lift as a design parameter, using revised chroma and canvas-derived CIECAM16 viewing conditions.
 - **Matte lightness.** In the near-black variants colored code sits at jewel-tone brightness while plain text stays bright: H-K compensation lets deep blues, cyans, and violets keep their natural richness without washing toward white or clipping to neon.
-- **Colorfulness bands** (`syntaxSaturation`), unified across all six themes in perceptual CAM16 colorfulness `M` with a per-variant matte sRGB gamut ceiling (`maximumRichness`) so narrow-gamut cool hues stop before neon clipping: Abyss `64–72` (max richness `0.88`), Nocturne `50–58` (`0.72`, ~80% of Abyss), Night `38–44` (`0.55`, ~60% of Abyss), Pastel `30–36` (`0.90`), Indigo `50–58` (`0.84`), and Dawn `44–52` (`0.78`).
+- **Colorfulness bands.** [The family contract](source/themeFamilyContract.cjs) sets the allowed CAM16 colorfulness and matte gamut ceiling for each theme. The solver checks the final 8-bit colors before returning them. Each generation command solves and audits the family once, then shares that snapshot across projections.
 - **Syntax ladder** (`syntaxHierarchy`, H-K APCA against the canvas): control flow and functions lead; types, data, strings, literals and Markdown emphasis and links support; declaration and import keywords sit below; comments, documentation, punctuation and bracket pairs recede furthest. Symbolic operators and module/namespace path qualifiers use neutral secondary text (`ui:text.secondary`) so logic operators stay readable and import prefixes do not outshine concrete types; word operators (`typeof`, `new`, Python's `and`) belong to declarations.
 - **Weight & style.** Function and type definitions are bold where defined; calls and references keep normal weight in VS Code and Zed. Control-flow keywords (`if`, `match`, `return`, `for`) are italic so branches stand apart from upright declarations without adding hue clutter.
 - **Colorfulness ceilings.** A vivid color reads louder than its contrast suggests, so lower tiers cap colored pigments at a share of the theme's CAM16 colorfulness `M` (support 80%, declarations 75%). The ceiling and matte gamut cap take priority over the colorfulness target. When either cap compresses a band, its lower bound scales proportionally.
@@ -62,15 +65,15 @@ Shared by every product:
 - Keyboard focus adds an outline without replacing hover, press, selection or validation state.
 - Saturated accent is reserved for keyboard focus, primary actions, progress and compact indicators; destructive actions keep semantic red.
 - Small radii for indicators, medium for controls and rows, large for cards, dialogs and popups.
-- The editor is the lit stage: activity bar, title and status bars, side bar, panel and tab strip are never lighter than it. Pastel and Dawn frame it darker; the near-black variants keep the frame flat and separate panels with borders. The active tab and breadcrumbs share the editor surface, Island UI uses the darkest frame color as its backdrop, and popups, inputs and hover states sit above the editor.
+- The editor is the lit stage: activity bar, title and status bars, side bar, panel and tab strip are never lighter than it. Night, Pastel and Dawn have a darker frame. Nocturne and Indigo use subtle borders at near-black lightness. The active tab and breadcrumbs share the editor surface, Island UI uses the darkest frame color as its backdrop, and popups, inputs and hover states sit above the editor.
 
 The VS Code projection maps these states explicitly (toolbar actions, checkboxes, radios, input options, action bar, status bar, command center, chat, notebooks, tests, agent UI) and leaves high-contrast-only defaults such as `contrastBorder` unset.
 
 ## Editor Installation
 
-Install **Tyrian Night** from the VS Code Extensions panel and pick a variant with **Preferences: Color Theme** (Tyrian Abyss is the default). The one extension also carries the opt-in Island UI.
+Install **Tyrian Night** from the VS Code Extensions panel and pick a variant with **Preferences: Color Theme** (the example settings use Tyrian Nocturne). The one extension also carries the opt-in Island UI.
 
-For Zed, install the extension from `apps/zed/` or follow its product README.
+For Zed, run **zed: install dev extension**, select `apps/zed/` and choose a Tyrian theme. See the [companion settings](apps/zed/README.md) for semantic highlighting and typography.
 
 ## Terminal and Desktop Files
 

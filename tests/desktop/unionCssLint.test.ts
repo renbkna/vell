@@ -1,3 +1,4 @@
+import { loadThemeRepository } from '../../scripts/themeSources.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -177,7 +178,9 @@ test('desktop theme generation rejects invalid Union CSS before producing assets
       '\nbutton:first-child {\n  color: red;\n}\n'
     );
 
-    expect(() => buildDesktopThemeAssets(root)).toThrow('Union CSS source failed generation lint');
+    expect(() => buildDesktopThemeAssets(loadThemeRepository(root))).toThrow(
+      'Union CSS source failed generation lint'
+    );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -199,7 +202,7 @@ test('desktop theme generation rejects a Union token reference the generator doe
       '\nbutton {\n  color: var(--tyrian-undefined-token);\n}\n'
     );
 
-    expect(() => buildDesktopThemeAssets(root)).toThrow(
+    expect(() => buildDesktopThemeAssets(loadThemeRepository(root))).toThrow(
       'Union CSS template references undefined tokens: --tyrian-undefined-token.'
     );
   } finally {

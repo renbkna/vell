@@ -20,12 +20,12 @@ IntensityEffect=0
 
 [Colors:Button]
 BackgroundAlternate=222,218,239
-BackgroundNormal=229,227,241
-DecorationFocus=120,66,150
+BackgroundNormal=241,240,248
+DecorationFocus=125,60,159
 DecorationHover=100,48,130
 ForegroundActive=120,66,150
 ForegroundInactive=111,98,116
-ForegroundLink=39,93,149
+ForegroundLink=30,92,155
 ForegroundNegative=183,20,52
 ForegroundNeutral=136,93,15
 ForegroundNormal=45,35,50
@@ -33,13 +33,13 @@ ForegroundPositive=47,105,51
 ForegroundVisited=120,66,150
 
 [Colors:Complementary]
-BackgroundAlternate=240,239,247
+BackgroundAlternate=251,250,253
 BackgroundNormal=222,218,239
-DecorationFocus=120,66,150
+DecorationFocus=125,60,159
 DecorationHover=100,48,130
 ForegroundActive=120,66,150
 ForegroundInactive=111,98,116
-ForegroundLink=39,93,149
+ForegroundLink=30,92,155
 ForegroundNegative=183,20,52
 ForegroundNeutral=136,93,15
 ForegroundNormal=45,35,50
@@ -47,9 +47,9 @@ ForegroundPositive=47,105,51
 ForegroundVisited=120,66,150
 
 [Colors:Selection]
-BackgroundAlternate=212,196,225
+BackgroundAlternate=218,204,227
 BackgroundNormal=215,197,226
-DecorationFocus=120,66,150
+DecorationFocus=125,60,159
 DecorationHover=100,48,130
 ForegroundActive=45,35,50
 ForegroundInactive=45,35,50
@@ -62,12 +62,12 @@ ForegroundVisited=97,38,125
 
 [Colors:Tooltip]
 BackgroundAlternate=222,218,239
-BackgroundNormal=229,227,241
-DecorationFocus=120,66,150
+BackgroundNormal=241,240,248
+DecorationFocus=125,60,159
 DecorationHover=100,48,130
 ForegroundActive=120,66,150
 ForegroundInactive=111,98,116
-ForegroundLink=39,93,149
+ForegroundLink=30,92,155
 ForegroundNegative=183,20,52
 ForegroundNeutral=136,93,15
 ForegroundNormal=45,35,50
@@ -75,13 +75,13 @@ ForegroundPositive=47,105,51
 ForegroundVisited=120,66,150
 
 [Colors:View]
-BackgroundAlternate=229,227,241
-BackgroundNormal=246,244,253
-DecorationFocus=120,66,150
+BackgroundAlternate=241,240,248
+BackgroundNormal=255,255,255
+DecorationFocus=125,60,159
 DecorationHover=100,48,130
 ForegroundActive=120,66,150
 ForegroundInactive=111,98,116
-ForegroundLink=39,93,149
+ForegroundLink=30,92,155
 ForegroundNegative=183,20,52
 ForegroundNeutral=136,93,15
 ForegroundNormal=45,35,50
@@ -89,13 +89,13 @@ ForegroundPositive=47,105,51
 ForegroundVisited=120,66,150
 
 [Colors:Window]
-BackgroundAlternate=229,227,241
-BackgroundNormal=246,244,253
-DecorationFocus=120,66,150
+BackgroundAlternate=241,240,248
+BackgroundNormal=255,255,255
+DecorationFocus=125,60,159
 DecorationHover=100,48,130
 ForegroundActive=120,66,150
 ForegroundInactive=111,98,116
-ForegroundLink=39,93,149
+ForegroundLink=30,92,155
 ForegroundNegative=183,20,52
 ForegroundNeutral=136,93,15
 ForegroundNormal=45,35,50
@@ -111,9 +111,9 @@ shadeSortColumn=true
 contrast=4
 
 [WM]
-activeBackground=246,244,253
+activeBackground=255,255,255
 activeBlend=120,66,150
 activeForeground=45,35,50
-inactiveBackground=246,244,253
-inactiveBlend=200,184,207
+inactiveBackground=255,255,255
+inactiveBlend=212,203,217
 inactiveForeground=111,98,116

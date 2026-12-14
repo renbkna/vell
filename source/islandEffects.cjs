@@ -54,63 +54,6 @@ const islandEffects = {
     '--islands-sticky-shadow': '0 4px 8px -2px rgba(0, 0, 0, 0.4)',
     '--islands-terminal-border-left': '1px solid rgba(255, 255, 255, 0.06)',
   },
-  abyss: {
-    '--islands-breathe-rest': 'drop-shadow(0 0 2px rgba(var(--islands-accent-glow-rgb), 0))',
-    '--islands-breathe-peak': 'drop-shadow(0 0 10px rgba(var(--islands-accent-glow-rgb), 0.42))',
-    '--islands-aurora-primary': 'rgba(var(--islands-accent-glow-rgb), 0.42)',
-    '--islands-aurora-secondary': 'rgba(var(--islands-accent-effect-rgb), 0.22)',
-    '--islands-aurora-tail': 'rgba(var(--islands-accent-glow-rgb), 0.14)',
-    '--islands-surface-border-top': '1px solid rgba(var(--islands-accent-effect-rgb), 0.12)',
-    '--islands-surface-border-left': '1px solid rgba(var(--islands-accent-effect-rgb), 0.08)',
-    '--islands-surface-border-bottom': '1px solid rgba(var(--islands-accent-glow-rgb), 0.03)',
-    '--islands-surface-border-right': '1px solid rgba(var(--islands-accent-glow-rgb), 0.03)',
-    '--islands-surface-shadow': '0 2px 10px 0 rgba(0, 0, 0, 0.48)',
-    '--islands-elevated-border-top': '1px solid rgba(var(--islands-accent-effect-rgb), 0.16)',
-    '--islands-elevated-border-left': '1px solid rgba(var(--islands-accent-effect-rgb), 0.1)',
-    '--islands-elevated-border-bottom': '1px solid rgba(var(--islands-accent-glow-rgb), 0.04)',
-    '--islands-elevated-border-right': '1px solid rgba(var(--islands-accent-glow-rgb), 0.04)',
-    '--islands-list-focus-bg':
-      'linear-gradient(135deg, rgba(var(--islands-border-rgb), 0.72), rgba(var(--islands-selection-inactive-rgb), 0.5))',
-    '--islands-list-focus-selected-bg':
-      'linear-gradient(135deg, rgba(var(--islands-border-rgb), 0.82), rgba(var(--islands-selection-inactive-rgb), 0.58))',
-    '--islands-list-focus-active-bg':
-      'linear-gradient(135deg, rgba(var(--islands-effect-strong-accent-rgb), 0.86), rgba(var(--islands-border-rgb), 0.62))',
-    '--islands-list-hover-bg':
-      'linear-gradient(135deg, rgba(var(--islands-border-rgb), 0.38), rgba(var(--islands-selection-inactive-rgb), 0.26))',
-    '--islands-list-focus-ring': 'inset 0 0 0 1px rgba(var(--islands-accent-effect-rgb), 0.06)',
-    '--islands-list-focus-selected-ring':
-      'inset 0 0 0 1px rgba(var(--islands-accent-effect-rgb), 0.08)',
-    '--islands-list-focus-active-ring':
-      'inset 0 0 0 1px rgba(var(--islands-accent-effect-rgb), 0.1)',
-    '--islands-tab-divider': 'var(--islands-border)',
-    '--islands-tab-hover-text-shadow': '0 0 6px rgba(var(--islands-accent-effect-rgb), 0.22)',
-    '--islands-hover-border': '1px solid rgba(var(--islands-accent-effect-rgb), 0.1)',
-    '--islands-hover-shadow': '0 4px 18px 0 rgba(0, 0, 0, 0.52)',
-    '--islands-activity-border-right': '1px solid rgba(var(--islands-accent-effect-rgb), 0.06)',
-    '--islands-activity-shadow':
-      'inset 0 1px 3px rgba(var(--islands-accent-effect-rgb), 0.08), 0 1px 5px #0000006b',
-    '--islands-activity-hover-filter':
-      'drop-shadow(0 0 6px rgba(var(--islands-accent-glow-rgb), 0.36))',
-    '--islands-activity-checked-bg':
-      'linear-gradient(180deg, rgba(var(--islands-border-rgb), 0.96), rgba(var(--islands-terminal-black-rgb), 0.78))',
-    '--islands-activity-checked-shadow':
-      'inset 0 1px 0 rgba(var(--islands-accent-effect-rgb), 0.14), 0 1px 4px #0000006b',
-    '--islands-statusbar-hover': 'var(--islands-effect-status-hover)',
-    '--islands-file-icon-filter': 'drop-shadow(0 0 3px currentColor)',
-    '--islands-letterpress-opacity': '0.45',
-    '--islands-letterpress-filter':
-      'brightness(0) drop-shadow(2px 2px 1px rgba(var(--islands-accent-effect-rgb), 0.16))',
-    '--islands-command-shadow':
-      'inset 0 1px 0 rgba(var(--islands-accent-effect-rgb), 0.12), inset 1px 0 0 rgba(var(--islands-accent-effect-rgb), 0.06), 0 1px 4px #00000057',
-    '--islands-notification-shadow': '0 4px 14px 0 rgba(0, 0, 0, 0.48)',
-    '--islands-widget-large-shadow': '0 8px 28px 0 rgba(0, 0, 0, 0.58)',
-    '--islands-quick-row-focus-bg':
-      'linear-gradient(135deg, rgba(var(--islands-border-rgb), 0.78), rgba(var(--islands-selection-inactive-rgb), 0.56))',
-    '--islands-quick-row-focus-ring':
-      'inset 0 0 0 1px rgba(var(--islands-accent-effect-rgb), 0.08)',
-    '--islands-sticky-shadow': '0 4px 9px -2px rgba(0, 0, 0, 0.48)',
-    '--islands-terminal-border-left': '1px solid rgba(var(--islands-accent-effect-rgb), 0.08)',
-  },
   pastel: {
     '--islands-breathe-rest': 'drop-shadow(0 0 2px rgba(var(--islands-accent-glow-rgb), 0))',
     '--islands-breathe-peak': 'drop-shadow(0 0 9px rgba(var(--islands-accent-glow-rgb), 0.36))',

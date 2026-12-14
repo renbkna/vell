@@ -87,7 +87,7 @@ export const THEME_ROLE_NAMESPACES = Object.freeze(
 /**
  * The editor canvas is the lit stage: no frame surface around it may have a
  * higher OKLCH lightness than the canvas in any maintained theme. Near-black
- * editors keep the frame flat with the stage; lighter ones frame it darker.
+ * editors may use borders when the surfaces are close in lightness.
  * @typedef {{ frame: string[] }} EditorStageContract
  */
 /**
@@ -325,15 +325,7 @@ export function resolveThemeRecipe(recipe, sourceName, context) {
     plainPigment: family.plainSyntaxPigment,
     targets: recipe.syntax,
   });
-  for (const [pigment, [lightness, chroma]] of Object.entries(solved)) {
-    resolvedPigments[pigment] = resolveOklchColor(
-      lightness,
-      chroma,
-      hue(pigment),
-      pigment,
-      sourceName
-    );
-  }
+  Object.assign(resolvedPigments, solved);
 
   /** @param {ThemeRoleNamespace} namespace */
   const resolveNamespace = (namespace) =>
