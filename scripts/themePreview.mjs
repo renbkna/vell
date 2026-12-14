@@ -309,13 +309,54 @@ function deriveUiSurfaceGuideline(theme, classification, family) {
 }
 
 /**
+ * A static comparison for Markdown readers. Each panel uses the same Rust
+ * sample and the palette already resolved for the interactive preview.
+ * @param {ReturnType<typeof buildProductionFamilyPreview>} themes
+ */
+export function buildReadmePreview(themes) {
+  const width = 540;
+  const height = 306;
+  const gap = 10;
+  const rows = Math.ceil(themes.length / 2);
+  const totalWidth = 2 * width + gap;
+  const totalHeight = rows * (height + gap) - gap;
+  const panels = themes.map(({ name, palette: p }, index) => {
+    const x = (index % 2) * (width + gap);
+    const y = Math.floor(index / 2) * (height + gap);
+    const label = name.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const swatches = [p.control, p.function, p.type, p.data, p.string, p.literal];
+    return `  <g transform="translate(${x} ${y})">
+    <rect width="${width}" height="${height}" fill="${p.canvas}"/>
+    <path d="M0 0H${width}V${height}H0Z" fill="none" stroke="${p.border}"/>
+    <text x="26" y="46" font-family="system-ui, sans-serif" font-size="29" font-weight="600" fill="${p.text}">${label}</text>
+    ${swatches.map((color, i) => `<rect x="${width - 164 + i * 24}" y="29" width="19" height="19" fill="${color}"/>`).join('\n    ')}
+    <path d="M26 69H${width - 26}" stroke="${p.border}"/>
+    <rect x="76" y="146" width="302" height="31" fill="${p.selection}"/>
+    <path d="M76 146v31" stroke="${p.focus}" stroke-width="3"/>
+    <g fill="${p.punctuation}">
+      <text x="26" y="108"><tspan fill="${p.declaration}">fn</tspan> <tspan fill="${p.function}" font-weight="bold">label</tspan>(<tspan fill="${p.data}">count</tspan>: <tspan fill="${p.type}">u32</tspan>) <tspan fill="${p.secondary}">-&gt;</tspan> <tspan fill="${p.type}">String</tspan> {</text>
+      <text x="54" y="140"><tspan fill="${p.control}" font-style="italic">if</tspan> <tspan fill="${p.data}">count</tspan> <tspan fill="${p.secondary}">==</tspan> <tspan fill="${p.literal}">0</tspan> {</text>
+      <text x="82" y="170"><tspan fill="${p.control}" font-style="italic">return</tspan> <tspan fill="${p.string}">"none"</tspan>.<tspan fill="${p.function}">into</tspan>();</text>
+      <text x="54" y="202">}</text>
+      <text x="54" y="234"><tspan fill="${p.data}">count</tspan>.<tspan fill="${p.function}">to_string</tspan>()</text>
+      <text x="26" y="266">}</text>
+    </g>
+  </g>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalWidth}" height="${totalHeight}" viewBox="0 0 ${totalWidth} ${totalHeight}" font-family="monospace" font-size="22">
+  <title>Rust syntax across the theme collection</title>
+${panels.join('\n')}
+</svg>\n`;
+}
+
+/**
  * @param {import('./themeSources.mjs').ThemeRepository} repository
  * @param {{ check?: boolean }} [options]
  */
 export function syncProductionFamilyPreview(repository, options = {}) {
+  const themes = buildProductionFamilyPreview(repository);
   const familyContent =
-    'window.TYRIAN_PRODUCTION_FAMILY = Object.freeze(' +
-    `${JSON.stringify(buildProductionFamilyPreview(repository), null, 2)});\n`;
+    'window.TYRIAN_PRODUCTION_FAMILY = Object.freeze(' + `${JSON.stringify(themes, null, 2)});\n`;
   const guidelineContent =
     'window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze(' +
     `${JSON.stringify(buildUiSurfaceGuideline(repository), null, 2)});\n`;
@@ -323,6 +364,7 @@ export function syncProductionFamilyPreview(repository, options = {}) {
   return syncGeneratedAssets(
     [
       { content: familyContent, path: PRODUCTION_PREVIEW_PATH },
+      { content: buildReadmePreview(themes), path: 'examples/theme-preview/generated/themes.svg' },
       { content: guidelineContent, path: UI_GUIDELINE_PATH },
     ],
     repository.root,

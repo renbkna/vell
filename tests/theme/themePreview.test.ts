@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { themeColor } from '../../scripts/themeDefinition.mjs';
 import {
   buildProductionFamilyPreview,
+  buildReadmePreview,
   buildUiSurfaceGuideline,
 } from '../../scripts/themePreview.mjs';
 import { loadThemeRepository, readSourceTheme } from '../../scripts/themeSources.mjs';
@@ -30,6 +31,25 @@ test('production preview projects every catalog theme from resolved source roles
     expect(preview.palette.function).toBe(themeColor(theme, 'syntax:function'));
     expect(preview.palette.data).toBe(themeColor(theme, 'syntax:data'));
   }
+});
+
+test('README panels follow the catalog and render the actual editor colors', () => {
+  const repository = loadThemeRepository();
+  const themes = buildProductionFamilyPreview(repository);
+  const svg = buildReadmePreview(themes);
+  const panels = svg.split('<g transform=').slice(1);
+  expect(panels).toHaveLength(repository.sources.length);
+  for (const [index, source] of repository.sources.entries()) {
+    const theme = readSourceTheme(source, repository);
+    const panel = panels[index]!;
+    expect(panel).toContain(`>${theme.name}</text>`);
+    expect(panel).toContain(`fill="${theme.ui['surface.canvas']}"`);
+    expect(panel).toContain(`stroke="${theme.ui['accent.focus']}"`);
+    expect(panel).toContain(`fill="${theme.ui['selection.primary']}"`);
+    expect(panel).toContain(`fill="${theme.syntax.function}" font-weight="bold">label</tspan>`);
+    expect(panel).toContain(`fill="${theme.syntax.string}">"none"</tspan>`);
+  }
+  expect(buildReadmePreview([{ ...themes[0]!, name: 'A & <B>' }])).toContain('A &amp; &lt;B&gt;');
 });
 
 test('the preview page loads the generated production family', () => {
