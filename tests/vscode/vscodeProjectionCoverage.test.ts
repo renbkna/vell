@@ -189,3 +189,58 @@ test('VS Code categorical editor colors resolve directly from neutral owners', (
     );
   }
 });
+
+test('Modern UI uses the frame, selected row, and editor surfaces in all themes', () => {
+  for (const source of SOURCE_THEMES) {
+    const theme = sourceTheme(source);
+    const { colors } = buildVscodeTheme(theme, VSCODE_PROJECTION);
+    for (const key of [
+      'modernUI.shellBackground',
+      'modernUI.inactiveShellBackground',
+      'modernActivityBar.background',
+      'modernActivityBar.inactiveBackground',
+      'statusBar.inactiveBackground',
+    ]) {
+      expect(colors[key]).toBe(colors['statusBar.background']);
+    }
+    for (const key of [
+      'surface.border',
+      'modernPanel.border',
+      'modernSideBar.border',
+      'modernActivityBar.border',
+      'editor.border',
+      'panelTitle.connectedTabsBorder',
+      'sideBarTitle.connectedTabsBorder',
+      'tab.divider',
+    ]) {
+      expect(colors[key]).toBe(colors['panel.border']);
+    }
+    for (const region of ['surface', 'modernSideBar']) {
+      expect(colors[region + '.background']).toBe(colors['sideBar.background']);
+      expect(colors[region + '.foreground']).toBe(colors['sideBar.foreground']);
+    }
+    for (const region of ['modernActivityBarItem', 'modernTab']) {
+      expect(colors[region + '.activeBackground']).toBe(colors['list.activeSelectionBackground']);
+      expect(colors[region + '.hoverBackground']).toBe(colors['list.hoverBackground']);
+    }
+    expect(colors['modernActivityBarItem.activeForeground']).toBe(theme.ui['text.accentActive']);
+    expect(colors['modernEditorTab.activeBackground']).toBe(colors['editor.background']);
+    expect(colors['modernEditorTab.inactiveBackground']).toBe(colors['tab.inactiveBackground']);
+    expect(colors['modernEditorTab.hoverBackground']).toBe(colors['tab.hoverBackground']);
+    expect(colors['modernEditorTab.activeHoverBackground']).toBe(colors['tab.hoverBackground']);
+    expect(colors['editorGroupHeader.connectedTabsBackground']).toBe(
+      colors['editorGroupHeader.tabsBackground']
+    );
+    expect(colors['modernSash.gripForeground']).toBe(theme.ui['editor.lineNumber.normal']);
+  }
+});
+
+test('a low contrast Modern UI activity icon is rejected by the VS Code projection', () => {
+  const projection = structuredClone(VSCODE_PROJECTION);
+  const key = 'modernActivityBarItem.activeForeground';
+  projection.ui['text.accentActive'] = projection.ui['text.accentActive']!.filter((k) => k !== key);
+  projection.ui['selection.row']!.push(key);
+  expect(() => buildVscodeTheme(sourceTheme(SOURCE_THEMES[0]!), projection)).toThrow(
+    'modernActivityBarItem.activeForeground/modernActivityBarItem.activeBackground'
+  );
+});

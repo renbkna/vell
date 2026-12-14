@@ -50,6 +50,12 @@ Each product maps these states to its available controls.
 
 The VS Code projection maps these states explicitly (toolbar actions, checkboxes, radios, input options, action bar, status bar, command center, chat, notebooks, tests, agent UI) and leaves high-contrast-only defaults such as `contrastBorder` unset.
 
+### VS Code Modern UI
+
+[The native theme keys](https://code.visualstudio.com/api/references/theme-color#modern-ui-colors) color the workbench even when Island UI is disabled. The shell follows the navigation surface. The active editor tab shares the canvas. Active pane tabs and activity items use the selected row color. VS Code composites tab action backgrounds from the final tab fills so user overrides still work.
+
+The optional stylesheet keeps decoration separate from layout. Only Classic receives the panel offsets and custom tab and activity bar geometry. Check both workbench modes after a VS Code update, since its CSS classes are internal. In Modern UI, compare the bounds of the editor, sidebar and panel before and after Apply. Check the project heading, Timeline, search, the command palette and a terminal in both densities. Switch activity icons with motion enabled, then check that reduced motion stops the animations. Restore the disposable installation after testing.
+
 ## Source files and generated products
 
 - `source/*.cjs` are typed data modules: `bun run check` rejects shape errors and unknown fields; loaders validate only cross-file references and value ranges.

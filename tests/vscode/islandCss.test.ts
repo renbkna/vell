@@ -214,11 +214,34 @@ test('the Island base template cannot reference an undefined token', () => {
   }
 });
 
-test('Island UI keeps the editor island offset outside VS Code tab internals', () => {
+test('Island effects follow VS Code motion settings and only Classic receives layout offsets', () => {
   for (const cssFile of ISLAND_CSS_FILES) {
     const css = fs.readFileSync(cssFile, 'utf8');
-    const editorPartBlock = readCssBlock(css, '.part.editor');
-    const tabBlock = readCssBlock(css, '.tab');
+    const [shared, classic] = css.split(
+      '@scope (.monaco-workbench:not(.modern-ui, .floating-panels)) {'
+    );
+    expect(classic).toBeDefined();
+    expect(shared).not.toMatch(/var\(--islands-panel-(?:top|gap|radius)\)/u);
+    expect(shared).not.toMatch(/\.part\.(?:sidebar|editor|panel|activitybar|auxiliarybar)\s*\{/u);
+    expect(css).not.toContain('margin-top: -22px');
+    expect(readCssBlock(shared!, '.monaco-icon-label.file-icon::before')).toContain(
+      'var(--islands-file-icon-filter)'
+    );
+    const [staticStyles, motion] = shared!.split(
+      '@scope (.monaco-workbench.monaco-enable-motion) {'
+    );
+    expect(staticStyles).not.toContain('animation:');
+    expect(motion).toContain('islands-aurora 8s linear infinite');
+    const checkedIcon = readCssBlock(
+      motion!,
+      '.part.activitybar .action-item.checked .action-label'
+    );
+    expect(checkedIcon).toContain('islands-drop-morph');
+    expect(checkedIcon).toContain('islands-breathe');
+    expect(classic).not.toContain('animation:');
+
+    const editorPartBlock = readCssBlock(classic!, '.part.editor');
+    const tabBlock = readCssBlock(classic!, '.tab');
 
     expect(css).not.toMatch(/\.part\.editor\s*>\s*\.content\s*\{[^}]*padding-top/s);
     expect(editorPartBlock).toContain(
@@ -236,7 +259,7 @@ test('Island UI keeps the editor island offset outside VS Code tab internals', (
 
 function readCssBlock(css: string, selector: string): string {
   const escapedSelector = selector.replaceAll('.', '\\.');
-  const match = new RegExp(`^${escapedSelector}\\s*\\{(?<body>[^}]*)\\}`, 'm').exec(css);
+  const match = new RegExp(`^\\s*${escapedSelector}\\s*\\{(?<body>[^}]*)\\}`, 'm').exec(css);
 
   expect(match?.groups?.body).toBeDefined();
 

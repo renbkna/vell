@@ -1,14 +1,13 @@
-/* ===== Animatable Custom Properties ===== */
-@property --border-angle {
+/* Shared decoration. The editor owns panel and tab geometry in Modern UI. */
+@property --vell-aurora-angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
 
-/* ===== Aurora Keyframes ===== */
 @keyframes islands-aurora {
   to {
-    --border-angle: 360deg;
+    --vell-aurora-angle: 360deg;
   }
 }
 
@@ -77,31 +76,10 @@
   }
 }
 
-.monaco-workbench {
-  background-color: var(--islands-bg-backdrop) !important;
-}
-
-.part.sidebar {
-  font-family: "Bear Sans UI", sans-serif !important;
-  margin: var(--islands-panel-top) var(--islands-panel-gap) 0 var(--islands-panel-gap);
-  border-radius: var(--islands-panel-radius) !important;
-  overflow: hidden !important;
-  max-height: calc(100% - 8px) !important;
-  border-top: var(--islands-surface-border-top) !important;
-  border-left: var(--islands-surface-border-left) !important;
-  border-bottom: var(--islands-surface-border-bottom) !important;
-  border-right: var(--islands-surface-border-right) !important;
-  box-shadow: var(--islands-surface-shadow) !important;
-}
-
-/* =============================================================
-   AURORA BORDERS — Living Glass Effect
-   ============================================================= */
-
 .part.sidebar::after,
 .part.editor::after,
 .part.auxiliarybar::after,
-.part.panel.bottom::after {
+.part.panel::after {
   content: "" !important;
   display: block !important;
   position: absolute !important;
@@ -109,7 +87,7 @@
   border-radius: inherit !important;
   padding: 1px !important;
   background: conic-gradient(
-    from var(--border-angle),
+    from var(--vell-aurora-angle),
     transparent 0%,
     transparent 20%,
     var(--islands-aurora-primary) 27%,
@@ -128,171 +106,6 @@
   mask-composite: exclude !important;
   pointer-events: none !important;
   z-index: 999 !important;
-  animation: islands-aurora 8s linear infinite !important;
-}
-
-/* Stagger panels so the light is out of phase */
-.part.editor::after {
-  animation-delay: -2s !important;
-}
-.part.auxiliarybar::after {
-  animation-delay: -4s !important;
-}
-.part.panel.bottom::after {
-  animation-delay: -6s !important;
-}
-
-.part.sidebar .composite.title {
-  padding: 8px 20px 0 0 !important;
-}
-
-.part.sidebar .title-label h2 {
-  font-family: "Bear Sans UI Heading", sans-serif !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 1px !important;
-}
-
-.part.sidebar .content {
-  width: calc(100% - 20px) !important;
-  padding-left: 10px !important;
-  margin-left: 6px !important;
-}
-
-.part.sidebar .welcome-view-content {
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-}
-
-.part.sidebar .pane-header {
-  border-radius: var(--islands-item-radius) !important;
-  outline-offset: -1px !important;
-}
-
-.explorer-viewlet .split-view-container {
-  margin-top: -22px !important;
-}
-
-.part.sidebar .header {
-  padding-right: 20px !important;
-}
-
-.part.sidebar .label-name {
-  font-size: 13px !important;
-}
-
-.part.sidebar .pane-header .title {
-  font-size: 10px !important;
-}
-
-.explorer-folders-view .monaco-list-rows,
-.explorer-folders-view .monaco-tl-row {
-  transform: none !important;
-}
-
-.part.sidebar .monaco-list-row {
-  border-radius: var(--islands-item-radius) !important;
-  margin-left: 4px !important;
-  margin-right: 4px !important;
-  width: calc(100% - 8px) !important;
-  transition:
-    background 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-.part.sidebar .monaco-list-row.selected {
-  background: transparent !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-.part.sidebar .monaco-list-row.focused {
-  background: var(--islands-list-focus-bg) !important;
-  box-shadow: var(--islands-list-focus-ring) !important;
-  outline: none !important;
-}
-
-.part.sidebar .monaco-list-row.focused.selected {
-  background: var(--islands-list-focus-selected-bg) !important;
-  box-shadow: var(--islands-list-focus-selected-ring) !important;
-  outline: none !important;
-}
-
-.part.sidebar .monaco-list:focus .monaco-list-row.focused {
-  background: var(--islands-list-focus-active-bg) !important;
-  box-shadow: var(--islands-list-focus-active-ring) !important;
-  outline: none !important;
-}
-
-.part.sidebar .monaco-list-row:hover {
-  background: var(--islands-list-hover-bg) !important;
-  border-radius: var(--islands-item-radius) !important;
-  outline: none !important;
-}
-
-/* The island offset belongs on the editor part, not inside VS Code's tab content. */
-.part.editor {
-  margin: var(--islands-panel-top) var(--islands-panel-gap) 0 var(--islands-panel-gap);
-  border-radius: var(--islands-panel-radius) !important;
-  overflow: hidden !important;
-  max-height: calc(100% - var(--islands-panel-top) - 2px) !important;
-  border-top: var(--islands-elevated-border-top) !important;
-  border-left: var(--islands-elevated-border-left) !important;
-  border-bottom: var(--islands-elevated-border-bottom) !important;
-  border-right: var(--islands-elevated-border-right) !important;
-  box-shadow: var(--islands-surface-shadow) !important;
-}
-
-.editor-actions {
-  padding-right: 20px !important;
-  background-image: linear-gradient(
-    to top,
-    var(--islands-tab-divider) 1px,
-    transparent 1px
-  ) !important;
-  background-repeat: no-repeat !important;
-  background-position: bottom !important;
-}
-
-.tabs-container {
-  background-image: linear-gradient(
-    to top,
-    var(--islands-tab-divider) 1px,
-    transparent 1px
-  ) !important;
-  background-repeat: no-repeat !important;
-  background-position: bottom !important;
-}
-
-.tab {
-  border-right: none !important;
-  border-radius: var(--islands-item-radius) var(--islands-item-radius) 0 0 !important;
-  font-family: "Bear Sans UI", sans-serif !important;
-}
-
-.part.editor .tabs-container > .tab .tab-label,
-.part.editor .tabs-container > .tab .tab-actions {
-  align-self: center !important;
-}
-
-.tab .tab-actions .action-label {
-  border-radius: 50% !important;
-}
-
-.tab.active {
-  box-shadow:
-    inset -1px 0 0 0 var(--islands-tab-divider),
-    inset 1px 0 0 0 var(--islands-tab-divider) !important;
-  border-right: none !important;
-}
-
-.tab:not(.active) {
-  box-shadow: inset 0 -1px 0 0 var(--islands-tab-divider) !important;
-}
-
-.tab.active:first-child {
-  box-shadow: inset -1px 0 0 0 var(--islands-tab-divider) !important;
 }
 
 .tab:hover .label-name {
@@ -314,221 +127,14 @@
   border: var(--islands-hover-border) !important;
   box-shadow: var(--islands-hover-shadow) !important;
   overflow: hidden !important;
-  animation: islands-emerge 0.15s ease-out !important;
-}
-
-.editor-widget.suggest-widget {
-  animation: islands-emerge 0.12s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-.monaco-breadcrumbs {
-  border-top: none !important;
-}
-
-.monaco-breadcrumbs * {
-  opacity: 0 !important;
-  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.monaco-breadcrumbs:hover * {
-  opacity: 1 !important;
-}
-
-.split-view-view:has(.terminal-tabs-entry) {
-  min-width: 220px !important;
-}
-
-.split-view-view:has(.terminal-tabs-entry) .monaco-list-row {
-  border-radius: var(--islands-item-radius) !important;
-  margin-right: 20px !important;
-  width: calc(100% - 20px) !important;
-}
-
-.viewpane-filter .monaco-inputbox {
-  border-radius: var(--islands-input-radius) !important;
-}
-
-.search-widget .monaco-inputbox {
-  border-radius: var(--islands-input-radius) !important;
-}
-
-.search-widget .replace-input .monaco-findInput {
-  width: 228px !important;
-  height: 26px !important;
-}
-
-.search-widget .search-container .monaco-findInput {
-  width: 228px !important;
-  height: 26px !important;
-}
-
-.results.show-file-icons {
-  margin-bottom: 22px !important;
-}
-
-.extensions-search-container {
-  transform: translateX(-6px) !important;
-}
-
-.extensions-search-container .suggest-input-container {
-  border-radius: var(--islands-input-radius) !important;
-  overflow: hidden !important;
-  font-size: 11px !important;
-  --editor-font-size: 11px !important;
-}
-
-.extensions-search-container .suggest-input-placeholder {
-  font-size: 11px !important;
-}
-
-.scm-editor {
-  border-radius: var(--islands-input-radius) !important;
-  overflow: hidden !important;
-}
-
-.scm-input {
-  border-radius: var(--islands-input-radius) !important;
-  overflow: hidden !important;
-}
-
-.scm-input + .scm-editor-toolbar + .monaco-button {
-  border-radius: var(--islands-input-radius) !important;
-}
-
-.part.sidebar .monaco-button {
-  border-radius: var(--islands-input-radius) !important;
-}
-
-.part.panel.bottom {
-  border-radius: var(--islands-panel-radius);
-  overflow: hidden !important;
-  border-top: var(--islands-panel-gap) solid var(--islands-bg-backdrop) !important;
-  border-left: var(--islands-surface-border-left) !important;
-  border-bottom: var(--islands-surface-border-bottom) !important;
-  border-right: var(--islands-surface-border-right) !important;
-  box-shadow: var(--islands-surface-shadow) !important;
-}
-
-.part.panel.bottom .message-box-container {
-  border-radius: 10px !important;
-  margin: 4px !important;
-  width: calc(100% - 34px) !important;
-  box-sizing: border-box !important;
-}
-
-.part.panel.bottom .welcome-view-content {
-  border-radius: 10px !important;
-  margin: 4px !important;
-  width: calc(100% - 34px) !important;
-  box-sizing: border-box !important;
-}
-
-.part.panel.bottom .monaco-table {
-  border-radius: 10px !important;
-  width: calc(100% - 14px) !important;
-}
-
-.part.activitybar {
-  background: var(--islands-bg-backdrop) !important;
-  margin: 8px 0 30px 0;
-  overflow: visible !important;
-}
-
-.part.activitybar .composite-bar {
-  background: color-mix(
-    in srgb,
-    var(--islands-bg-backdrop),
-    var(--islands-bg-surface) 30%
-  ) !important;
-  border-radius: 9999px;
-  overflow: hidden !important;
-  width: calc(100% - 8px) !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  padding: 8px 3px !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  border-top: var(--islands-elevated-border-top) !important;
-  border-left: var(--islands-elevated-border-left) !important;
-  border-bottom: var(--islands-elevated-border-bottom) !important;
-  border-right: var(--islands-activity-border-right) !important;
-  box-shadow: var(--islands-activity-shadow) !important;
-}
-
-.part.activitybar .content > div:last-child {
-  transform: translateY(-10px) !important;
 }
 
 .part.activitybar .action-item .action-label {
-  font-size: 22px !important;
-  width: 34px !important;
-  height: 34px !important;
-  line-height: 34px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  overflow: visible !important;
   transition: filter 0.3s ease !important;
 }
 
 .part.activitybar .action-item:hover .action-label {
   filter: var(--islands-activity-hover-filter) !important;
-}
-
-.part.activitybar .action-item .action-label .codicon {
-  font-size: 22px !important;
-}
-
-.part.activitybar .action-item .action-label img {
-  max-width: 22px !important;
-  max-height: 22px !important;
-}
-
-.part.activitybar .action-item .active-item-indicator {
-  display: none !important;
-}
-
-.part.activitybar .action-item.checked .action-label {
-  background: var(--islands-activity-checked-bg) !important;
-  border-radius: 50% !important;
-  width: 30px !important;
-  height: 30px !important;
-  box-shadow: var(--islands-activity-checked-shadow) !important;
-  animation:
-    islands-drop-morph 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    islands-breathe 4s ease-in-out 0.5s infinite !important;
-}
-
-.part.activitybar .actions-container {
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
-  overflow: visible !important;
-}
-
-.part.activitybar .action-item {
-  display: flex !important;
-  justify-content: center !important;
-  width: 100% !important;
-  overflow: visible !important;
-}
-
-.part.activitybar .badge {
-  z-index: 10 !important;
-  overflow: visible !important;
-  transform: scale(0.8) !important;
-  transform-origin: top right !important;
-}
-
-.part.titlebar {
-  background-color: var(--islands-bg-backdrop) !important;
-}
-
-.part.statusbar {
-  background-color: var(--islands-bg-backdrop) !important;
-  font-family: "Bear Sans UI", sans-serif !important;
 }
 
 .part.statusbar .statusbar-item-label {
@@ -547,10 +153,6 @@
   color: var(--islands-statusbar-hover) !important;
 }
 
-.part.statusbar .items-container {
-  margin-top: -2px !important;
-}
-
 .monaco-icon-label.file-icon::before {
   filter: var(--islands-file-icon-filter);
   opacity: 1 !important;
@@ -561,32 +163,6 @@
   filter: var(--islands-letterpress-filter) !important;
 }
 
-.part.titlebar .action-label {
-  border-radius: 50% !important;
-}
-
-.command-center-center {
-  font-family: "Bear Sans UI", sans-serif !important;
-  border-radius: 9999px !important;
-  overflow: hidden !important;
-  border: none !important;
-  background: color-mix(
-    in srgb,
-    var(--islands-bg-backdrop),
-    var(--islands-bg-surface) 30%
-  ) !important;
-  box-shadow: var(--islands-command-shadow) !important;
-}
-
-.command-center-center * {
-  border-radius: 9999px !important;
-}
-
-.notifications-toasts {
-  margin-right: var(--islands-panel-gap) !important;
-  margin-bottom: var(--islands-panel-gap) !important;
-}
-
 .notification-toast {
   border-radius: var(--islands-widget-radius) !important;
   overflow: hidden !important;
@@ -595,7 +171,6 @@
   border-bottom: var(--islands-surface-border-bottom) !important;
   border-right: var(--islands-surface-border-right) !important;
   box-shadow: var(--islands-notification-shadow) !important;
-  animation: islands-notify 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .notifications-center {
@@ -606,7 +181,6 @@
   border-bottom: var(--islands-surface-border-bottom) !important;
   border-right: var(--islands-surface-border-right) !important;
   box-shadow: var(--islands-notification-shadow) !important;
-  animation: islands-emerge 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .notification-list-item-actions-container {
@@ -628,43 +202,6 @@
   overflow: hidden !important;
 }
 
-.part.auxiliarybar {
-  margin: var(--islands-panel-top) var(--islands-panel-gap) 0 var(--islands-panel-gap);
-  border-radius: var(--islands-panel-radius) !important;
-  overflow: hidden !important;
-  max-height: calc(100% - var(--islands-panel-top) - 2px) !important;
-  border-top: var(--islands-surface-border-top) !important;
-  border-left: var(--islands-surface-border-left) !important;
-  border-bottom: var(--islands-surface-border-bottom) !important;
-  border-right: var(--islands-surface-border-right) !important;
-  box-shadow: var(--islands-surface-shadow) !important;
-}
-
-.part.auxiliarybar .composite.title {
-  padding: 8px 0 0 8px !important;
-}
-
-.part.auxiliarybar .content {
-  width: calc(100% - 12px) !important;
-  margin: 0 6px 6px !important;
-  box-sizing: border-box !important;
-}
-
-.part.auxiliarybar .split-view-view {
-  max-height: none !important;
-  min-height: 0 !important;
-}
-
-.part.auxiliarybar .header {
-  padding-left: 8px !important;
-}
-
-.part.auxiliarybar .pane-body,
-.part.auxiliarybar .composite,
-.part.auxiliarybar .monaco-pane-view {
-  min-height: 0 !important;
-}
-
 .quick-input-widget {
   border-radius: var(--islands-widget-radius) !important;
   overflow: hidden !important;
@@ -673,7 +210,6 @@
   border-bottom: var(--islands-surface-border-bottom) !important;
   border-right: var(--islands-surface-border-right) !important;
   box-shadow: var(--islands-widget-large-shadow) !important;
-  animation: islands-emerge 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .quick-input-widget .monaco-list-row {
@@ -694,28 +230,6 @@
   transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-.monaco-count-badge {
-  border-radius: 9999px !important;
-  font-size: 12px !important;
-  padding: 0 6px !important;
-  min-height: 16px !important;
-  line-height: 16px !important;
-  transform: scale(0.85) !important;
-}
-
-.tab .tab-actions {
-  opacity: 0 !important;
-  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-.tab:hover .tab-actions {
-  opacity: 1 !important;
-}
-
-.tab.active .tab-actions {
-  opacity: 1 !important;
-}
-
 .sticky-widget {
   box-shadow: var(--islands-sticky-shadow) !important;
   z-index: 1 !important;
@@ -729,110 +243,625 @@
   border-bottom: var(--islands-surface-border-bottom) !important;
   border-right: var(--islands-surface-border-right) !important;
   box-shadow: var(--islands-widget-large-shadow) !important;
-  animation: islands-emerge 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
-.monaco-dialog-box .dialog-buttons .monaco-button {
-  border-radius: var(--islands-input-radius) !important;
+/* Follow VS Code's reduce-motion setting, including changes while a window is open. */
+@scope (.monaco-workbench.monaco-enable-motion) {
+  .part.sidebar::after,
+  .part.editor::after,
+  .part.auxiliarybar::after,
+  .part.panel::after {
+    animation: islands-aurora 8s linear infinite !important;
+  }
+
+  /* Stagger panels so the light is out of phase */
+  .part.editor::after {
+    animation-delay: -2s !important;
+  }
+  .part.auxiliarybar::after {
+    animation-delay: -4s !important;
+  }
+  .part.panel::after {
+    animation-delay: -6s !important;
+  }
+
+  .part.activitybar .action-item.checked .action-label {
+    animation:
+      islands-drop-morph 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      islands-breathe 4s ease-in-out 0.5s infinite !important;
+  }
+
+  .monaco-hover {
+    animation: islands-emerge 0.15s ease-out !important;
+  }
+
+  .editor-widget.suggest-widget {
+    animation: islands-emerge 0.12s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  .notification-toast {
+    animation: islands-notify 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  .notifications-center,
+  .quick-input-widget {
+    animation: islands-emerge 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  .monaco-dialog-box {
+    animation: islands-emerge 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
 }
 
-.notebook-toolbar-container {
-  max-width: calc(100% - 18px) !important;
-}
+/* Classic has no native card layout. Never stack these offsets on floating panels. */
+@scope (.monaco-workbench:not(.modern-ui, .floating-panels)) {
+  :scope {
+    background-color: var(--islands-bg-backdrop) !important;
+  }
 
-.notebookOverlay {
-  border-radius: 0 0 var(--islands-panel-radius) var(--islands-panel-radius) !important;
-  clip-path: inset(
-    0 18px var(--islands-panel-gap) var(--islands-panel-gap) round 0 0 var(--islands-panel-radius)
-      var(--islands-panel-radius)
-  ) !important;
-}
+  /* The tree has a pixel height assigned by VS Code. Take the inset out of
+     the flexible title so neither the project heading nor Timeline is clipped. */
+  .part.sidebar {
+    display: flex;
+    flex-direction: column;
+    font-family: "Bear Sans UI", sans-serif !important;
+    margin: var(--islands-panel-top) var(--islands-panel-gap) 0 var(--islands-panel-gap);
+    border-radius: var(--islands-panel-radius) !important;
+    overflow: hidden !important;
+    max-height: calc(100% - var(--islands-panel-top) - 2px) !important;
+    border-top: var(--islands-surface-border-top) !important;
+    border-left: var(--islands-surface-border-left) !important;
+    border-bottom: var(--islands-surface-border-bottom) !important;
+    border-right: var(--islands-surface-border-right) !important;
+    box-shadow: var(--islands-surface-shadow) !important;
+  }
 
-.chat-editing-session-container {
-  border-radius: var(--islands-input-radius) !important;
-  overflow: hidden !important;
-}
+  .part.sidebar > .composite.title {
+    flex: 1;
+    min-height: 0;
+    align-items: center;
+    padding: 0 20px 0 0 !important;
+  }
 
-.chat-confirmation-widget2 {
-  border-radius: var(--islands-input-radius) !important;
-  overflow: hidden !important;
-}
+  .part.sidebar .title-label h2 {
+    font-family: "Bear Sans UI Heading", sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 1px !important;
+  }
 
-.chat-input-container {
-  background-color: var(--islands-bg-surface) !important;
-  border-radius: var(--islands-widget-radius) !important;
-  border-top: var(--islands-surface-border-top) !important;
-  border-left: var(--islands-surface-border-left) !important;
-  border-bottom: var(--islands-surface-border-bottom) !important;
-  border-right: var(--islands-surface-border-right) !important;
-  overflow: visible !important;
-  box-sizing: border-box !important;
-}
+  .part.sidebar > .content {
+    flex: none;
+    width: calc(100% - 20px) !important;
+    padding-left: 10px !important;
+    margin-left: 6px !important;
+  }
 
-.chat-input-container .monaco-inputbox {
-  background-color: var(--islands-bg-surface) !important;
-  border-radius: inherit !important;
-}
+  .part.sidebar .welcome-view-content {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
 
-.interactive-input-part {
-  border-radius: var(--islands-widget-radius) !important;
-  overflow: visible !important;
-  padding-bottom: var(--islands-panel-gap) !important;
-  box-sizing: border-box !important;
-}
+  .part.sidebar .pane-header {
+    border-radius: var(--islands-item-radius) !important;
+    outline-offset: -1px !important;
+  }
 
-.interactive-input-part .monaco-action-bar,
-.interactive-input-part .monaco-action-bar .actions-container {
-  align-items: flex-end !important;
-}
+  .part.sidebar .header {
+    padding-right: 20px !important;
+  }
 
-/* Removes ugly internal borders from the bottom panel tabs */
-.part.panel.bottom .tabs-container {
-  border-bottom: none !important;
-  background-image: none !important;
-}
+  .part.sidebar .label-name {
+    font-size: 13px !important;
+  }
 
-/* Fixes bottom panel z-indexing and layout structure */
-.part.panel.bottom > .composite.title {
-  position: relative !important;
-  z-index: 1 !important;
-}
+  .part.sidebar .pane-header .title {
+    font-size: 10px !important;
+  }
 
-/* Adjusts the bottom panel content to fit perfectly inside the "island" gap */
-.part.panel.bottom > .content {
-  margin-top: calc(-1 * var(--islands-panel-gap)) !important;
-  position: relative !important;
-  border-radius: 0 0 calc(var(--islands-panel-radius) - var(--islands-panel-gap))
-    calc(var(--islands-panel-radius) - var(--islands-panel-gap)) !important;
-  overflow: hidden !important;
-}
+  .explorer-folders-view .monaco-list-rows,
+  .explorer-folders-view .monaco-tl-row {
+    transform: none !important;
+  }
 
-/* Removes internal split-view borders in the bottom panel */
-.part.panel.bottom .pane,
-.part.panel.bottom .pane-body,
-.part.panel.bottom .split-view-view,
-.part.panel.bottom .composite,
-.part.panel.bottom .monaco-pane-view,
-.part.panel.bottom .output-view {
-  border-bottom: none !important;
-}
+  .part.sidebar .monaco-list-row {
+    border-radius: var(--islands-item-radius) !important;
+    margin-left: 4px !important;
+    margin-right: 4px !important;
+    width: calc(100% - 8px) !important;
+    transition:
+      background 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
 
-/* Rounds the terminal to prevent it from clipping out of the bottom island */
-.part.panel.bottom .terminal-outer-container {
-  border-left: var(--islands-terminal-border-left) !important;
-  border-radius: 0 0 0 calc(var(--islands-panel-radius) - var(--islands-panel-gap)) !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important;
-}
-.part.panel.bottom .terminal.xterm {
-  border-radius: 0 0 0 calc(var(--islands-panel-radius) - var(--islands-panel-gap)) !important;
-}
+  .part.sidebar .monaco-list-row.selected {
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
 
-/* Hides a legacy dropdown separator */
-.monaco-button-dropdown-separator {
-  display: none !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  width: 0 !important;
-  opacity: 0 !important;
+  .part.sidebar .monaco-list-row.focused {
+    background: var(--islands-list-focus-bg) !important;
+    box-shadow: var(--islands-list-focus-ring) !important;
+    outline: none !important;
+  }
+
+  .part.sidebar .monaco-list-row.focused.selected {
+    background: var(--islands-list-focus-selected-bg) !important;
+    box-shadow: var(--islands-list-focus-selected-ring) !important;
+    outline: none !important;
+  }
+
+  .part.sidebar .monaco-list:focus .monaco-list-row.focused {
+    background: var(--islands-list-focus-active-bg) !important;
+    box-shadow: var(--islands-list-focus-active-ring) !important;
+    outline: none !important;
+  }
+
+  .part.sidebar .monaco-list-row:hover {
+    background: var(--islands-list-hover-bg) !important;
+    border-radius: var(--islands-item-radius) !important;
+    outline: none !important;
+  }
+
+  /* The island offset belongs on the editor part, not inside VS Code's tab content. */
+  .part.editor {
+    margin: var(--islands-panel-top) var(--islands-panel-gap) 0 var(--islands-panel-gap);
+    border-radius: var(--islands-panel-radius) !important;
+    overflow: hidden !important;
+    max-height: calc(100% - var(--islands-panel-top) - 2px) !important;
+    border-top: var(--islands-elevated-border-top) !important;
+    border-left: var(--islands-elevated-border-left) !important;
+    border-bottom: var(--islands-elevated-border-bottom) !important;
+    border-right: var(--islands-elevated-border-right) !important;
+    box-shadow: var(--islands-surface-shadow) !important;
+  }
+
+  .editor-actions {
+    padding-right: 20px !important;
+    background-image: linear-gradient(
+      to top,
+      var(--islands-tab-divider) 1px,
+      transparent 1px
+    ) !important;
+    background-repeat: no-repeat !important;
+    background-position: bottom !important;
+  }
+
+  .tabs-container {
+    background-image: linear-gradient(
+      to top,
+      var(--islands-tab-divider) 1px,
+      transparent 1px
+    ) !important;
+    background-repeat: no-repeat !important;
+    background-position: bottom !important;
+  }
+
+  .tab {
+    border-right: none !important;
+    border-radius: var(--islands-item-radius) var(--islands-item-radius) 0 0 !important;
+    font-family: "Bear Sans UI", sans-serif !important;
+  }
+
+  .part.editor .tabs-container > .tab .tab-label,
+  .part.editor .tabs-container > .tab .tab-actions {
+    align-self: center !important;
+  }
+
+  .tab .tab-actions .action-label {
+    border-radius: 50% !important;
+  }
+
+  .tab.active {
+    box-shadow:
+      inset -1px 0 0 0 var(--islands-tab-divider),
+      inset 1px 0 0 0 var(--islands-tab-divider) !important;
+    border-right: none !important;
+  }
+
+  .tab:not(.active) {
+    box-shadow: inset 0 -1px 0 0 var(--islands-tab-divider) !important;
+  }
+
+  .tab.active:first-child {
+    box-shadow: inset -1px 0 0 0 var(--islands-tab-divider) !important;
+  }
+
+  .monaco-breadcrumbs {
+    border-top: none !important;
+  }
+
+  .monaco-breadcrumbs * {
+    opacity: 0 !important;
+    transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .monaco-breadcrumbs:hover * {
+    opacity: 1 !important;
+  }
+
+  .split-view-view:has(.terminal-tabs-entry) {
+    min-width: 220px !important;
+  }
+
+  .split-view-view:has(.terminal-tabs-entry) .monaco-list-row {
+    border-radius: var(--islands-item-radius) !important;
+    margin-right: 20px !important;
+    width: calc(100% - 20px) !important;
+  }
+
+  .viewpane-filter .monaco-inputbox {
+    border-radius: var(--islands-input-radius) !important;
+  }
+
+  .search-widget .monaco-inputbox {
+    border-radius: var(--islands-input-radius) !important;
+  }
+
+  .search-widget .replace-input .monaco-findInput {
+    width: 228px !important;
+    height: 26px !important;
+  }
+
+  .search-widget .search-container .monaco-findInput {
+    width: 228px !important;
+    height: 26px !important;
+  }
+
+  .results.show-file-icons {
+    margin-bottom: 22px !important;
+  }
+
+  .extensions-search-container {
+    transform: translateX(-6px) !important;
+  }
+
+  .extensions-search-container .suggest-input-container {
+    border-radius: var(--islands-input-radius) !important;
+    overflow: hidden !important;
+    font-size: 11px !important;
+    --editor-font-size: 11px !important;
+  }
+
+  .extensions-search-container .suggest-input-placeholder {
+    font-size: 11px !important;
+  }
+
+  .scm-editor {
+    border-radius: var(--islands-input-radius) !important;
+    overflow: hidden !important;
+  }
+
+  .scm-input {
+    border-radius: var(--islands-input-radius) !important;
+    overflow: hidden !important;
+  }
+
+  .scm-input + .scm-editor-toolbar + .monaco-button {
+    border-radius: var(--islands-input-radius) !important;
+  }
+
+  .part.sidebar .monaco-button {
+    border-radius: var(--islands-input-radius) !important;
+  }
+
+  .part.panel.bottom {
+    border-radius: var(--islands-panel-radius);
+    overflow: hidden !important;
+    border-top: var(--islands-panel-gap) solid var(--islands-bg-backdrop) !important;
+    border-left: var(--islands-surface-border-left) !important;
+    border-bottom: var(--islands-surface-border-bottom) !important;
+    border-right: var(--islands-surface-border-right) !important;
+    box-shadow: var(--islands-surface-shadow) !important;
+  }
+
+  .part.panel.bottom .message-box-container {
+    border-radius: 10px !important;
+    margin: 4px !important;
+    width: calc(100% - 34px) !important;
+    box-sizing: border-box !important;
+  }
+
+  .part.panel.bottom .welcome-view-content {
+    border-radius: 10px !important;
+    margin: 4px !important;
+    width: calc(100% - 34px) !important;
+    box-sizing: border-box !important;
+  }
+
+  .part.panel.bottom .monaco-table {
+    border-radius: 10px !important;
+    width: calc(100% - 14px) !important;
+  }
+
+  .part.activitybar {
+    background: var(--islands-bg-backdrop) !important;
+    margin: 8px 0 30px 0;
+    overflow: visible !important;
+  }
+
+  .part.activitybar .composite-bar {
+    background: color-mix(
+      in srgb,
+      var(--islands-bg-backdrop),
+      var(--islands-bg-surface) 30%
+    ) !important;
+    border-radius: 9999px;
+    overflow: hidden !important;
+    width: calc(100% - 8px) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 8px 3px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    border-top: var(--islands-elevated-border-top) !important;
+    border-left: var(--islands-elevated-border-left) !important;
+    border-bottom: var(--islands-elevated-border-bottom) !important;
+    border-right: var(--islands-activity-border-right) !important;
+    box-shadow: var(--islands-activity-shadow) !important;
+  }
+
+  .part.activitybar .content > div:last-child {
+    transform: translateY(-10px) !important;
+  }
+
+  .part.activitybar .action-item .action-label {
+    font-size: 22px !important;
+    width: 34px !important;
+    height: 34px !important;
+    line-height: 34px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: visible !important;
+  }
+
+  .part.activitybar .action-item .action-label .codicon {
+    font-size: 22px !important;
+  }
+
+  .part.activitybar .action-item .action-label img {
+    max-width: 22px !important;
+    max-height: 22px !important;
+  }
+
+  .part.activitybar .action-item .active-item-indicator {
+    display: none !important;
+  }
+
+  .part.activitybar .action-item.checked .action-label {
+    background: var(--islands-activity-checked-bg) !important;
+    border-radius: 50% !important;
+    width: 30px !important;
+    height: 30px !important;
+    box-shadow: var(--islands-activity-checked-shadow) !important;
+  }
+
+  .part.activitybar .actions-container {
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .part.activitybar .action-item {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .part.activitybar .badge {
+    z-index: 10 !important;
+    overflow: visible !important;
+    transform: scale(0.8) !important;
+    transform-origin: top right !important;
+  }
+
+  .part.titlebar {
+    background-color: var(--islands-bg-backdrop) !important;
+  }
+
+  .part.statusbar {
+    background-color: var(--islands-bg-backdrop) !important;
+    font-family: "Bear Sans UI", sans-serif !important;
+  }
+
+  .part.statusbar .items-container {
+    margin-top: -2px !important;
+  }
+
+  .part.titlebar .action-label {
+    border-radius: 50% !important;
+  }
+
+  .command-center-center {
+    font-family: "Bear Sans UI", sans-serif !important;
+    border-radius: 9999px !important;
+    overflow: hidden !important;
+    border: none !important;
+    background: color-mix(
+      in srgb,
+      var(--islands-bg-backdrop),
+      var(--islands-bg-surface) 30%
+    ) !important;
+    box-shadow: var(--islands-command-shadow) !important;
+  }
+
+  .command-center-center * {
+    border-radius: 9999px !important;
+  }
+
+  .notifications-toasts {
+    margin-right: var(--islands-panel-gap) !important;
+    margin-bottom: var(--islands-panel-gap) !important;
+  }
+
+  .part.auxiliarybar {
+    margin: var(--islands-panel-top) var(--islands-panel-gap) 0 var(--islands-panel-gap);
+    border-radius: var(--islands-panel-radius) !important;
+    overflow: hidden !important;
+    max-height: calc(100% - var(--islands-panel-top) - 2px) !important;
+    border-top: var(--islands-surface-border-top) !important;
+    border-left: var(--islands-surface-border-left) !important;
+    border-bottom: var(--islands-surface-border-bottom) !important;
+    border-right: var(--islands-surface-border-right) !important;
+    box-shadow: var(--islands-surface-shadow) !important;
+  }
+
+  .part.auxiliarybar .composite.title {
+    padding: 8px 0 0 8px !important;
+  }
+
+  .part.auxiliarybar .content {
+    width: calc(100% - 12px) !important;
+    margin: 0 6px 6px !important;
+    box-sizing: border-box !important;
+  }
+
+  .part.auxiliarybar .split-view-view {
+    max-height: none !important;
+    min-height: 0 !important;
+  }
+
+  .part.auxiliarybar .header {
+    padding-left: 8px !important;
+  }
+
+  .part.auxiliarybar .pane-body,
+  .part.auxiliarybar .composite,
+  .part.auxiliarybar .monaco-pane-view {
+    min-height: 0 !important;
+  }
+
+  .monaco-count-badge {
+    border-radius: 9999px !important;
+    font-size: 12px !important;
+    padding: 0 6px !important;
+    min-height: 16px !important;
+    line-height: 16px !important;
+    transform: scale(0.85) !important;
+  }
+
+  .tab .tab-actions {
+    opacity: 0 !important;
+    transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+
+  .tab:hover .tab-actions {
+    opacity: 1 !important;
+  }
+
+  .tab.active .tab-actions {
+    opacity: 1 !important;
+  }
+
+  .monaco-dialog-box .dialog-buttons .monaco-button {
+    border-radius: var(--islands-input-radius) !important;
+  }
+
+  .notebook-toolbar-container {
+    max-width: calc(100% - 18px) !important;
+  }
+
+  .notebookOverlay {
+    border-radius: 0 0 var(--islands-panel-radius) var(--islands-panel-radius) !important;
+    clip-path: inset(
+      0 18px var(--islands-panel-gap) var(--islands-panel-gap) round 0 0 var(--islands-panel-radius)
+        var(--islands-panel-radius)
+    ) !important;
+  }
+
+  .chat-editing-session-container {
+    border-radius: var(--islands-input-radius) !important;
+    overflow: hidden !important;
+  }
+
+  .chat-confirmation-widget2 {
+    border-radius: var(--islands-input-radius) !important;
+    overflow: hidden !important;
+  }
+
+  .chat-input-container {
+    background-color: var(--islands-bg-surface) !important;
+    border-radius: var(--islands-widget-radius) !important;
+    border-top: var(--islands-surface-border-top) !important;
+    border-left: var(--islands-surface-border-left) !important;
+    border-bottom: var(--islands-surface-border-bottom) !important;
+    border-right: var(--islands-surface-border-right) !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  .chat-input-container .monaco-inputbox {
+    background-color: var(--islands-bg-surface) !important;
+    border-radius: inherit !important;
+  }
+
+  .interactive-input-part {
+    border-radius: var(--islands-widget-radius) !important;
+    overflow: visible !important;
+    padding-bottom: var(--islands-panel-gap) !important;
+    box-sizing: border-box !important;
+  }
+
+  .interactive-input-part .monaco-action-bar,
+  .interactive-input-part .monaco-action-bar .actions-container {
+    align-items: flex-end !important;
+  }
+
+  /* Removes ugly internal borders from the bottom panel tabs */
+  .part.panel.bottom .tabs-container {
+    border-bottom: none !important;
+    background-image: none !important;
+  }
+
+  /* Fixes bottom panel z-indexing and layout structure */
+  .part.panel.bottom > .composite.title {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+
+  /* Adjusts the bottom panel content to fit perfectly inside the "island" gap */
+  .part.panel.bottom > .content {
+    margin-top: calc(-1 * var(--islands-panel-gap)) !important;
+    position: relative !important;
+    border-radius: 0 0 calc(var(--islands-panel-radius) - var(--islands-panel-gap))
+      calc(var(--islands-panel-radius) - var(--islands-panel-gap)) !important;
+    overflow: hidden !important;
+  }
+
+  /* Removes internal split-view borders in the bottom panel */
+  .part.panel.bottom .pane,
+  .part.panel.bottom .pane-body,
+  .part.panel.bottom .split-view-view,
+  .part.panel.bottom .composite,
+  .part.panel.bottom .monaco-pane-view,
+  .part.panel.bottom .output-view {
+    border-bottom: none !important;
+  }
+
+  /* Rounds the terminal to prevent it from clipping out of the bottom island */
+  .part.panel.bottom .terminal-outer-container {
+    border-left: var(--islands-terminal-border-left) !important;
+    border-radius: 0 0 0 calc(var(--islands-panel-radius) - var(--islands-panel-gap)) !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  .part.panel.bottom .terminal.xterm {
+    border-radius: 0 0 0 calc(var(--islands-panel-radius) - var(--islands-panel-gap)) !important;
+  }
+
+  /* Hides a legacy dropdown separator */
+  .monaco-button-dropdown-separator {
+    display: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    width: 0 !important;
+    opacity: 0 !important;
+  }
 }

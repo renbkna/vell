@@ -38,6 +38,8 @@ pick a theme in the theme selector. to switch between Indigo and Dawn with your 
 
 search for `@id:renbkna.tyrian-night` in Extensions. install the extension and run **Preferences: Color Theme**. requires VS Code 1.118 or later on Linux, macOS or Windows.
 
+for rounded panels, enable [Modern UI](apps/vscode/README.md#modern-ui) in VS Code. all four themes color it without a patch.
+
 > [!IMPORTANT]
 > [Island UI](apps/vscode/README.md#island-ui) is optional. it patches VS Code’s application files. if you use it, run **Restore Classic UI** and reload VS Code before uninstalling.
 

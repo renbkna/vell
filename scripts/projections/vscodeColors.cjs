@@ -104,6 +104,25 @@ const vscodeColors = {
       metric: 'apca',
       minimum: 55,
     },
+    { foreground: 'surface.foreground', background: 'surface.background', minimum: 4.5 },
+    {
+      foreground: 'modernSideBar.foreground',
+      background: 'modernSideBar.background',
+      minimum: 4.5,
+    },
+    { foreground: 'modernSash.gripForeground', background: 'modernUI.shellBackground', minimum: 3 },
+    {
+      foreground: 'tab.inactiveForeground',
+      background: 'modernEditorTab.inactiveBackground',
+      minimum: 4.5,
+    },
+    ...['modernTab', 'modernEditorTab', 'modernActivityBarItem'].flatMap((region) =>
+      ['active', 'hover'].map((state) => ({
+        foreground: `${region}.${state}Foreground`,
+        background: `${region}.${state}Background`,
+        minimum: 4.5,
+      }))
+    ),
   ],
   brackets: {
     depth1: ['editorBracketHighlight.foreground1'],
@@ -153,6 +172,11 @@ const vscodeColors = {
       'settings.checkboxForeground',
     ],
     'surface.navigation': [
+      'modernUI.shellBackground',
+      'modernUI.inactiveShellBackground',
+      'modernActivityBar.background',
+      'modernActivityBar.inactiveBackground',
+      'statusBar.inactiveBackground',
       'activityBar.background',
       'activityBarTop.background',
       'statusBar.background',
@@ -214,6 +238,7 @@ const vscodeColors = {
       'profileBadge.foreground',
     ],
     'text.accentActive': [
+      'modernActivityBarItem.activeForeground',
       'breadcrumb.activeSelectionForeground',
       'editorSuggestWidget.focusHighlightForeground',
       'inputOption.activeForeground',
@@ -223,6 +248,11 @@ const vscodeColors = {
       'editorHoverWidget.highlightForeground',
     ],
     'text.primary': [
+      'modernActivityBarItem.hoverForeground',
+      'modernTab.activeForeground',
+      'modernTab.hoverForeground',
+      'modernEditorTab.activeForeground',
+      'modernEditorTab.hoverForeground',
       'breadcrumb.focusForeground',
       'statusBarItem.prominentForeground',
       'dropdown.foreground',
@@ -316,6 +346,7 @@ const vscodeColors = {
       'listFilterWidget.background',
     ],
     'surface.chrome': [
+      'editorGroupHeader.connectedTabsBackground',
       'commandCenter.background',
       'editorGroupHeader.noTabsBackground',
       'editorGroupHeader.tabsBackground',
@@ -331,6 +362,14 @@ const vscodeColors = {
       'keybindingTable.headerBackground',
     ],
     'border.default': [
+      'surface.border',
+      'editor.border',
+      'modernPanel.border',
+      'modernSideBar.border',
+      'modernActivityBar.border',
+      'panelTitle.connectedTabsBorder',
+      'sideBarTitle.connectedTabsBorder',
+      'tab.divider',
       'commandCenter.border',
       'commandCenter.inactiveBorder',
       'debugToolBar.border',
@@ -513,6 +552,10 @@ const vscodeColors = {
       'terminal.findMatchHighlightBackground',
     ],
     'surface.hover': [
+      'modernActivityBarItem.hoverBackground',
+      'modernTab.hoverBackground',
+      'modernEditorTab.hoverBackground',
+      'modernEditorTab.activeHoverBackground',
       'editorStickyScrollHover.background',
       'list.hoverBackground',
       'welcomePage.tileHoverBackground',
@@ -586,11 +629,16 @@ const vscodeColors = {
     ],
     'editor.lineNumber.active': ['editorLineNumber.activeForeground'],
     'editor.lineNumber.normal': [
+      'modernSash.gripForeground',
       'editorLineNumber.foreground',
       'editorLineNumber.dimmedForeground',
     ],
     'editor.guide': ['editorRuler.foreground', 'terminalCommandGuide.foreground'],
-    'selection.row': ['list.activeSelectionBackground'],
+    'selection.row': [
+      'modernActivityBarItem.activeBackground',
+      'modernTab.activeBackground',
+      'list.activeSelectionBackground',
+    ],
     'selection.active': [
       'editorSuggestWidget.selectedBackground',
       'menu.selectionBackground',
@@ -642,20 +690,36 @@ const vscodeColors = {
       'scrollbarSlider.hoverBackground',
       'notebookScrollbarSlider.hoverBackground',
     ],
-    'surface.sidebar': ['sideBar.background', 'sideBarSectionHeader.background'],
-    'text.sidebar': ['sideBar.foreground', 'list.inactiveSelectionIconForeground'],
+    'surface.sidebar': [
+      'surface.background',
+      'modernSideBar.background',
+      'sideBar.background',
+      'sideBarSectionHeader.background',
+    ],
+    'text.sidebar': [
+      'surface.foreground',
+      'modernSideBar.foreground',
+      'sideBar.foreground',
+      'list.inactiveSelectionIconForeground',
+    ],
     'text.status': [
       'statusBar.foreground',
       'statusBar.noFolderForeground',
       'statusBarItem.hoverForeground',
     ],
+    // VS Code composites tab action backgrounds from the final tab fills, including user overrides.
     'surface.tab.active': [
+      'modernEditorTab.activeBackground',
       'tab.activeBackground',
       'tab.selectedBackground',
       'tab.unfocusedActiveBackground',
     ],
     'border.tab': ['tab.border'],
-    'surface.tab.inactive': ['tab.inactiveBackground', 'tab.unfocusedInactiveBackground'],
+    'surface.tab.inactive': [
+      'modernEditorTab.inactiveBackground',
+      'tab.inactiveBackground',
+      'tab.unfocusedInactiveBackground',
+    ],
     'text.onAccent': [
       'statusBarItem.remoteForeground',
       'statusBarItem.remoteHoverForeground',

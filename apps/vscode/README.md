@@ -17,9 +17,31 @@ requires VS Code 1.118 or later on Linux, macOS or Windows. selecting a theme le
 
 where the language server provides semantic tokens, parameters keep their color at every use. function and type definitions are bold. calls and references use normal weight. rust-analyzer marks mutable bindings with an underline. deprecated symbols have a strikethrough. other languages use the TextMate rules.
 
+## Modern UI
+
+VS Code handles the rounded panels, spacing and tabs. vell colors the frames, sidebar, tab states and activity icons. no patch needed.
+
+to use floating panels, set these in `settings.json`.
+
+```json
+{
+  "workbench.experimental.modernUI": true,
+  "window.density.layout": "default"
+}
+```
+
+[Modern UI](https://code.visualstudio.com/docs/configure/custom-layout#_layout-density) is experimental. compact density removes the gaps and rounded corners. older builds without Modern UI use the classic theme colors.
+
 ## Island UI
 
-optional. Island UI patches the workbench on Linux, macOS and Windows. your account needs write access to the VS Code installation. on Windows, use a per-user install. vell never asks for administrator rights. on unsupported platforms, these commands leave the installation alone.
+optional. run **vell: Apply Island UI** for animated borders, glowing file icons, the activity icon animation and widget transitions. reload the window when prompted.
+
+- with Modern UI on, VS Code keeps control of the layout. switching density or tab style still works.
+- with Modern UI off, the patch also adds vell’s 24 px corners and separate activity bar.
+- `workbench.reduceMotion` set to `on` stops the border, icon and entrance animations. the static glow stays.
+- **Restore Classic UI** removes the vell patch. it leaves your Modern UI setting alone.
+
+the patch needs write access to your VS Code installation. on Windows, use a per-user install. vell never asks for administrator rights. on unsupported platforms these commands leave the installation alone.
 
 if you used Island UI with Night, Nocturne or Abyss, restore Classic UI and reload before applying a different style.
 
