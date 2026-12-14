@@ -1,13 +1,13 @@
 filekinds:
   normal: {foreground: "#E3E3E9"}
   directory: {foreground: "#9A7AE3", is_bold: true}
-  symlink: {foreground: "#46A8C2"}
+  symlink: {foreground: "#5BA2CF"}
   pipe: {foreground: "#7E7E87"}
-  block_device: {foreground: "#D69A5A"}
-  char_device: {foreground: "#D69A5A"}
+  block_device: {foreground: "#DA975F"}
+  char_device: {foreground: "#DA975F"}
   socket: {foreground: "#7E7E87"}
   special: {foreground: "#7E7E87"}
-  executable: {foreground: "#3C9D6C", is_bold: true}
+  executable: {foreground: "#589A58", is_bold: true}
   mount_point: {foreground: "#9A7AE3", is_bold: true}
 file_type:
   image: {foreground: "#E3E3E9"}
@@ -17,11 +17,11 @@ file_type:
   document: {foreground: "#E3E3E9"}
   source: {foreground: "#E3E3E9"}
   crypto: {foreground: "#DB6D76"}
-  compressed: {foreground: "#D69A5A"}
+  compressed: {foreground: "#DA975F"}
   temp: {foreground: "#7E7E87"}
   compiled: {foreground: "#7E7E87"}
   build: {foreground: "#E3E3E9", is_bold: true, is_underline: false}
-symlink_path: {foreground: "#46A8C2"}
+symlink_path: {foreground: "#5BA2CF"}
 broken_symlink: {foreground: "#DB6D76"}
 broken_path_overlay: {foreground: "#DB6D76"}
 control_char: {foreground: "#DB6D76"}

@@ -4,7 +4,7 @@
     "primary": "#8159cf",
     "primaryText": "#ffffff",
     "primaryContainer": "#1f1c26",
-    "secondary": "#56a3e8",
+    "secondary": "#769aec",
     "surface": "#040408",
     "surfaceText": "#e3e3e9",
     "surfaceVariant": "#26272f",
@@ -18,8 +18,8 @@
     "surfaceContainerHighest": "#26272f",
     "error": "#fb8b93",
     "warning": "#eda329",
-    "info": "#56a3e8",
-    "success": "#3c9d6c",
+    "info": "#769aec",
+    "success": "#589a58",
     "matugen_type": "scheme-fidelity"
   }
 }

@@ -2,7 +2,7 @@
 
 ## Color roles
 
-- Indigo and Iris use blue functions, icy types, rose parameters, seafoam strings and gold literals. In both themes, selected list rows carry the accent while pressed controls keep their charcoal surface. Search matches and text selection use distinct opacities.
+- Indigo uses cobalt functions, icy types, seafoam strings and gold literals. Iris uses violet functions, periwinkle types, rose parameters, green strings and apricot literals. In both themes, selected list rows carry the accent while pressed controls keep their charcoal surface. Search matches and text selection use distinct opacities.
 - Pastel and Dawn use purple control flow, violet types, green strings and peach literals. Search uses amber and selection uses the theme accent.
 - Errors use salmon, warnings amber and success green. The pigment policy reserves the OKLCH hue interval from 100° through 205° for green roles.
 - ANSI names are protocol slots. Each theme owns their colors.

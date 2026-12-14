@@ -207,31 +207,31 @@ window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze([
       "ui:surface.field": "#0B0C10",
       "ui:surface.raised": "#141519",
       "ui:surface.hover": "#1D1E24",
-      "ui:selection.inactive": "#13151A",
+      "ui:selection.inactive": "#15141A",
       "ui:selection.active": "#1F1C26",
       "ui:border.default": "#26272F",
-      "ui:border.hover": "#404552",
+      "ui:border.hover": "#464351",
       "ui:text.primary": "#E3E3E9",
       "ui:text.sidebar": "#B3B3BB",
       "ui:text.chrome": "#B3B3BB",
-      "ui:text.secondary": "#8B8C95",
+      "ui:text.secondary": "#908A93",
       "ui:text.status": "#A0A1A9",
       "ui:text.muted": "#7E7E87",
       "ui:accent.primary": "#8159CF",
-      "syntax:control": "#C378DF",
-      "syntax:function": "#6C92EE",
-      "syntax:string": "#39A081",
-      "syntax:variable": "#E3E3E9",
-      "syntax:comment": "#74757E"
+      "syntax:control": "#D074D0",
+      "syntax:function": "#A482EF",
+      "syntax:string": "#5DA15D",
+      "syntax:variable": "#E5E3E8",
+      "syntax:comment": "#7A747B"
     },
     "currentMutedOnRaisedWcag": 4.53614389,
     "guideline": {
       "ui:accent.primary": "#8159CF",
-      "syntax:control": "#C378DF",
-      "syntax:function": "#6C92EE",
-      "syntax:string": "#39A081",
-      "syntax:variable": "#E3E3E9",
-      "syntax:comment": "#74757E",
+      "syntax:control": "#D074D0",
+      "syntax:function": "#A482EF",
+      "syntax:string": "#5DA15D",
+      "syntax:variable": "#E5E3E8",
+      "syntax:comment": "#7A747B",
       "ui:surface.canvas": "#040408",
       "ui:surface.navigation": "#030307",
       "ui:surface.chrome": "#030307",
@@ -241,14 +241,14 @@ window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze([
       "ui:surface.field": "#121319",
       "ui:surface.raised": "#1C1D24",
       "ui:surface.hover": "#25262E",
-      "ui:selection.inactive": "#1E2026",
+      "ui:selection.inactive": "#201F26",
       "ui:selection.active": "#2F2C37",
       "ui:border.default": "#33353D",
-      "ui:border.hover": "#4D515D",
+      "ui:border.hover": "#52505C",
       "ui:text.primary": "#D0D1D6",
       "ui:text.sidebar": "#AFB0B9",
       "ui:text.chrome": "#A5A6AF",
-      "ui:text.secondary": "#A6A7B0",
+      "ui:text.secondary": "#ABA6AE",
       "ui:text.status": "#95969F",
       "ui:text.muted": "#86858F"
     },
@@ -320,10 +320,10 @@ window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze([
         "role": "ui:surface.hover"
       },
       {
-        "current": "#13151A",
-        "currentOklr": 9.54133276,
-        "guideline": "#1E2026",
-        "guidelineOklr": 14.0671524,
+        "current": "#15141A",
+        "currentOklr": 9.48316774,
+        "guideline": "#201F26",
+        "guidelineOklr": 14.0056945,
         "role": "ui:selection.inactive"
       },
       {
@@ -341,10 +341,10 @@ window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze([
         "role": "ui:border.default"
       },
       {
-        "current": "#404552",
-        "currentOklr": 29.7808848,
-        "guideline": "#4D515D",
-        "guidelineOklr": 34.8224475,
+        "current": "#464351",
+        "currentOklr": 29.816482,
+        "guideline": "#52505C",
+        "guidelineOklr": 35.0237283,
         "role": "ui:border.hover"
       },
       {
@@ -369,10 +369,10 @@ window.TYRIAN_UI_SURFACE_GUIDELINE = Object.freeze([
         "role": "ui:text.chrome"
       },
       {
-        "current": "#8B8C95",
-        "currentOklr": 58.447019,
-        "guideline": "#A6A7B0",
-        "guidelineOklr": 68.652808,
+        "current": "#908A93",
+        "currentOklr": 58.3696119,
+        "guideline": "#ABA6AE",
+        "guidelineOklr": 68.8155579,
         "role": "ui:text.secondary"
       },
       {

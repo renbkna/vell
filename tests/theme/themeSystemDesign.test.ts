@@ -35,10 +35,23 @@ test('Indigo and Iris share the ink recipe and neutral surfaces with distinct ac
   }
   expect(iris.ui['accent.primary']).toBe('#8159CF');
   expect(iris.ui['selection.row']).toBe('#2B194B');
-  expect(iris.syntax.control).toBe('#C378DF');
-  expect(iris.syntax.function).toBe('#6C92EE');
-  expect(iris.syntax.type).toBe('#3898C5');
-  expect(iris.syntax.data).toBe('#C577B1');
+  // The accent alone disappears in ordinary code. Keep the whole syntax
+  // palette distinct when both editors show the same unselected file.
+  const colors = {
+    control: '#D074D0',
+    function: '#A482EF',
+    type: '#6B8EDA',
+    data: '#D27495',
+    string: '#5DA15D',
+    literal: '#D47D45',
+  };
+  for (const [role, color] of Object.entries(colors)) {
+    expect(iris.syntax[role]).toBe(color);
+    expect(iris.syntax[role]).not.toBe(indigo.syntax[role]);
+  }
+  for (const role of ['ansi.blue', 'ansi.magenta', 'ansi.yellow', 'ansi.green', 'ansi.cyan']) {
+    expect(iris.terminal[role]).not.toBe(indigo.terminal[role]);
+  }
   expect(new Set([...themes.values()].map((theme) => theme.ui['surface.canvas'])).size).toBe(3);
 });
 

@@ -4,9 +4,9 @@
   "dark": {
     "primary": "#8159cf",
     "on_primary": "#ffffff",
-    "secondary": "#56a3e8",
+    "secondary": "#769aec",
     "on_secondary": "#ffffff",
-    "tertiary": "#c577b1",
+    "tertiary": "#d27495",
     "on_tertiary": "#ffffff",
     "error": "#fb8b93",
     "on_error": "#000000",
@@ -28,21 +28,21 @@
       "normal": {
         "black": "#26272f",
         "red": "#db6d76",
-        "green": "#3c9d6c",
-        "yellow": "#d69a5a",
-        "blue": "#56a3e8",
-        "magenta": "#9a76d5",
-        "cyan": "#46a8c2",
+        "green": "#589a58",
+        "yellow": "#da975f",
+        "blue": "#8097ec",
+        "magenta": "#ba6ab6",
+        "cyan": "#5ba2cf",
         "white": "#e3e3e9"
       },
       "bright": {
         "black": "#787881",
         "red": "#e98a90",
-        "green": "#89cca5",
-        "yellow": "#ecb277",
-        "blue": "#7dbaf4",
-        "magenta": "#bc96ec",
-        "cyan": "#72c3da",
+        "green": "#98ca97",
+        "yellow": "#f0b07b",
+        "blue": "#9cb1f7",
+        "magenta": "#d78cd2",
+        "cyan": "#80bee7",
         "white": "#eff0f3"
       }
     }

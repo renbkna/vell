@@ -16,10 +16,10 @@
   --tyrian-accent: #8159cf;
   --tyrian-on-accent: #ffffff;
   --tyrian-selection: #1f1c26;
-  --tyrian-positive: #3c9d6c;
+  --tyrian-positive: #589a58;
   --tyrian-neutral: #eda329;
   --tyrian-negative: #fb8b93;
-  --tyrian-positive-bg: #3c9d6c1c;
+  --tyrian-positive-bg: #589a581c;
   --tyrian-neutral-bg: #eda32924;
   --tyrian-negative-bg: #fb8b9324;
   --tyrian-disabled-fg: #75757e;
@@ -40,7 +40,7 @@
   --tyrian-track-bg: var(--tyrian-surface-low);
   --tyrian-fill-bg: var(--tyrian-accent);
   --tyrian-border-color: var(--tyrian-border);
-  --tyrian-border-hover: #404552;
+  --tyrian-border-hover: #464351;
   --tyrian-focus-ring: #8159cf;
   --tyrian-overlay-modal-bg: rgba(0, 0, 0, 0.35);
   --tyrian-overlay-modeless-bg: rgba(0, 0, 0, 0.18);

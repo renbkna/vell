@@ -29,14 +29,14 @@
   <rect id="selected-bottomright" x="131" y="66" width="4" height="4" fill="#8159CF" opacity=".72"/>
   <rect id="selected-bottomleft" x="85" y="66" width="4" height="4" fill="#8159CF" opacity=".72"/>
   <rect id="selected+hover-center" x="89" y="89" width="42" height="42" fill="#312350" opacity=".92"/>
-  <rect id="selected+hover-top" x="89" y="85" width="42" height="4" fill="#2B2F41" opacity=".82"/>
-  <rect id="selected+hover-right" x="131" y="89" width="4" height="42" fill="#2B2F41" opacity=".82"/>
-  <rect id="selected+hover-bottom" x="89" y="131" width="42" height="4" fill="#2B2F41" opacity=".82"/>
-  <rect id="selected+hover-left" x="85" y="89" width="4" height="42" fill="#2B2F41" opacity=".82"/>
-  <rect id="selected+hover-topleft" x="85" y="85" width="4" height="4" fill="#2B2F41" opacity=".82"/>
-  <rect id="selected+hover-topright" x="131" y="85" width="4" height="4" fill="#2B2F41" opacity=".82"/>
-  <rect id="selected+hover-bottomright" x="131" y="131" width="4" height="4" fill="#2B2F41" opacity=".82"/>
-  <rect id="selected+hover-bottomleft" x="85" y="131" width="4" height="4" fill="#2B2F41" opacity=".82"/>
+  <rect id="selected+hover-top" x="89" y="85" width="42" height="4" fill="#322D3F" opacity=".82"/>
+  <rect id="selected+hover-right" x="131" y="89" width="4" height="42" fill="#322D3F" opacity=".82"/>
+  <rect id="selected+hover-bottom" x="89" y="131" width="42" height="4" fill="#322D3F" opacity=".82"/>
+  <rect id="selected+hover-left" x="85" y="89" width="4" height="42" fill="#322D3F" opacity=".82"/>
+  <rect id="selected+hover-topleft" x="85" y="85" width="4" height="4" fill="#322D3F" opacity=".82"/>
+  <rect id="selected+hover-topright" x="131" y="85" width="4" height="4" fill="#322D3F" opacity=".82"/>
+  <rect id="selected+hover-bottomright" x="131" y="131" width="4" height="4" fill="#322D3F" opacity=".82"/>
+  <rect id="selected+hover-bottomleft" x="85" y="131" width="4" height="4" fill="#322D3F" opacity=".82"/>
  </g>
  <g fill="#ff00ff">
   <rect id="hint-tile-center" width="10" height="10"/>

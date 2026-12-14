@@ -20,14 +20,14 @@
   <rect id="focus-bottomright" x="69" y="66" width="3" height="3" fill="#8159CF" opacity=".86"/>
   <rect id="focus-bottomleft" x="12" y="66" width="3" height="3" fill="#8159CF" opacity=".86"/>
   <rect id="hover-center" x="15" y="85" width="54" height="16" fill="#1D1E24" opacity=".92"/>
-  <rect id="hover-top" x="15" y="82" width="54" height="3" fill="#2B2F41" opacity=".62"/>
-  <rect id="hover-right" x="69" y="85" width="3" height="16" fill="#2B2F41" opacity=".62"/>
-  <rect id="hover-bottom" x="15" y="101" width="54" height="3" fill="#2B2F41" opacity=".62"/>
-  <rect id="hover-left" x="12" y="85" width="3" height="16" fill="#2B2F41" opacity=".62"/>
-  <rect id="hover-topleft" x="12" y="82" width="3" height="3" fill="#2B2F41" opacity=".62"/>
-  <rect id="hover-topright" x="69" y="82" width="3" height="3" fill="#2B2F41" opacity=".62"/>
-  <rect id="hover-bottomright" x="69" y="101" width="3" height="3" fill="#2B2F41" opacity=".62"/>
-  <rect id="hover-bottomleft" x="12" y="101" width="3" height="3" fill="#2B2F41" opacity=".62"/>
+  <rect id="hover-top" x="15" y="82" width="54" height="3" fill="#322D3F" opacity=".62"/>
+  <rect id="hover-right" x="69" y="85" width="3" height="16" fill="#322D3F" opacity=".62"/>
+  <rect id="hover-bottom" x="15" y="101" width="54" height="3" fill="#322D3F" opacity=".62"/>
+  <rect id="hover-left" x="12" y="85" width="3" height="16" fill="#322D3F" opacity=".62"/>
+  <rect id="hover-topleft" x="12" y="82" width="3" height="3" fill="#322D3F" opacity=".62"/>
+  <rect id="hover-topright" x="69" y="82" width="3" height="3" fill="#322D3F" opacity=".62"/>
+  <rect id="hover-bottomright" x="69" y="101" width="3" height="3" fill="#322D3F" opacity=".62"/>
+  <rect id="hover-bottomleft" x="12" y="101" width="3" height="3" fill="#322D3F" opacity=".62"/>
  </g>
  <g fill="#ff00ff">
   <rect id="hint-focus-over-base" width="5" height="5"/>

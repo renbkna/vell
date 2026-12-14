@@ -8,7 +8,7 @@ Four color themes for [Zed](#zed) and [VS Code](#vs-code), with matching [termin
 
 ![Rust syntax in Indigo, Iris, Pastel and Dawn](examples/theme-preview/generated/themes.svg)
 
-**Indigo** and **Iris** share the same near-black background. Compare the selected line and the `return` keyword to see how the accent shifts from cobalt to violet. **Pastel** lifts the background to a soft plum. **Dawn** puts dark ink on white.
+**Indigo** and **Iris** share the same near-black background. Look at `label` and `to_string`. Indigo uses cobalt for functions and seafoam for strings. Iris uses violet for functions, rose for parameters and apricot for numbers. **Pastel** lifts the background to a soft plum. **Dawn** puts dark ink on white.
 
 [Preview editing states](examples/theme-preview/README.md) · [Color system](DESIGN.md) · [Report an issue](https://github.com/renbkna/tyrian-night/issues)
 

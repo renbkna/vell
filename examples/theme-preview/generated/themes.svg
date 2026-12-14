@@ -26,21 +26,21 @@
     <rect width="540" height="306" fill="#040408"/>
     <path d="M0 0H540V306H0Z" fill="none" stroke="#26272F"/>
     <text x="26" y="46" font-family="system-ui, sans-serif" font-size="29" font-weight="600" fill="#E3E3E9">Iris</text>
-    <rect x="376" y="29" width="19" height="19" fill="#C378DF"/>
-    <rect x="400" y="29" width="19" height="19" fill="#6C92EE"/>
-    <rect x="424" y="29" width="19" height="19" fill="#3898C5"/>
-    <rect x="448" y="29" width="19" height="19" fill="#C577B1"/>
-    <rect x="472" y="29" width="19" height="19" fill="#39A081"/>
-    <rect x="496" y="29" width="19" height="19" fill="#BD8B36"/>
+    <rect x="376" y="29" width="19" height="19" fill="#D074D0"/>
+    <rect x="400" y="29" width="19" height="19" fill="#A482EF"/>
+    <rect x="424" y="29" width="19" height="19" fill="#6B8EDA"/>
+    <rect x="448" y="29" width="19" height="19" fill="#D27495"/>
+    <rect x="472" y="29" width="19" height="19" fill="#5DA15D"/>
+    <rect x="496" y="29" width="19" height="19" fill="#D47D45"/>
     <path d="M26 69H514" stroke="#26272F"/>
     <rect x="76" y="146" width="302" height="31" fill="#8159CF5C"/>
     <path d="M76 146v31" stroke="#8159CF" stroke-width="3"/>
-    <g fill="#74757E">
-      <text x="26" y="108"><tspan fill="#A575B9">fn</tspan> <tspan fill="#6C92EE" font-weight="bold">label</tspan>(<tspan fill="#C577B1">count</tspan>: <tspan fill="#3898C5">u32</tspan>) <tspan fill="#8B8C95">-&gt;</tspan> <tspan fill="#3898C5">String</tspan> {</text>
-      <text x="54" y="140"><tspan fill="#C378DF" font-style="italic">if</tspan> <tspan fill="#C577B1">count</tspan> <tspan fill="#8B8C95">==</tspan> <tspan fill="#BD8B36">0</tspan> {</text>
-      <text x="82" y="170"><tspan fill="#C378DF" font-style="italic">return</tspan> <tspan fill="#39A081">"none"</tspan>.<tspan fill="#6C92EE">into</tspan>();</text>
+    <g fill="#78747D">
+      <text x="26" y="108"><tspan fill="#A675B8">fn</tspan> <tspan fill="#A482EF" font-weight="bold">label</tspan>(<tspan fill="#D27495">count</tspan>: <tspan fill="#6B8EDA">u32</tspan>) <tspan fill="#908A93">-&gt;</tspan> <tspan fill="#6B8EDA">String</tspan> {</text>
+      <text x="54" y="140"><tspan fill="#D074D0" font-style="italic">if</tspan> <tspan fill="#D27495">count</tspan> <tspan fill="#908A93">==</tspan> <tspan fill="#D47D45">0</tspan> {</text>
+      <text x="82" y="170"><tspan fill="#D074D0" font-style="italic">return</tspan> <tspan fill="#5DA15D">"none"</tspan>.<tspan fill="#A482EF">into</tspan>();</text>
       <text x="54" y="202">}</text>
-      <text x="54" y="234"><tspan fill="#C577B1">count</tspan>.<tspan fill="#6C92EE">to_string</tspan>()</text>
+      <text x="54" y="234"><tspan fill="#D27495">count</tspan>.<tspan fill="#A482EF">to_string</tspan>()</text>
       <text x="26" y="266">}</text>
     </g>
   </g>
